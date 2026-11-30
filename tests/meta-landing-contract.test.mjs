@@ -335,6 +335,9 @@ test('Meta landing uses one unified reference-style media connection card system
   assert.match(html, /\.media-request-button:hover,\.media-request-button:focus-visible\{[^}]*background:linear-gradient\(180deg,#195fb8 0%,#0d468f 100%\)[^}]*color:#fff/);
   assert.match(html, /button\.textContent=added\?'선택됨':'선택'/);
   assert.match(html, /\.media-unified \.section-head\{margin-bottom:8px\}/);
+  assert.match(html, /#media-benefits\.media-unified\{padding-top:28px;padding-bottom:38px\}/);
+  assert.match(html, /\.media-unified \.section-head h2\{margin:0;font-size:clamp\(28px,3vw,40px\)/);
+  assert.match(html, /#media-benefits\.media-unified\{padding-top:24px\}\.media-unified \.section-head h2\{font-size:24px;line-height:1\.28/);
   assert.match(html, /@media\(max-width:760px\)[\s\S]*?\.media-connection-card\{[^}]*grid-template-columns:78px minmax\(0,1fr\) 88px/);
   assert.doesNotMatch(benefitSection, /ANONYMIZED CASE|₩500,800,030|5\.96%/);
   for (const latestRate of [
@@ -417,6 +420,11 @@ test('Meta landing uses Korean-only section headings and polished Korean labels'
   for (const copy of ['지원 매체', '자주 묻는 질문', '광고비 절감 가능액을 무료로 확인하세요.']) {
     assert.ok(html.includes(copy), `missing Korean label ${copy}`);
   }
+});
+
+test('Meta landing keeps the free-diagnosis headline subordinate to the preceding section', () => {
+  assert.match(html, /#apply \.apply-copy h2\{font-size:clamp\(28px,2\.65vw,34px\);line-height:1\.28\}/);
+  assert.match(html, /#apply \.apply-copy h2\{font-size:23px;line-height:1\.3\}/);
 });
 
 test('Meta landing uses current Meta calculator rates and compact mobile content-height sections', () => {
