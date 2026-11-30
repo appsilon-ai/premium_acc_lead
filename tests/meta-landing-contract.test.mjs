@@ -352,6 +352,11 @@ test('Meta landing uses one unified reference-style media connection card system
   assert.match(html, /\.media-request-button\{[^}]*background:linear-gradient\(180deg,#1f6ed0 0%,#1459b4 100%\)[^}]*box-shadow:0 4px 0 #0b3f8e/);
   assert.match(html, /\.media-request-button:hover,\.media-request-button:focus-visible\{[^}]*background:linear-gradient\(180deg,#195fb8 0%,#0d468f 100%\)[^}]*color:#fff/);
   assert.match(html, /button\.textContent=added\?'선택됨':'선택'/);
+  assert.match(html, /\.js \.media-connection-card\{opacity:0;transform:translate3d\(72px,0,0\);transition:opacity \.46s ease,transform \.62s cubic-bezier\(\.16,1,\.3,1\)/);
+  assert.match(html, /\.js \.media-unified\.is-visible \.media-connection-card\.is-card-visible\{opacity:1;transform:none\}/);
+  assert.match(html, /const delay=reducedMotion\?0:Math\.min\(index,7\)\*80;card\.style\.transitionDelay=delay\+'ms';card\.classList\.add\('is-card-visible'\)/);
+  assert.match(html, /if\(event\.propertyName==='transform'\)\{card\.style\.transitionDelay='0ms'/);
+  assert.doesNotMatch(html, /media-connection-card\{opacity:0;transform:translateY\(22px\)/);
   assert.match(html, /\.media-unified \.section-head\{margin-bottom:8px\}/);
   assert.match(html, /#media-benefits\.media-unified\{padding-top:28px;padding-bottom:38px\}/);
   assert.match(html, /#media-benefits\.media-unified \.section-head h2\{font-size:clamp\(28px,3vw,40px\)\}/);
