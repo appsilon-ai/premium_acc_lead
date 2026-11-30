@@ -206,7 +206,11 @@ test('Meta landing keeps a visual credit-card receipt example', () => {
   assert.match(html, /<div class="money-rain" id="money-rain-receipt" aria-hidden="true"><\/div>/);
   assert.match(html, /@keyframes money-fall/);
   assert.match(html, /\.receipt-stage>\.wrap\{position:relative;z-index:1\}/);
-  assert.match(html, /prefers-reduced-motion:reduce\)\{\.money-rain\{display:none\}\}/);
+  assert.match(html, /prefers-reduced-motion:reduce\)\{\.money-rain\{display:none\}\.gap-circle path\{stroke-dashoffset:0\}\}/);
+  assert.match(html, /<span class="gap-circle-wrap"><strong>₩5,693,800<\/strong><svg class="gap-circle" viewBox="0 0 240 86" aria-hidden="true" focusable="false"><path d="[^"]+" pathLength="100"\/><\/svg><\/span>/);
+  assert.match(html, /\.gap-circle path\{fill:none;stroke:#e02222;[^}]*stroke-dasharray:100 100;stroke-dashoffset:100\}/);
+  assert.match(html, /\.gap-circle\.is-drawn path\{transition:stroke-dashoffset 1\.2s/);
+  assert.match(html, /gapObserver\.observe\(document\.querySelector\('\.receipt-partner-gap'\)\)/);
   assert.match(html, /const moneyEmojis=\['💰','💵','💲','💶','💸','🪙'\]/);
   assert.match(html, /moneyObserver\.observe\(document\.getElementById\('calculator'\)\)/);
   assert.match(html, /Meta, Google 해외매체 광고비 결제내역/);
