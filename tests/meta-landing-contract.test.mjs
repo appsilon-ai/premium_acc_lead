@@ -68,8 +68,8 @@ test('Meta landing has responsive and reduced-motion safeguards', () => {
   assert.match(html, /#faq\{padding-top:7px;padding-bottom:12px\}/);
   assert.match(html, /\.contact-mail h2\{margin:0;font-size:21px/);
   assert.match(html, /\.contact-mail h2\{font-size:18px\}/);
-  assert.match(html, /\.faq-intro h2\{font-size:21px\}/);
-  assert.match(html, /\.faq-intro h2\{font-size:18px\}/);
+  assert.match(html, /\.faq-wrap \.faq-intro h2\{font-size:21px\}/);
+  assert.match(html, /\.faq-wrap \.faq-intro h2\{font-size:18px\}/);
   assert.match(html, /@media \(prefers-reduced-motion:reduce\)/);
   assert.match(html, /formRect\.top>innerHeight/);
   assert.match(html, /calculatorVisible/);
