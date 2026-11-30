@@ -301,9 +301,9 @@ test('Meta landing preserves the requested decision content from the long-form r
   assert.match(html, /prefers-reduced-motion:reduce[\s\S]*?\.js \.benefit,\.js \.is-visible \.benefit\{[^}]*opacity:1/);
 });
 
-test('Meta landing separates sections like slides without forced scroll interception', () => {
-  assert.match(html, /main\{counter-reset:landing-section\}/);
-  assert.match(html, /content:"0" counter\(landing-section\) "  \/  " attr\(data-section-label\)/);
+test('Meta landing separates sections without template-like numbered kickers or forced scroll interception', () => {
+  assert.doesNotMatch(html, /counter-reset:landing-section|counter-increment:landing-section/);
+  assert.doesNotMatch(html, /content:"0" counter\(landing-section\) "  \/  " attr\(data-section-label\)/);
   assert.match(html, /\.snap-section\.is-visible:not\(\.hero\)::after\{width:min\(28vw,420px\)\}/);
   assert.match(html, /#calculator,#case,#faq\{background:linear-gradient/);
   assert.doesNotMatch(html, /addEventListener\('wheel'/);
@@ -402,12 +402,11 @@ test('Meta landing removes the top navigation and closes with the APPSILON logo'
   assert.match(html, /문의 유형을 선택하면 메일 제목이 자동으로 입력됩니다\./);
 });
 
-test('Meta landing enlarges section labels and tightens the label-to-heading gap', () => {
-  assert.match(html, /\.snap-section:not\(\.hero\)::before\{[^}]*top:22px[^}]*color:#0d2c5e[^}]*font-size:14px[^}]*line-height:1\.2/);
-  assert.match(html, /\.apply::before\{color:#dbeafe!important\}/);
-  assert.match(html, /\.receipt-stage::before\{color:#dbeafe!important\}/);
+test('Meta landing starts sections with real headings instead of template-like labels', () => {
+  assert.doesNotMatch(html, /\.snap-section:not\(\.hero\)::before\{[^}]*attr\(data-section-label\)/);
+  assert.doesNotMatch(html, /\.apply::before\{color:#dbeafe!important\}/);
   assert.match(html, /\.snap-section h2\{margin:5px 0 13px/);
-  assert.match(html, /@media\(max-width:640px\)[\s\S]*?\.snap-section:not\(\.hero\)::before\{top:15px;left:14px;font-size:12px\}/);
+  assert.doesNotMatch(html, /\.snap-section:not\(\.hero\)::before\{top:15px;left:14px;font-size:12px\}/);
 });
 
 test('Meta landing uses Korean-only section headings and polished Korean labels', () => {
