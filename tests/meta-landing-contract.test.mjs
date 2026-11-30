@@ -409,7 +409,8 @@ test('Meta landing removes the top navigation and closes with the APPSILON logo'
   }
   assert.equal((html.match(/mailto:arin@appsilon\.kr\?subject=/g) || []).length, 4);
   assert.match(html, /\.contact-mail-options\{display:grid;grid-template-columns:repeat\(2,minmax\(128px,1fr\)\)/);
-  assert.match(html, /문의 유형을 선택하면 메일 제목이 자동으로 입력됩니다\./);
+  assert.match(html, /\.contact-mail\{[^}]*padding:0;[^}]*background:transparent;[^}]*box-shadow:none/);
+  assert.doesNotMatch(html, /문의 유형을 선택하면 메일 제목이 자동으로 입력됩니다\.|\.contact-mail p\{/);
 });
 
 test('Meta landing starts sections with real headings instead of template-like labels', () => {
