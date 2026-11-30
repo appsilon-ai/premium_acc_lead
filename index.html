@@ -1705,9 +1705,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     form.lead button[type=submit].submit{animation:none}
     form.lead button[type=submit].submit::before{display:none}
   }
-  form.lead .agree{font-size:12px;color:var(--ink-3);margin-top:12px;display:flex;gap:8px;align-items:flex-start}
-  form.lead .agree input{width:auto;margin-top:2px}
-  form.lead .agree .consent-detail{color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  form.lead .agree-note{font-size:12px;color:var(--ink-3);margin:12px 0 0;line-height:1.5}
+  form.lead .agree-note .consent-detail{color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
   form.lead .qualifier{font-size:12px;color:var(--warn);background:#fff5f5;border:1px dashed #fecaca;border-radius:10px;padding:10px;margin-top:12px;display:none}
   form.lead .qualifier.show{display:block}
 
@@ -3790,10 +3789,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <textarea name="notes" placeholder="구체적인 상담 요청 사항을 자유롭게 작성해주세요"></textarea>
         </div>
 
-        <label class="agree">
-          <input type="checkbox" required checked />
-          <span>앱실론코퍼레이션(주)의 개인정보 수집·이용에 동의합니다. <a class="consent-detail" href="/#privacy-policy" target="_blank" rel="noopener">동의 내용 보기</a></span>
-        </label>
+        <p class="agree-note">신청 시 입력하신 정보는 앱실론코퍼레이션(주) <a class="consent-detail" href="/#privacy-policy" target="_blank" rel="noopener">개인정보 수집·이용 안내</a>에 따라 광고비 진단과 연락에만 활용됩니다.</p>
 
         <div class="step-actions">
           <button type="button" class="btn btn-back" onclick="goToStep1()">← 이전</button>

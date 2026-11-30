@@ -22,9 +22,8 @@ test('Meta landing reuses verified first-party operator and media assets', () =>
   }
   assert.match(html, /서울 강남구 역삼로 136길, 6층 \(신명빌딩\)/);
   assert.match(html, /href="https:\/\/www\.appsilon\.co\.kr"[^>]*>운영사 홈페이지<\/a>/);
-  assert.match(html, /<input id="privacy-consent" type="checkbox" required checked>/);
-  assert.match(html, /앱실론코퍼레이션\(주\)의 개인정보 수집·이용에 동의합니다\. <a class="consent-detail" href="\/#privacy-policy" target="_blank" rel="noopener">동의 내용 보기<\/a>/);
-  assert.doesNotMatch(html, /목적: 광고비 진단 및 연락|보유·이용 기간: 2년/);
+  assert.match(html, /<p class="consent-note">신청 시 입력하신 정보는 앱실론코퍼레이션\(주\) <a class="consent-detail" href="\/#privacy-policy" target="_blank" rel="noopener">개인정보 수집·이용 안내<\/a>에 따라 광고비 진단과 연락에만 활용됩니다\.<\/p>/);
+  assert.doesNotMatch(html, /privacy-consent|type="checkbox" required|수집·이용에 동의합니다|목적: 광고비 진단 및 연락|보유·이용 기간: 2년/);
   assert.doesNotMatch(html, /영동대로128길|보유 기간: 12개월|href="https:\/\/appsilon\.kr">운영사 홈페이지/);
 });
 
@@ -49,10 +48,10 @@ test('Meta landing preserves lead API and required payload contract', () => {
 test('Meta landing uses a one-question-at-a-time lead wizard', () => {
   const form = html.match(/<form class="lead-form"[\s\S]*?<\/form>/)?.[0] || '';
   const orderedSteps = [...form.matchAll(/data-form-step="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(orderedSteps, ['budget', 'industry', 'company', 'name', 'email', 'phone', 'consent']);
-  assert.equal((form.match(/class="form-step"/g) || []).length, 7);
-  assert.equal((form.match(/class="form-step"[^>]* hidden/g) || []).length, 6);
-  assert.match(form, /role="progressbar"[\s\S]*aria-valuemax="7"/);
+  assert.deepEqual(orderedSteps, ['budget', 'industry', 'company', 'name', 'email', 'phone']);
+  assert.equal((form.match(/class="form-step"/g) || []).length, 6);
+  assert.equal((form.match(/class="form-step"[^>]* hidden/g) || []).length, 5);
+  assert.match(form, /role="progressbar"[\s\S]*aria-valuemax="6"/);
   assert.match(form, /class="wizard-back"/);
   assert.match(form, /class="wizard-next"/);
   assert.doesNotMatch(form, /class="form-grid"/);
