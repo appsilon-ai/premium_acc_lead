@@ -63,6 +63,7 @@ test('Meta landing uses a one-question-at-a-time lead wizard', () => {
 
 test('Meta landing has responsive and reduced-motion safeguards', () => {
   assert.match(html, /@media \(max-width:640px\)/);
+  assert.match(html, /\.faq-wrap\{grid-template-columns:1fr;gap:12px;margin-top:24px\}/);
   assert.match(html, /@media \(prefers-reduced-motion:reduce\)/);
   assert.match(html, /formRect\.top>innerHeight/);
   assert.match(html, /calculatorVisible/);
