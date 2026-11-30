@@ -66,7 +66,7 @@ FROM leads
 GROUP BY 1
 ORDER BY 1 DESC;
 
--- 5. (선택) 자동 정리 — 12개월 이상 된 데이터 마스킹
+-- 5. (선택) 자동 정리 — 24개월 이상 된 데이터 마스킹
 -- Supabase Edge Function 또는 cron으로 별도 실행 권장
 -- 여기서는 트리거 없이 함수만 정의:
 CREATE OR REPLACE FUNCTION anonymize_old_leads()
@@ -80,7 +80,7 @@ BEGIN
     notes = NULL,
     urls = '{}',
     url = NULL
-  WHERE submitted_at < (now() - INTERVAL '12 months');
+  WHERE submitted_at < (now() - INTERVAL '24 months');
 END;
 $$ LANGUAGE plpgsql;
 
