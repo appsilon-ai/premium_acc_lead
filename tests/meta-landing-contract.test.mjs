@@ -199,6 +199,12 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
 
 test('Meta landing keeps a visual credit-card receipt example', () => {
   assert.match(html, /data-receipt-example/);
+  assert.match(html, /<div class="money-rain" id="money-rain-receipt" aria-hidden="true"><\/div>/);
+  assert.match(html, /@keyframes money-fall/);
+  assert.match(html, /\.receipt-stage>\.wrap\{position:relative;z-index:1\}/);
+  assert.match(html, /prefers-reduced-motion:reduce\)\{\.money-rain\{display:none\}\}/);
+  assert.match(html, /const moneyEmojis=\['💰','💵','💲','💶','💸','🪙'\]/);
+  assert.match(html, /moneyObserver\.observe\(document\.getElementById\('calculator'\)\)/);
   assert.match(html, /Meta, Google 해외매체 광고비 결제내역/);
   assert.match(html, /해외매체 광고비 카드결제 = <em>돈 새는 구멍<\/em>/);
   assert.match(html, /최종 청구 금액/);
