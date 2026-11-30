@@ -336,8 +336,9 @@ test('Meta landing uses one unified reference-style media connection card system
   assert.match(html, /button\.textContent=added\?'선택됨':'선택'/);
   assert.match(html, /\.media-unified \.section-head\{margin-bottom:8px\}/);
   assert.match(html, /#media-benefits\.media-unified\{padding-top:28px;padding-bottom:38px\}/);
-  assert.match(html, /\.media-unified \.section-head h2\{margin:0;font-size:clamp\(28px,3vw,40px\)/);
-  assert.match(html, /#media-benefits\.media-unified\{padding-top:24px\}\.media-unified \.section-head h2\{font-size:24px;line-height:1\.28/);
+  assert.match(html, /#media-benefits\.media-unified \.section-head h2\{font-size:clamp\(28px,3vw,40px\)\}/);
+  assert.match(html, /#media-benefits\.media-unified\{padding-top:24px\}#media-benefits\.media-unified \.section-head h2\{font-size:24px;line-height:1\.28/);
+  assert.match(html, /\.receipt-stage-head h2,#media-benefits\.media-unified \.section-head h2\{font-size:21px\}/);
   assert.match(html, /@media\(max-width:760px\)[\s\S]*?\.media-connection-card\{[^}]*grid-template-columns:78px minmax\(0,1fr\) 88px/);
   assert.doesNotMatch(benefitSection, /ANONYMIZED CASE|₩500,800,030|5\.96%/);
   for (const latestRate of [
