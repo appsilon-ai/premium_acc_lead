@@ -28,11 +28,17 @@ test('media comparison cards keep the expected ordered contract', () => {
 });
 
 test('trust footer exposes verified operator and working policy destinations', () => {
-  for (const copy of ['앱실론코퍼레이션(주)', '810-81-01685', '2021-서울강남-04074', '평일 09:00–18:00']) {
+  for (const copy of ['앱실론코퍼레이션(주)', '810-81-01685', '2021-서울강남-04074', '평일 09:00–18:00', '서울특별시 강남구 역삼로 136길, 6층 (신명빌딩)']) {
     assert.ok(html.includes(copy), `missing verified footer copy: ${copy}`);
   }
   assert.doesNotMatch(html, /href="#">(?:개인정보처리방침|이용약관)/);
   assert.match(html, /id="service-guide"/);
+  assert.match(html, /서비스 제공 및 운영 주체: 앱실론코퍼레이션\(주\)/);
+  assert.match(html, /id="privacy-policy"/);
+  assert.match(html, /개인정보 처리자: 앱실론코퍼레이션\(주\)/);
+  assert.match(html, /보유·이용 기간: 동의일로부터 2년/);
+  assert.match(html, /href="https:\/\/www\.appsilon\.co\.kr"[^>]*>운영사 홈페이지<\/a>/);
+  assert.doesNotMatch(html, /영동대로128길|보관: 12개월|보유 기간: 12개월/);
 });
 
 test('deadline strip stays date-driven while the approved Q4 recruitment label is current', () => {
