@@ -20,6 +20,11 @@ test('Meta landing reuses verified first-party operator and media assets', () =>
   for (const copy of ['앱실론코퍼레이션(주)', '810-81-01685']) {
     assert.ok(html.includes(copy), `missing operator proof ${copy}`);
   }
+  assert.match(html, /서울특별시 강남구 역삼로 136길, 6층 \(신명빌딩\)/);
+  assert.match(html, /href="https:\/\/www\.appsilon\.co\.kr">운영사 홈페이지<\/a>/);
+  assert.match(html, /앱실론코퍼레이션\(주\)의 개인정보 수집·이용에 동의합니다/);
+  assert.match(html, /보유·이용 기간: 2년/);
+  assert.doesNotMatch(html, /영동대로128길|보유 기간: 12개월|href="https:\/\/appsilon\.kr">운영사 홈페이지/);
 });
 
 test('Meta landing preserves lead API and required payload contract', () => {
