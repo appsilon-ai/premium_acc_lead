@@ -39,7 +39,7 @@ test('deadline strip stays date-driven while the approved Q4 recruitment label i
   assert.match(html, /id="deadline-strip" data-deadline=""/);
   assert.match(html, /const raw = \(strip\.dataset\.deadline/);
   assert.doesNotMatch(html, /2026 Q1|26년 2분기 마감/);
-  assert.equal((html.match(/2026년 4분기 마지막 모집/g) || []).length, 2);
+  assert.equal((html.match(/2026년 4분기 마지막 모집/g) || []).length, 1);
   assert.doesNotMatch(html, /신규 고객사 무료 진단 접수 중/);
 });
 
@@ -58,7 +58,7 @@ test('Meta benefits and supported-media marquee keep the visual contract', () =>
   assert.match(html, /\.hero-media-cell\[data-brand="meta"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
   assert.match(html, /\.hero-media-cell\[data-brand="tiktok"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
   assert.match(html, /\.hero-media-cell\[data-brand="toss"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
-  assert.match(html, /META INVOICE AD-ACCOUNT/);
+  assert.doesNotMatch(html, /class="section-tag"|META INVOICE AD-ACCOUNT/);
   assert.match(html, /Meta, Google 등<br \/>해외매체 광고계정 혜택/);
   assert.match(html, /해외매체 광고비 카드결제 = <span class="loss-red">돈새는 구멍<\/span>/);
   assert.doesNotMatch(html, /해외매체 원화\(KRW\) 카드결제 = 돈먹는하마|해외매체 카드결제 = <span class="loss-red">돈 새는 구멍<\/span>/);
