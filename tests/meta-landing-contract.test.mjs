@@ -325,10 +325,10 @@ test('Meta landing preserves the requested decision content from the long-form r
   assert.match(html, /prefers-reduced-motion:reduce[\s\S]*?\.js \.benefit,\.js \.is-visible \.benefit\{[^}]*opacity:1/);
 });
 
-test('Meta landing separates sections without template-like numbered kickers or forced scroll interception', () => {
+test('Meta landing separates sections without slide-like accents, numbered kickers, or forced scroll interception', () => {
   assert.doesNotMatch(html, /counter-reset:landing-section|counter-increment:landing-section/);
   assert.doesNotMatch(html, /content:"0" counter\(landing-section\) "  \/  " attr\(data-section-label\)/);
-  assert.match(html, /\.snap-section\.is-visible:not\(\.hero\)::after\{width:min\(28vw,420px\)\}/);
+  assert.doesNotMatch(html, /\.snap-section(?:\.is-visible)?:not\(\.hero\)::after/);
   assert.match(html, /#calculator,#case,#faq\{background:linear-gradient/);
   assert.doesNotMatch(html, /addEventListener\('wheel'/);
 });
@@ -530,4 +530,11 @@ test('Meta landing applies the reviewed mobile readability and evidence contract
   assert.match(html, /\.contact-mail\{margin-bottom:88px\}/);
   assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.contact-mail\{margin-bottom:64px\}/);
   assert.equal((html.match(/무료 광고비 절감 진단/g) || []).length, 3);
+});
+
+test('Meta landing removes the slide-like section accent and floats the mobile CTA without a backdrop', () => {
+  assert.doesNotMatch(html, /\.snap-section(?:\.is-visible)?:not\(\.hero\)::after/);
+  assert.match(html, /\.sticky-cta\{[^}]*padding:0 14px 6px;[^}]*background:transparent;[^}]*transform:translateY\(120%\)/);
+  assert.doesNotMatch(html, /\.sticky-cta\{[^}]*backdrop-filter/);
+  assert.match(html, /\.sticky-cta \.btn\{[^}]*min-height:48px;[^}]*box-shadow:0 10px 28px rgba\(7,21,47,\.3\),0 3px 8px rgba\(7,21,47,\.18\)/);
 });
