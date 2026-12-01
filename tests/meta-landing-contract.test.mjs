@@ -517,3 +517,17 @@ test('Meta landing keeps section headlines compact on mobile', () => {
   assert.match(html, /@media \(max-width:640px\)\{\.snap-section h2\{font-size:25px\}\}/);
   assert.match(html, /@media \(max-width:360px\)\{\.snap-section h2\{font-size:22px\}\}/);
 });
+
+test('Meta landing applies the reviewed mobile readability and evidence contract', () => {
+  assert.match(html, /<b>1,800억\+<\/b><span>누적 집행 광고비<\/span>/);
+  assert.match(html, /class="hero-proof-note">자사 집계 기준/);
+  assert.match(html, /\.snap-section:not\(\.hero\)::before\{content:none\}/);
+  assert.match(html, /\.receipt-stage \.receipt\{width:min\(100%,400px\)\}/);
+  assert.match(html, /\.receipt-stage \.receipt-row:not\(\.total\)>span::after\{content:"";flex:1;[^}]*border-bottom:1px dotted/);
+  assert.match(html, /\.benefit\{grid-template-columns:72px minmax\(0,1fr\);gap:16px/);
+  assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.apply-points\{grid-template-columns:1fr/);
+  assert.match(html, /\.apply-point\{[^}]*font-size:16px/);
+  assert.match(html, /\.contact-mail\{margin-bottom:88px\}/);
+  assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.contact-mail\{margin-bottom:64px\}/);
+  assert.equal((html.match(/무료 광고비 절감 진단/g) || []).length, 3);
+});

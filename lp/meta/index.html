@@ -291,6 +291,40 @@
     @media(max-width:640px){:root{--nav-h:0px}#calculator.receipt-stage{padding-block:40px 38px}#media-benefits.media-unified{padding-top:24px}#media-benefits.media-unified .section-head h2{font-size:24px;line-height:1.28;white-space:normal}#apply .apply-copy h2{font-size:23px;line-height:1.3}.hero-appsilon-logo{width:150px}.hero-calculator-tabs span{font-size:12px}.hero-savings-card .chip{font-size:12px}.hero-partner-note{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}.hero-partner-note>span:first-child{grid-column:1/-1}}
     @media(max-width:360px){.hero-rate{font-size:56px}.hero-line{font-size:19px}.hero-savings-result>div{align-items:flex-start;flex-direction:column;gap:2px}.receipt-stage-head h2,#media-benefits.media-unified .section-head h2{font-size:21px}.receipt-stage .receipt{padding-inline:14px}.receipt-stage .receipt-title b{font-size:12.5px}.receipt-stage .receipt-row{gap:8px;font-size:10px}.receipt-stage .receipt-row strong{font-size:12px}}
   </style>
+  <style>
+    /* 2026-12-01 readability and conversion review */
+    body{line-height:1.7}
+    .snap-section h2{line-height:1.25;margin-bottom:14px}
+    .section-head p,.apply-copy p{line-height:1.7}
+    .snap-section:not(.hero)::before{content:none}
+    .hero-proof-note{margin:8px 0 0;color:#9fb0c8;font-size:11px;line-height:1.5}
+    .receipt-stage .receipt{width:min(100%,400px)}
+    .receipt-stage .receipt-row:not(.total)>span{display:flex;align-items:center;flex:1;min-width:0}
+    .receipt-stage .receipt-row:not(.total)>span::after{content:"";flex:1;margin:0 9px;border-bottom:1px dotted #aab5c4}
+    .receipt-stage .receipt-row strong{font-variant-numeric:tabular-nums}
+    .benefit{grid-template-columns:72px minmax(0,1fr);gap:16px;padding:20px 18px}
+    .benefit-icon{grid-column:1;grid-row:1;width:72px;height:72px}
+    .benefit-icon img{width:64px;max-height:72px}
+    .benefit-copy{grid-column:2;grid-row:1;padding-top:0}
+    .benefit p{line-height:1.55}
+    .apply-copy h2{margin-bottom:16px}
+    .apply-points{gap:8px}
+    .apply-point{align-items:flex-start;gap:10px;font-size:16px;line-height:1.5}
+    .apply-point::before{font-size:18px}
+    .contact-mail{margin-bottom:88px}
+    @media(max-width:640px){
+      body{line-height:1.7}
+      .snap-section h2{line-height:1.3}
+      .receipt-stage .receipt{width:100%}
+      .benefit{grid-template-columns:70px minmax(0,1fr);justify-items:stretch;text-align:left;gap:16px;padding:18px 15px}
+      .benefit-icon{width:70px;height:70px}
+      .benefit-icon img{width:62px;max-height:70px}
+      .benefit-copy{padding-top:0}
+      .apply-points{grid-template-columns:1fr;gap:7px;margin-top:12px}
+      .apply-point{font-size:16px;line-height:1.45}
+      .contact-mail{margin-bottom:64px}
+    }
+  </style>
 </head>
 <body>
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PBCDZL6G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -306,8 +340,9 @@
         <p class="hero-pretitle">매월 광고비에서 놓치고 있는</p>
         <h1><span class="hero-rate">5% <i>+</i> 3%</span><span class="hero-line">해외 결제 수수료는 줄이고</span><span class="hero-line">보너스 크레딧은 더 받으세요.</span></h1>
         <p class="hero-copy">Meta·Google·TikTok 등 해외 매체 광고비의 카드 결제 비용을 줄이고, 기존 캠페인과 데이터는 그대로 유지합니다.</p>
-        <div class="hero-cta-row"><a class="btn" id="cta-hero-calculator" data-cta-position="hero" href="https://partneragency.net/lp/meta#calculator">카드 결제 비용 보기</a><a class="btn btn-secondary" id="cta-hero-structure" data-cta-position="hero" href="https://partneragency.net/lp/meta#apply">무료 진단 신청</a></div>
-        <div class="proof-row" aria-label="운영 실적"><div class="proof"><b>350+</b><span>현재 진행 고객사</span></div><div class="proof"><b>₩180,000,000,000+</b><span>누적 집행 광고비</span></div><div class="proof"><b>99%</b><span>3년+ 재계약 신청률</span></div></div>
+        <div class="hero-cta-row"><a class="btn" id="cta-hero-calculator" data-cta-position="hero" href="https://partneragency.net/lp/meta#calculator">결제 비용 예시 보기</a><a class="btn btn-secondary" id="cta-hero-structure" data-cta-position="hero" href="https://partneragency.net/lp/meta#apply">무료 광고비 절감 진단</a></div>
+        <div class="proof-row" aria-label="운영 실적"><div class="proof"><b>350+</b><span>현재 진행 고객사</span></div><div class="proof"><b>1,800억+</b><span>누적 집행 광고비</span></div><div class="proof"><b>99%</b><span>3년+ 재계약 신청률</span></div></div>
+        <p class="hero-proof-note">자사 집계 기준 · 재계약 신청률은 2023~2026 평균, 월 광고비 1,000만 원 이상 고객사 기준</p>
       </div>
       <aside class="hero-savings-card" aria-label="광고비 절감액 계산기">
         <div class="hero-calculator-tabs" aria-label="계산 기준"><span class="is-active">해외매체 광고비 절감</span><span>파트너 계정 혜택</span></div>
@@ -317,7 +352,7 @@
         <div class="quick-budgets" aria-label="빠른 광고비 선택"><button class="chip" type="button" data-budget="30000000">3,000만 원</button><button class="chip is-active" type="button" data-budget="50000000">5,000만 원</button><button class="chip" type="button" data-budget="100000000">1억 원</button><button class="chip" type="button" data-budget="300000000">3억 원</button></div>
         <div class="hero-savings-result" aria-live="polite"><div><span>해외 결제 수수료 절감 (연)</span><strong id="fee-result">₩30,000,000</strong></div><div><span>보너스 크레딧 추가 (연)</span><strong id="bonus-result">₩18,000,000</strong></div><div class="hero-savings-total"><span>예상 연간 혜택 <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치</small></span><strong>+₩ <span id="annual-result">48,000,000</span></strong></div></div>
         <div class="hero-partner-note"><span>파트너 인보이스</span><span>해외 결제·카드 수수료 <b>0원</b></span><span>Meta 보너스 예시 <strong class="bonus-good">+₩3,000,000</strong></span></div>
-        <a class="hero-card-cta" href="#apply">내 광고비 무료 진단 신청 <span aria-hidden="true">→</span></a>
+        <a class="hero-card-cta" href="#apply">무료 광고비 절감 진단 <span aria-hidden="true">→</span></a>
       </aside>
     </div>
   </header>
@@ -399,7 +434,7 @@
   </main>
   <dialog class="media-request-dialog" id="media-request-dialog" aria-labelledby="media-request-title"><form class="media-request-form" id="media-request-form"><div class="dialog-top"><span>희망 매체 신청</span><button class="dialog-close" type="button" aria-label="닫기">×</button></div><h3 id="media-request-title"><span id="media-request-name"></span> 월 사용금액</h3><div class="budget-field"><label for="media-monthly-budget">월 사용금액</label><div class="budget-input-wrap"><input id="media-monthly-budget" name="monthlyBudget" type="number" min="1" step="1" inputmode="numeric" required><span>만원</span></div><small>만원 단위로 숫자만 입력해주세요.</small><div class="budget-error" id="media-budget-error" role="alert"></div></div><div class="dialog-actions"><button class="dialog-cancel" type="button">취소</button><button class="dialog-save" type="submit">저장</button></div></form></dialog>
   <div class="media-selection-bar" id="media-selection-bar" hidden><div class="media-selection-inner"><b class="media-selection-title">고객 희망 매체</b><div class="media-selection-list" id="media-selection-list"></div><a class="media-selection-submit" href="#apply">선택 완료 · 신청하기</a></div></div>
-  <div class="sticky-cta" id="sticky-cta"><a class="btn" id="cta-sticky-diagnosis" data-cta-position="sticky" href="https://partneragency.net/lp/meta#apply">내 광고비 절감액 확인</a></div>
+  <div class="sticky-cta" id="sticky-cta"><a class="btn" id="cta-sticky-diagnosis" data-cta-position="sticky" href="https://partneragency.net/lp/meta#apply">무료 광고비 절감 진단</a></div>
   <script>
     const formatter=new Intl.NumberFormat('ko-KR');const range=document.getElementById('budget-range');const budgetOutput=document.getElementById('budget-output');const annualResult=document.getElementById('annual-result');const feeResult=document.getElementById('fee-result');const bonusResult=document.getElementById('bonus-result');
     function renderCalculator(value){const budget=Number(value);const annualFee=Math.round(budget*.05*12);const annualBonus=Math.round(budget*.03*12);budgetOutput.textContent='₩'+formatter.format(budget);annualResult.textContent=formatter.format(annualFee+annualBonus);feeResult.textContent='₩'+formatter.format(annualFee);bonusResult.textContent='₩'+formatter.format(annualBonus);document.querySelectorAll('[data-budget]').forEach(btn=>btn.classList.toggle('is-active',Number(btn.dataset.budget)===budget))}range.addEventListener('input',()=>renderCalculator(range.value));document.querySelectorAll('[data-budget]').forEach(btn=>btn.addEventListener('click',()=>{range.value=btn.dataset.budget;renderCalculator(range.value)}));renderCalculator(range.value);
