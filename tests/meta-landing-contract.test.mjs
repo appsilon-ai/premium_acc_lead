@@ -114,6 +114,21 @@ test('Meta landing excludes the expired second-close campaign from content and s
   assert.doesNotMatch(html, /og-2027-second-close/);
 });
 
+test('Domestic elevator display media cards publish their market-rank descriptions', () => {
+  const expectedDescriptions = new Map([
+    ['KT TOWNBOARD', '국내 2위 KT타운보드 APT 엘레베이터 디스플레이 광고'],
+    ['포커스미디어', '국내 1위 APT 엘레베이터 디스플레이 광고'],
+    ['MEDIAMEET', '국내 3위 APT 엘레베이터 디스플레이 광고'],
+  ]);
+  const cards = [...html.matchAll(/<article class="media-connection-card"[^>]*>[\s\S]*?<\/article>/g)].map(match => match[0]);
+
+  for (const [media, description] of expectedDescriptions) {
+    const card = cards.find(candidate => candidate.includes(`data-media="${media}"`)) || '';
+    assert.match(card, new RegExp(`<strong>${description}<\\/strong>`), `missing ranked description for ${media}`);
+    assert.doesNotMatch(card, /<strong>연결 가능<\/strong>/, `stale generic description for ${media}`);
+  }
+});
+
 test('Social previews use flat editorial source art instead of generated 3D backgrounds', async () => {
   const sources = ['og-global-spend', 'og-invoice-transition', 'og-media-hub'];
   for (const asset of sources) {
