@@ -43,15 +43,18 @@ test('Meta landing preserves lead API and required payload contract', () => {
   assert.match(html, /event_id:payload\.metaEventId/);
   assert.match(html, /function metaBrowserIdentifiers\(\)/);
   assert.match(html, /try\{return decodeURIComponent\(raw\)\}catch\(error\)\{return raw\}/);
+  assert.match(html, /광고할 웹사이트\/앱 주소를 알려주세요/);
+  assert.match(html, /name=\"url\" type=\"url\"[^>]*required/);
+  assert.match(html, /urls:\[String\(fd\.get\('url'\)/);
 });
 
 test('Meta landing uses a one-question-at-a-time lead wizard', () => {
   const form = html.match(/<form class="lead-form"[\s\S]*?<\/form>/)?.[0] || '';
   const orderedSteps = [...form.matchAll(/data-form-step="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(orderedSteps, ['budget', 'industry', 'company', 'name', 'email', 'phone']);
-  assert.equal((form.match(/class="form-step"/g) || []).length, 6);
-  assert.equal((form.match(/class="form-step"[^>]* hidden/g) || []).length, 5);
-  assert.match(form, /role="progressbar"[\s\S]*aria-valuemax="6"/);
+  assert.match(html, /dataset\.formStep='url'/);
+  assert.match(html, /insertBefore\(urlStep,phoneStep\)/);
+  assert.match(html, /aria-valuemax','7'/);
   assert.match(form, /class="wizard-back"/);
   assert.match(form, /class="wizard-next"/);
   assert.doesNotMatch(form, /class="form-grid"/);

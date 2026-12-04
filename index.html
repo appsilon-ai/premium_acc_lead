@@ -3657,10 +3657,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <span class="fsh-title">광고 대상</span>
           <span class="fsh-count">6 ~ 7</span>
         </div>
-        <label><span class="q-num">6</span>광고 대상 웹사이트ㆍ앱스토어 URL<span class="q-icon"><svg class="ui-icon"><use href="#i-ui-cart"/></svg></span></label>
+        <label><span class="q-num">6</span>광고할 웹사이트/앱 주소<span class="q-icon"><svg class="ui-icon"><use href="#i-ui-cart"/></svg></span></label>
         <div class="url-list" id="url-list">
           <div class="url-item">
-            <input required name="url[]" placeholder="https://yourbrand.com 또는 앱스토어 링크" />
+            <input required type="url" name="url[]" placeholder="https://yourbrand.com 또는 앱스토어 링크" />
             <button type="button" class="url-remove" onclick="removeUrl(this)" aria-label="삭제" tabindex="-1">×</button>
           </div>
         </div>
@@ -4574,7 +4574,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (items.length >= URL_MAX) return;
     const item = document.createElement('div');
     item.className = 'url-item';
-    item.innerHTML = '<input required name="url[]" placeholder="https://yourbrand.com 또는 앱스토어 링크" />' +
+    item.innerHTML = '<input required type="url" name="url[]" placeholder="https://yourbrand.com 또는 앱스토어 링크" />' +
                      '<button type="button" class="url-remove" onclick="removeUrl(this)" aria-label="삭제" tabindex="-1">×</button>';
     list.appendChild(item);
     item.querySelector('input').focus();
@@ -4629,6 +4629,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     const urls = Array.from(form.querySelectorAll('input[name="url[]"]'))
       .map(i => i.value.trim()).filter(Boolean);
+    if (urls.length === 0) {
+      btn.disabled = false; btn.innerText = original;
+      const firstUrl = form.querySelector('input[name="url[]"]');
+      if (firstUrl) { firstUrl.focus(); firstUrl.reportValidity(); }
+      track('form_validation_error', { step: 2, field: 'urls', reason: 'required' });
+      return false;
+    }
 
     const metaIds = metaBrowserIdentifiers();
     const metaEventId = 'lead:' + submissionKey;
