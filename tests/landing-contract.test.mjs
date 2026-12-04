@@ -146,6 +146,15 @@ test('lead submissions use Studio as the idempotent workboard without Monday wri
   assert.doesNotMatch(leadApi, /api\.monday\.com|MONDAY_API_TOKEN|createMondayItem/);
 });
 
+test('lead submissions require a clearly labelled website or app address end to end', () => {
+  assert.match(html, /광고할 웹사이트\/앱 주소/);
+  assert.match(html, /<input required type="url" name="url\[\]"/);
+  assert.match(html, /if \(urls\.length === 0\)/);
+  assert.match(leadApi, /if \(urls\.length === 0\)/);
+  assert.match(leadApi, /missing field: urls/);
+  assert.match(leadApi, /광고할 웹사이트\/앱 주소/);
+});
+
 test('homepage uses one qualified payment-cost model without unsupported partner causation', () => {
   assert.match(html, /수수료 절감 5% \+ 조건부 보너스 3% 예시/);
   assert.match(html, /카드 최종 청구 금액/);

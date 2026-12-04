@@ -131,7 +131,7 @@ function buildSalesAlertEmail(data, isHighPriority) {
           <tr><td style="padding:8px 0;color:#6b7280">애로사항</td><td style="padding:8px 0">${data.issue || '-'}</td></tr>
         </table>
         <div style="margin-top:16px;padding:14px;background:#f3f4f6;border-radius:8px">
-          <div style="font-size:12px;color:#6b7280;margin-bottom:6px;font-weight:700">광고 대상 URL (${(data.urls || []).length}개)</div>
+          <div style="font-size:12px;color:#6b7280;margin-bottom:6px;font-weight:700">광고할 웹사이트/앱 주소 (${(data.urls || []).length}개)</div>
           <div style="font-size:13px;line-height:1.6">${(data.urls || []).map(u => `<div>• <a href="${u}" style="color:#1652a5;text-decoration:none" target="_blank">${u}</a></div>`).join('') || '-'}</div>
         </div>
         ${data.notes ? `<div style="margin-top:16px;padding:14px;background:#fff5f5;border-left:3px solid #f59e0b;border-radius:6px"><div style="font-size:12px;color:#6b7280;margin-bottom:6px;font-weight:700">자유 메모</div><div style="font-size:13px;line-height:1.6;white-space:pre-wrap">${data.notes}</div></div>` : ''}
@@ -347,6 +347,9 @@ export default async function handler(req, res) {
       ? body.urls
       : (body.url ? String(body.url).split(/\s*\|\s*/) : []);
     const urls = rawUrls.map(u => String(u).trim().toLowerCase()).filter(Boolean).slice(0, 5);
+    if (urls.length === 0) {
+      return res.status(400).json({ error: 'missing field: urls' });
+    }
 
     const restrictedMatches = [];
     for (const u of urls) {
