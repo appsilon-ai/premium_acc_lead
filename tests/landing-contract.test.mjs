@@ -6,12 +6,12 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const leadApi = await readFile(new URL('../api/lead.js', import.meta.url), 'utf8');
 const gtmConfig = JSON.parse(await readFile(new URL('../gtm-import.json', import.meta.url), 'utf8'));
 
-test('evergreen social metadata is cache-versioned while the on-page campaign remains visible', () => {
-  const socialAssetUrl = 'https://partneragency.net/lp/meta/assets/social/og-global-spend.jpg?v=20261204';
-  assert.match(html, /property="og:title" content="공식대행사 계정으로 광고비 절감 \+ 매체별 보너스 \| APPSILON"/);
+test('2027 second-close social metadata is cache-versioned and matches the on-page campaign', () => {
+  const socialAssetUrl = 'https://partneragency.net/lp/meta/assets/social/og-2027-second-close.jpg?v=20261204-2027';
+  assert.match(html, /property="og:title" content="2027 매체비 절감 \+ 보너스프로그램 2차 마감"/);
   assert.equal((html.match(new RegExp(socialAssetUrl.replaceAll('/', '\\\/').replace('?', '\\?'), 'g')) || []).length, 3);
-  assert.doesNotMatch(html, /property="og:image" content="[^"]*og-2027-second-close/);
-  assert.doesNotMatch(html, /name="twitter:image" content="[^"]*og-2027-second-close/);
+  assert.doesNotMatch(html, /property="og:image" content="[^"]*og-global-spend/);
+  assert.doesNotMatch(html, /name="twitter:image" content="[^"]*og-global-spend/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
   assert.match(html, /id="campaign-2027-second-close"/);
