@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const leadApi = await readFile(new URL('../api/lead.js', import.meta.url), 'utf8');
+const leadStatusApi = await readFile(new URL('../api/lead-status.js', import.meta.url), 'utf8');
 const gtmConfig = JSON.parse(await readFile(new URL('../gtm-import.json', import.meta.url), 'utf8'));
 
 test('2027 second-close social metadata is cache-versioned and matches the on-page campaign', () => {
@@ -137,10 +138,24 @@ test('GTM import uses unique entity IDs and resolves every user-variable referen
   }
 });
 
+test('lead completion copy follows provider acceptance and polls queued receipts', () => {
+  assert.match(leadApi, /receipt: studioReceipt/);
+  assert.match(leadStatusApi, /MARKETING_STUDIO_LEAD_TOKEN/);
+  assert.match(leadStatusApi, /\/api\/leads\/receipt-status/);
+  assert.match(html, /function receiptCopy\(receipt\)/);
+  assert.match(html, /입력하신 휴대폰 번호로 접수 안내 문자를 보내드렸습니다/);
+  assert.match(html, /\['sent','failed','needs_review','skipped'\]/);
+  assert.match(html, /\/api\/lead-status\?submissionKey=/);
+  assert.match(html, /Date\.now\(\)\+75000/);
+  assert.match(html, /검토 후 이메일로 안내드립니다/);
+  assert.doesNotMatch(html, /평일 24시간 이내 담당자가 연락드립니다/);
+});
+
 test('lead submissions use Studio as the idempotent workboard without Monday writes', () => {
   assert.match(html, /form\.dataset\.submissionKey \|\| ctaId\(\)/);
   assert.match(html, /submissionKey: submissionKey/);
   assert.match(leadApi, /submission_key: submissionKey/);
+  assert.match(leadApi, /page_url: typeof body\.pageUrl === 'string'/);
   assert.match(leadApi, /const sinks = \{ supabase: false, studio: false, email: false \}/);
   assert.match(leadApi, /if \(studioResult\.duplicate === true\)/);
   assert.doesNotMatch(leadApi, /api\.monday\.com|MONDAY_API_TOKEN|createMondayItem/);

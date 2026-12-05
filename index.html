@@ -4598,6 +4598,34 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       : `＋ 사이트 추가 (${count}/${URL_MAX})`;
   }
 
+  function receiptCopy(receipt){
+    if(!receipt||receipt.status==='skipped')return receipt?.mode==='weekend'
+      ? '상담 신청이 완료되었습니다. 주말 상담시간 선택 안내 없이도 다음 영업일에 담당자가 연락드리겠습니다.'
+      : '상담 신청이 완료되었습니다. 담당자가 오늘 또는 내일 중 연락드리겠습니다.';
+    if(receipt.status==='sent')return receipt.mode==='weekend'
+      ? '입력하신 휴대폰 번호로 접수 안내 문자를 보내드렸습니다. 주말 상담을 원하시면 문자 속 링크에서 희망 시간을 선택해 주세요.'
+      : '입력하신 휴대폰 번호로 접수 안내 문자를 보내드렸습니다. 담당자가 오늘 또는 내일 중 연락드리겠습니다.';
+    if(receipt.status==='failed'||receipt.status==='needs_review')return receipt.mode==='weekend'
+      ? '상담 신청이 완료되었습니다. 별도 안내가 없어도 다음 영업일에 담당자가 연락드리겠습니다.'
+      : '상담 신청이 완료되었습니다. 담당자가 오늘 또는 내일 중 연락드리겠습니다.';
+    return receipt.mode==='weekend'
+      ? '입력하신 휴대폰 번호로 접수 안내 문자를 보내드리고 있습니다. 발송이 확인되면 이 화면에 표시됩니다.'
+      : '입력하신 휴대폰 번호로 접수 안내 문자를 보내드리고 있습니다. 담당자가 오늘 또는 내일 중 연락드리겠습니다.';
+  }
+  async function watchReceiptStatus(submissionKey, element){
+    const deadline=Date.now()+75000;
+    while(Date.now()<deadline&&document.contains(element)){
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      try{
+        const response=await fetch('/api/lead-status?submissionKey='+encodeURIComponent(submissionKey),{cache:'no-store'});
+        if(!response.ok)continue;
+        const result=await response.json();
+        element.textContent=receiptCopy(result.receipt);
+        if(['sent','failed','needs_review','skipped'].includes(result.receipt?.status))return;
+      }catch(error){}
+    }
+  }
+
   // submitLead — LEAD_ENDPOINT는 스크립트 최상단에서 선언됨
   async function submitLead(e){
     e.preventDefault();
@@ -4676,8 +4704,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           body: JSON.stringify(data),
         });
         if (!res.ok) throw new Error('Network ' + res.status);
+        var leadResult = await res.json().catch(() => ({}));
       }
-      form.innerHTML = '<div style="text-align:center;padding:40px 20px"><svg class="ui-icon" style="font-size:48px;color:var(--brand)"><use href="#i-check"/></svg><h3 style="margin-top:12px">신청이 접수되었습니다</h3><p style="color:var(--ink-3);margin-top:8px">평일 24시간 이내 담당자가 연락드립니다.</p></div>';
+      const receipt=typeof leadResult==='object'?leadResult.receipt:null;
+      form.innerHTML = '<div style="text-align:center;padding:40px 20px"><svg class="ui-icon" style="font-size:48px;color:var(--brand)"><use href="#i-check"/></svg><h3 style="margin-top:12px">상담 신청이 완료되었습니다</h3><p id="lead-receipt-copy" style="color:var(--ink-3);margin-top:8px;line-height:1.65"></p></div>';
+      const receiptElement=form.querySelector('#lead-receipt-copy');receiptElement.textContent=leadResult.restricted===true?'상담 신청이 완료되었습니다. 검토 후 이메일로 안내드립니다.':receiptCopy(receipt);
+      if(leadResult.restricted!==true&&receipt&&['pending','sending'].includes(receipt.status))watchReceiptStatus(submissionKey,receiptElement);
       // 메인 전환 트래킹 — budget tier 기반 value-based bidding
       const valueMap = { 'under1k': 10, '1k-5k': 50, '5k-1e': 200, 'over1e': 1000 };
       const leadValue = valueMap[data.budget] || (parseFloat(data.budget) >= 10000 ? 1000 : parseFloat(data.budget) >= 5000 ? 200 : parseFloat(data.budget) >= 1000 ? 50 : 10);
