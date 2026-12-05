@@ -392,6 +392,7 @@ export default async function handler(req, res) {
 
     const sinks = { supabase: false, studio: false, email: false };
     let studioLeadId = null;
+    let studioReceipt = null;
     let studioError = null;
 
     // 4) Marketing Studio 적재 — 주 작업판. 같은 키의 재전송이면 여기서 종료해
@@ -400,10 +401,12 @@ export default async function handler(req, res) {
       const studioResult = await sendToMarketingStudio({
         ...insertPayload,
         submission_key: submissionKey,
+        page_url: typeof body.pageUrl === 'string' ? body.pageUrl.slice(0, 1000) : undefined,
         serviceType: Array.isArray(body.serviceType) ? body.serviceType : (body.serviceType ? [body.serviceType] : []),
         payment:     Array.isArray(body.payment)     ? body.payment     : (body.payment     ? [body.payment]     : []),
       });
       studioLeadId = studioResult.id ?? null;
+      studioReceipt = studioResult.receipt ?? null;
       sinks.studio = true;
       if (studioResult.duplicate === true) {
         return res.status(200).json({
@@ -412,6 +415,7 @@ export default async function handler(req, res) {
           restricted: isRestricted,
           degraded: false,
           duplicate: true,
+          receipt: studioReceipt,
         });
       }
     } catch (msErr) {
@@ -615,6 +619,7 @@ export default async function handler(req, res) {
       restricted: isRestricted,
       degraded: !sinks.studio || !inserted,
       duplicate: false,
+      receipt: studioReceipt,
     });
 
   } catch (err) {

@@ -46,6 +46,10 @@ test('Meta landing preserves lead API and required payload contract', () => {
   assert.match(html, /광고할 웹사이트\/앱 주소를 알려주세요/);
   assert.match(html, /name=\"url\" type=\"url\"[^>]*required/);
   assert.match(html, /urls:\[String\(fd\.get\('url'\)/);
+  assert.match(html, /function receiptCopy\(receipt\)/);
+  assert.match(html, /\/api\/lead-status\?submissionKey=/);
+  assert.match(html, /입력하신 휴대폰 번호로 접수 안내 문자를 보내드렸습니다/);
+  assert.doesNotMatch(html, /status\.textContent='신청이 접수되었습니다\. 평일 24시간 이내 담당자가 연락드립니다\.'/);
 });
 
 test('Meta landing uses a one-question-at-a-time lead wizard', () => {

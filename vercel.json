@@ -20,6 +20,9 @@
     "api/lead.js": {
       "maxDuration": 10
     },
+    "api/lead-status.js": {
+      "maxDuration": 10
+    },
     "api/keepalive.js": {
       "maxDuration": 15
     },
