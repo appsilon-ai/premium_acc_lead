@@ -40,6 +40,10 @@ test('trust footer exposes verified operator and working policy destinations', (
   assert.match(html, /id="privacy-policy"/);
   assert.match(html, /개인정보 처리자: 앱실론코퍼레이션\(주\)/);
   assert.match(html, /보유·이용 기간: 동의일로부터 2년/);
+  assert.match(html, /국외 처리위탁: Google LLC\(Google Contacts,/);
+  assert.match(html, /회사가 승인한 담당자 계정에서 고객 연락 및 상담 관리/);
+  assert.match(html, /국외 이전을 원하지 않으면 신청 정보를 제출하지 않는 방법으로 거부/);
+  assert.match(html, /general_privacy_form/);
   assert.match(html, /<p class="agree-note">신청 시 입력하신 정보는 앱실론코퍼레이션\(주\) <a class="consent-detail" href="\/#privacy-policy" target="_blank" rel="noopener">개인정보 수집·이용 안내<\/a>에 따라 광고비 진단과 연락에만 활용됩니다\.<\/p>/);
   assert.doesNotMatch(html, /class="agree"|수집·이용에 동의합니다|\(목적: 광고비 진단·연락 \/ 보유·이용 기간: 2년\)/);
   assert.match(html, /href="https:\/\/www\.appsilon\.co\.kr"[^>]*>운영사 홈페이지<\/a>/);
