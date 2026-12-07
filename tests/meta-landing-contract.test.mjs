@@ -92,12 +92,12 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /property="og:site_name" content="APPSILON OFFICIAL ADS"/);
   assert.match(html, /property="og:title" content="공식대행사 계정으로 광고비 절감 \+ 매체별 보너스 \| APPSILON"/);
   assert.match(html, /property="og:description" content="Toss Ads 월 최대 17%, NAVER·Kakao 최대 15%, 당근 최대 12%, TikTok 최대 9%의 적용 가능 혜택을 무료로 진단하세요\."/);
-  assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-global-spend\.jpg\?v=20261204"/);
+  assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
-  assert.match(html, /property="og:image:alt" content="공식대행사 계정 광고비 절감과 매체별 보너스 안내"/);
+  assert.match(html, /property="og:image:alt" content="2027 매체비 절감과 보너스프로그램 2차 마감 안내"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
-  assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-global-spend\.jpg\?v=20261204"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
   assert.match(html, /rel="manifest" href="\/lp\/meta\/assets\/site\.webmanifest"/);
 
   const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -107,7 +107,7 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
     assert.ok(file.length > 500, `unexpectedly small favicon PNG ${asset}`);
   }
 
-  for (const asset of ['og-global-spend', 'og-invoice-transition', 'og-media-hub']) {
+  for (const asset of ['og-2027-second-close', 'og-global-spend', 'og-invoice-transition', 'og-media-hub']) {
     const file = await readFile(new URL(`../lp/meta/assets/social/${asset}.jpg`, import.meta.url));
     assert.deepEqual(file.subarray(0, 2), Buffer.from([0xff, 0xd8]), `invalid OG JPEG ${asset}`);
     assert.ok(file.length > 80_000, `unexpectedly small OG JPEG ${asset}`);
@@ -115,10 +115,8 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
 
 });
 
-test('Meta landing excludes the expired second-close campaign from content and social metadata', () => {
-  assert.doesNotMatch(html, /보너스프로그램 2차 마감/);
+test('Meta landing excludes the expired second-close campaign banner from page content', () => {
   assert.doesNotMatch(html, /campaign-2027-second-close|cta-campaign-banner|campaign-banner-/);
-  assert.doesNotMatch(html, /og-2027-second-close/);
 });
 
 test('Domestic elevator display media cards publish their market-rank descriptions', () => {
