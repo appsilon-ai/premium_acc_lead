@@ -68,6 +68,21 @@ test('Meta landing uses a one-question-at-a-time lead wizard', () => {
   assert.match(html, /event\.key==='Enter'/);
 });
 
+test('Meta landing collects the exact monthly budget as a whole number in 만원 units', () => {
+  const budgetStep = html.match(/<section class="form-step" data-form-step="budget">[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(budgetStep, /<input id="budget" name="budget" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 7500" required>/);
+  assert.match(budgetStep, /<span aria-hidden="true">만원<\/span>/);
+  assert.match(budgetStep, /만원 단위로 실제 월 평균 광고비를 입력해주세요/);
+  assert.doesNotMatch(budgetStep, /<select|option value="(?:500|1000|5000|10000)"/);
+  assert.match(html, /step\.dataset\.formStep==='budget'\?'만원 단위의 0 이상 정수를 입력해주세요\.'/);
+  assert.match(html, /exactBudgetInput\.max='999999999'/);
+  assert.match(html, /\/\^\\d\+\$\/\.test\(raw\)/);
+  assert.match(html, /exactBudgetInput\.setCustomValidity/);
+  assert.match(html, /budget_manwon:budgetManwon/);
+  assert.match(html, /budget_tier:budgetTier/);
+  assert.match(html, /budgetManwon>=10000\?1000:budgetManwon>=5000\?200:budgetManwon>=1000\?50:10/);
+});
+
 test('Meta landing has responsive and reduced-motion safeguards', () => {
   assert.match(html, /@media \(max-width:640px\)/);
   assert.match(html, /\.faq-wrap\{grid-template-columns:1fr;gap:12px;margin-top:24px\}/);

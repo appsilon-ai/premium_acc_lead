@@ -174,6 +174,32 @@ test('lead submissions require a clearly labelled website or app address end to 
   assert.match(leadApi, /광고할 웹사이트\/앱 주소/);
 });
 
+test('both landing and API keep monthly budget as an exact integer in 만원 units', () => {
+  assert.match(html, /class="budget-number-control">\s*<input required type="number" name="budget" id="budget" inputmode="numeric" placeholder="예: 7500" min="0" max="999999999" step="1"/);
+  assert.match(html, /<span aria-hidden="true">만원<\/span>/);
+  assert.match(html, /만원 단위로 숫자만 입력해주세요\. 예: 7500 = 월 7,500만 원/);
+  assert.doesNotMatch(html, /name="budget"[^>]*step="100"/);
+
+  const parserSource = leadApi.match(/function parseBudgetManwon\(value\) \{[\s\S]*?\n\}/)?.[0] || '';
+  const valueSource = leadApi.match(/function leadValueForBudgetManwon\(value\) \{[\s\S]*?\n\}/)?.[0] || '';
+  const helpers = Function(`const MAX_BUDGET_MANWON = 999999999;\n${parserSource}\n${valueSource}\nreturn { parseBudgetManwon, leadValueForBudgetManwon };`)();
+  assert.equal(helpers.parseBudgetManwon('7500'), '7500');
+  assert.equal(helpers.parseBudgetManwon('0007'), '7');
+  for (const invalid of ['7.5', '1e3', '1000.0', '1,000', '1000만원', '-1', '', '1000000000']) assert.equal(helpers.parseBudgetManwon(invalid), null);
+  assert.equal(helpers.leadValueForBudgetManwon('500'), 10);
+  assert.equal(helpers.leadValueForBudgetManwon('1000'), 50);
+  assert.equal(helpers.leadValueForBudgetManwon('5000'), 200);
+  assert.equal(helpers.leadValueForBudgetManwon('10000'), 1000);
+  assert.match(leadApi, /budget:\s+budgetManwon/);
+  assert.match(leadApi, /Number\(budgetManwon\) >= 1000/);
+  assert.match(leadApi, /content_category: budgetTierForManwon\(budgetManwon\)/);
+  assert.match(leadApi, /budget_manwon: Number\(budgetManwon\)/);
+  assert.match(html, /function validateBudgetInput\(input\)/);
+  assert.match(html, /f === 'budget' && !validateBudgetInput\(el\)/);
+  assert.match(html, /budget_tier: budgetTier/);
+  assert.match(html, /budget_manwon: budgetManwon/);
+});
+
 test('homepage uses one qualified payment-cost model without unsupported partner causation', () => {
   assert.match(html, /수수료 절감 5% \+ 조건부 보너스 3% 예시/);
   assert.match(html, /카드 최종 청구 금액/);

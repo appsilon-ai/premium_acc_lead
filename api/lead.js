@@ -102,7 +102,36 @@ function budgetLabel(b) {
     '5k-1e': '월 5,000만 ~ 1억 원',
     'over1e': '월 1억 원 이상',
   };
-  return map[b] || `${b} 만원`;
+  if (map[b]) return map[b];
+  const amount = Number(b);
+  return Number.isSafeInteger(amount) ? `${amount.toLocaleString('ko-KR')}만원` : `${b}만원`;
+}
+
+const MAX_BUDGET_MANWON = 999999999;
+
+function parseBudgetManwon(value) {
+  if (typeof value !== 'string') return null;
+  const raw = value.trim();
+  if (!/^\d+$/.test(raw)) return null;
+  const amount = Number(raw);
+  if (!Number.isSafeInteger(amount) || amount < 0 || amount > MAX_BUDGET_MANWON) return null;
+  return String(amount);
+}
+
+function budgetTierForManwon(value) {
+  const amount = Number(value);
+  if (amount >= 10000) return 'over1e';
+  if (amount >= 5000) return '5k-1e';
+  if (amount >= 1000) return '1k-5k';
+  return 'under1k';
+}
+
+function leadValueForBudgetManwon(value) {
+  const amount = Number(value);
+  if (amount >= 10000) return 1000;
+  if (amount >= 5000) return 200;
+  if (amount >= 1000) return 50;
+  return 10;
 }
 
 // 정상 리드 알림 메일 HTML
@@ -341,6 +370,10 @@ export default async function handler(req, res) {
     if (phone.length < 10) {
       return res.status(400).json({ error: 'invalid phone' });
     }
+    const budgetManwon = parseBudgetManwon(body.budget);
+    if (budgetManwon === null) {
+      return res.status(400).json({ error: 'invalid budget: enter a whole number in 만원 units' });
+    }
 
     // 2) URL 정규화 + 제한업종 자동 분류
     const rawUrls = Array.isArray(body.urls) && body.urls.length > 0
@@ -360,7 +393,7 @@ export default async function handler(req, res) {
       }
     }
     const isRestricted = restrictedMatches.length > 0;
-    const isHighPriority = !isRestricted && Number(body.budget) >= 1000;
+    const isHighPriority = !isRestricted && Number(budgetManwon) >= 1000;
     const leadPriority = isRestricted ? 'REJECTED' : (isHighPriority ? 'HIGH' : 'STANDARD');
     const submissionKey = typeof body.submissionKey === 'string' && /^[a-zA-Z0-9:_-]{16,128}$/.test(body.submissionKey)
       ? body.submissionKey
@@ -372,7 +405,7 @@ export default async function handler(req, res) {
       company:            body.company.trim().slice(0, 200),
       email:              body.email.trim().toLowerCase(),
       phone:              phone,
-      budget:             body.budget,
+      budget:             budgetManwon,
       urls:               urls,
       url:                urls.join(' | '),
       restricted:         isRestricted,
@@ -526,8 +559,7 @@ export default async function handler(req, res) {
     // 9) (선택) Meta Conversions API 서버사이드 전송 — 저장된 정상 리드만
     if (!isRestricted && process.env.META_PIXEL_ID && process.env.META_CAPI_ACCESS_TOKEN) {
       try {
-        const valueMap = { 'under1k': 10, '1k-5k': 50, '5k-1e': 200, 'over1e': 1000 };
-        const leadValue = valueMap[body.budget] || 50;
+        const leadValue = leadValueForBudgetManwon(budgetManwon);
         const userIp = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.headers['x-real-ip'] || '';
         const userAgent = req.headers['user-agent'] || '';
 
@@ -559,7 +591,8 @@ export default async function handler(req, res) {
               custom_data: {
                 value: leadValue,
                 currency: 'KRW',
-                content_category: body.budget,
+                content_category: budgetTierForManwon(budgetManwon),
+                budget_manwon: Number(budgetManwon),
                 content_name: insertPayload.industry || 'unknown',
               },
             }],
