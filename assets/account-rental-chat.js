@@ -32,6 +32,7 @@
   knowledge.forEach(item=>{const button=document.createElement('button');button.type='button';button.dataset.intent=item.id;button.textContent=item.q;quick.append(button)});
   const scrollToLatest=()=>{body.scrollTop=body.scrollHeight};
   const add=text=>{const message=document.createElement('div');message.className='ar-chat__message';message.textContent=text;body.append(message);scrollToLatest();return message};
+  const addPreset=text=>{const message=add(text);message.classList.add('ar-chat__message--user');return message};
   const addThinking=()=>{
     const message=document.createElement('div');
     message.className='ar-chat__message ar-chat__message--thinking';
@@ -76,11 +77,12 @@
     }catch(error){gateError.textContent=errorCopy(error.code);if(['lead_intake_unavailable','contact_in_use','rate_limited','consultation_paused'].includes(error.code))gateHandoff.hidden=false}
     finally{busy=false;submit.disabled=false;submit.textContent='입장'}
   });
-  const answer=async(value,intent='freeform')=>{
+  const answer=async(value,intent='freeform',presetText='')=>{
     const question=value.trim();
     if(!started||busy||handoffOnly||!question)return;
     setBusy(true);
     input.value='';
+    const presetMessage=presetText?addPreset(presetText):null;
     const thinking=addThinking();
     try{
       const result=await api({action:'ask',question,history});
@@ -93,7 +95,7 @@
       if(result.limitReached)enableHandoff();
     }catch(error){
       if(error.status===401){
-        thinking.remove();body.setAttribute('aria-busy','false');
+        thinking.remove();if(presetMessage)presetMessage.remove();body.setAttribute('aria-busy','false');
         history.splice(0);started=false;handoffOnly=false;conversation.hidden=true;gate.hidden=false;gateError.textContent='세션이 만료됐습니다. 연락처를 다시 확인해 주세요.';
       }else if(error.code==='consultation_paused'){resolveThinking(thinking,'온라인 답변이 잠시 중단됐습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
       else if(error.code==='question_in_progress')resolveThinking(thinking,'다른 창에서 답변을 준비 중입니다. 답변이 끝난 뒤 다시 질문해 주세요.');
@@ -107,7 +109,7 @@
   toggle.addEventListener('click',()=>panel.hidden?open():shut());
   close.addEventListener('click',shut);
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden)shut()});
-  quick.addEventListener('click',event=>{const button=event.target.closest('button[data-intent]');if(!button)return;const item=knowledge.find(entry=>entry.id===button.dataset.intent);answer(item.q,item.id)});
+  quick.addEventListener('click',event=>{const button=event.target.closest('button[data-intent]');if(!button)return;const item=knowledge.find(entry=>entry.id===button.dataset.intent);answer(item.q,item.id,item.q)});
   form.addEventListener('submit',event=>{event.preventDefault();answer(input.value)});
   handoff.addEventListener('click',event=>{event.preventDefault();if(!handoffNoticeShown){handoffNoticeShown=true;add('상담 접수가 완료되어 있습니다. 입력한 연락처로 담당자가 자세히 안내드리겠습니다.')}track('ai_chat_handoff_click','human_handoff')});
   gateHandoff.addEventListener('click',event=>{const target=document.querySelector('#apply, .lead, .lead-form');if(target){event.preventDefault();shut();target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});

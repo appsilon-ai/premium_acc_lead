@@ -36,8 +36,22 @@ test('chat requires verified contact fields and keeps analytics free of customer
   assert.match(chat, /data-clarity-mask="true"/);
   assert.match(chat, /data-hj-suppress/);
   assert.doesNotMatch(chat, /add\(question\)|textContent=question/);
+  assert.match(chat, /presetText\?addPreset\(presetText\):null/);
+  assert.match(chat, /if\(presetMessage\)presetMessage\.remove\(\)/);
+  assert.match(chat, /answer\(item\.q,item\.id,item\.q\)/);
+  assert.match(chat, /form\.addEventListener\('submit',[^\n]+answer\(input\.value\)/);
   assert.match(chat, /AI가 필요한 답을 찾고 있어요/);
   assert.match(chat, /resolveThinking/);
+});
+
+test('suggested questions stay compact instead of rendering as oversized pills', () => {
+  assert.match(css, /\.ar-chat__quick\{[^}]*gap:6px[^}]*margin:2px 0 10px/);
+  assert.match(css, /\.ar-chat__quick button\{[^}]*min-height:44px[^}]*padding:6px 11px/);
+  assert.match(css, /\.ar-chat__quick button\{[^}]*border-radius:11px/);
+  assert.match(css, /\.ar-chat__quick button\{[^}]*font-size:12px/);
+  assert.match(css, /\.ar-chat__quick button\{[^}]*overflow-wrap:anywhere[^}]*word-break:keep-all/);
+  assert.match(css, /\.ar-chat__quick button:focus-visible\{outline-offset:2px\}/);
+  assert.doesNotMatch(css, /\.ar-chat__quick button\{[^}]*border-radius:999px/);
 });
 
 test('chat applies current contract and policy guardrails', () => {
@@ -61,6 +75,11 @@ test('chat applies current contract and policy guardrails', () => {
   assert.match(api, /계정 소유권이 아니라 제한적 이용권이 해당 고객사에 부여/);
   assert.match(api, /매체 정책과 기술적으로 이전 가능한 범위에서 고객사 계정으로 이관하거나 내보내기를 지원/);
   assert.match(api, /모든 데이터의 자동 이전은 보장하지 않는다/);
+  assert.match(api, /매체 및 계약 조건에 따라 월 또는 분기 단위로 정산/);
+  assert.match(api, /매체가 실제 지급한 리워드 중 고객사에 귀속되는 금액은 유효 광고 실적을 기준으로 산정/);
+  assert.match(api, /광고 크레딧 또는 현금 형태로 고객사 광고계정이나 지정 계좌에 지급/);
+  assert.match(api, /리워드 정산에 관한 일반 질문에는 위 내용을 3문장 이내로 설명/);
+  assert.match(api, /CURATED_ANSWERS\.get\(question\)/);
 });
 
 test('public FAQs lead with observed CPM outcomes and explain payment evidence timing', () => {
