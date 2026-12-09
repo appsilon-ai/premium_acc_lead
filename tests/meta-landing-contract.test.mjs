@@ -480,14 +480,16 @@ test('Meta landing keeps the free-diagnosis headline subordinate to the precedin
   assert.match(html, /#apply \.apply-copy h2\{font-size:23px;line-height:1\.3\}/);
 });
 
-test('Meta landing uses the v1.9 Meta maximum reward example and compact mobile content-height sections', () => {
+test('Meta landing uses the contract-aligned Meta reward example and compact mobile content-height sections', () => {
   assert.match(html, /annualFee=Math\.round\(budget\*\.05\*12\)/);
   assert.match(html, /annualBonus=Math\.round\(budget\*\.027\*12\)/);
   assert.match(html, /renderCalculator\(range\.value\)/);
   assert.match(html, /\.hero-savings-total>strong\{color:#0a9b63!important;font-size:25px/);
   assert.match(html, /\.hero-savings-total>strong span\{color:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit\}/);
   assert.match(html, /<strong>\+₩ <span id="annual-result">46,200,000<\/span><\/strong>/);
-  assert.match(html, /class="bonus-good">\+₩3,000,000/);
+  assert.match(html, /Meta 리워드 <strong class="bonus-good">계약 확인<\/strong>/);
+  assert.doesNotMatch(html, /class="bonus-good">\+₩3,000,000/);
+  assert.match(html, /이용료\(일반형 USD 150 또는 1%, 관리형 5%\), 세팅비, VAT, 환율 스프레드를 차감하기 전 예시/);
   assert.match(html, /\.hero-partner-note \.bonus-good\{color:#0a9b63\}/);
   assert.match(html, /aria-label="예시 금액이며 실제 혜택을 보장하지 않습니다">예시</);
   assert.match(html, /aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치</);
