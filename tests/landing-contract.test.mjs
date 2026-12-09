@@ -212,4 +212,10 @@ test('homepage uses one qualified payment-cost model without unsupported partner
   assert.doesNotMatch(html, /Meta Badged Marketing Partner/);
   assert.match(html, /Meta Partner Directory 등재 이력/);
   assert.match(html, /const bonus\s+= part \* 0\.027/);
+  assert.match(html, /Meta 계정별 분기 유효 광고 실적 USD 1,000,000 초과 구간 가정/);
+  assert.match(html, /const minBonus = part \* 0\.10/);
+  assert.match(html, /Toss 17% 최상위 구간\(월 유효 광고 실적 ₩600,000,000 초과\)/);
+  assert.match(html, /data-count-target="2\.7" data-count-decimals="1"/);
+  assert.match(html, /const decimals = parseInt\(el\.dataset\.countDecimals \|\| '0', 10\)/);
+  assert.match(html, /return decimals > 0 \? rounded\.toFixed\(decimals\) : String\(rounded\)/);
 });

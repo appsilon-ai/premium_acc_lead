@@ -213,7 +213,7 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
   assert.match(html, /파트너 계정 혜택/);
   assert.match(html, /id="budget-range"[^>]*min="10000000"[^>]*max="500000000"/);
   assert.match(html, /해외 결제 수수료 절감 \(연\)/);
-  assert.match(html, /계약상 최대 리워드 예시 \(연\)/);
+  assert.match(html, /Meta 최상위 구간 가정 \(연, 2\.7%\)/);
   assert.match(html, /class="hero-card-cta" href="#apply"/);
   assert.match(html, /\.hero-grid\{grid-template-columns:minmax\(0,1\.02fr\) minmax\(420px,\.82fr\)/);
   assert.match(html, /\.hero-savings-card\{[^}]*border-radius:25px[^}]*background:#fff/);
@@ -483,6 +483,8 @@ test('Meta landing keeps the free-diagnosis headline subordinate to the precedin
 test('Meta landing uses the contract-aligned Meta reward example and compact mobile content-height sections', () => {
   assert.match(html, /annualFee=Math\.round\(budget\*\.05\*12\)/);
   assert.match(html, /annualBonus=Math\.round\(budget\*\.027\*12\)/);
+  assert.match(html, /Meta 최상위 구간 가정 \(연, 2\.7%\)/);
+  assert.match(html, /Meta 계정별 분기 유효 광고 실적 USD 1,000,000 초과 구간 가정/);
   assert.match(html, /renderCalculator\(range\.value\)/);
   assert.match(html, /\.hero-savings-total>strong\{color:#0a9b63!important;font-size:25px/);
   assert.match(html, /\.hero-savings-total>strong span\{color:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit\}/);
