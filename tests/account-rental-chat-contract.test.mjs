@@ -47,14 +47,18 @@ test('chat applies current contract and policy guardrails', () => {
 
 test('server enforces eight questions, signed sessions, rate limits, and zero-retention AI calls', () => {
   assert.match(api, /const MAX_QUESTIONS = 8/);
-  assert.match(api, /START_LIMIT_PER_IP = 5/);
-  assert.match(api, /START_LIMIT_PER_CONTACT = 2/);
   assert.match(api, /HttpOnly; Secure; SameSite=Strict/);
   assert.match(api, /consume_account_consultation_question/);
+  assert.match(api, /refund_account_consultation_question/);
+  assert.match(api, /answerSignature/);
+  assert.match(api, /PROMPT_ABUSE_PATTERN/);
+  assert.match(api, /AbortSignal\.timeout\(20000\)/);
   assert.match(api, /store: false/);
   assert.match(api, /zeroDataRetention: true/);
   assert.match(api, /x-vercel-oidc-token/);
   assert.match(api, /FREE_EMAIL_DOMAINS/);
+  assert.match(api, /DISPOSABLE_EMAIL_DOMAINS/);
+  assert.match(api, /resolveMx/);
   assert.match(api, /상담사를 통해 안내받아 주세요/);
   assert.doesNotMatch(api, /console\.(?:log|error)\([^\n]*(?:question|body\.question)/);
 });
@@ -65,7 +69,27 @@ test('database question quota is atomic and inaccessible to public roles', () =>
   assert.match(migration, /status = 'handoff'/);
   assert.match(migration, /enable row level security/);
   assert.match(migration, /revoke all on public\.account_consultation_sessions from public, anon, authenticated/);
+  assert.match(migration, /pg_advisory_xact_lock/);
+  assert.match(migration, /account_consultation_sessions_live_contact_uidx/);
+  assert.match(migration, /v_ip_count >= 5/);
+  assert.match(migration, /v_phone_count >= 2/);
+  assert.match(migration, /v_domain_count >= 3/);
   assert.match(migration, /grant execute on function public\.consume_account_consultation_question\(uuid, text\)\s+to service_role/);
+  assert.match(migration, /refund_account_consultation_question/);
+});
+
+test('ninth question triggers handoff while transient AI failures refund quota', () => {
+  assert.match(api, /limitReached: true/);
+  assert.match(chat, /if\(result\.limitReached\)enableHandoff\(\)/);
+  assert.doesNotMatch(chat, /result\.handoff&&result\.remaining===0/);
+  assert.match(api, /await refundQuestion\(sessionId\)/);
+  assert.match(chat, /질문 수는 차감되지 않았습니다/);
+});
+
+test('assistant history is accepted only with a server signature', () => {
+  assert.match(api, /validAnswerSignature\(sessionId, content, item\?\.signature\)/);
+  assert.match(chat, /signature:result\.answerSignature/);
+  assert.match(api, /cleanHistory\(body\.history, sessionId\)/);
 });
 
 test('widget is usable at 390px without undersized controls', () => {

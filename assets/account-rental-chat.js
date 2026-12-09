@@ -40,7 +40,9 @@
   const errorCopy=code=>({
     invalid_contact:'이름, 전화번호, 회사 이메일을 정확히 입력해 주세요.',
     company_email_required:'Gmail·NAVER 같은 개인 메일이 아닌 회사 도메인 이메일을 입력해 주세요.',
+    company_email_unverified:'메일을 받을 수 있는 회사 이메일인지 확인해 주세요.',
     consent_required:'개인정보 수집·이용 동의가 필요합니다.',
+    bot_detected:'자동화된 반복 접수가 감지됐습니다. 정상적인 상담이 필요하면 아래 상담 접수 버튼을 이용해 주세요.',
     rate_limited:'반복 접수가 감지됐습니다. 접수한 연락처로 상담사가 안내드리겠습니다.',
     lead_intake_unavailable:'상담 접수가 잠시 지연되고 있습니다. 아래 상담 접수 버튼을 이용해 주세요.'
   }[code]||'연결이 잠시 지연되고 있습니다. 잠시 후 다시 시도해 주세요.');
@@ -70,12 +72,14 @@
     try{
       const result=await api({action:'ask',question,history});
       add(result.answer||'정확한 확인을 위해 상담사가 안내드리겠습니다.');
-      history.push({role:'user',content:question},{role:'assistant',content:result.answer||''});
+      history.push({role:'user',content:question},{role:'assistant',content:result.answer||'',signature:result.answerSignature||''});
       if(history.length>6)history.splice(0,history.length-6);
       track('ai_chat_answered',intent);
-      if(result.handoff&&result.remaining===0)enableHandoff();
+      if(result.limitReached)enableHandoff();
     }catch(error){
-      add('지금은 AI 답변 연결이 지연되고 있습니다. 더 자세한 내용은 상담사를 통해 안내받아 주세요. 접수하신 연락처로 상담을 이어가겠습니다.');
+      if(error.status===401){
+        history.splice(0);started=false;handoffOnly=false;conversation.hidden=true;gate.hidden=false;gateError.textContent='세션이 만료됐습니다. 연락처를 다시 확인해 주세요.';
+      }else add('지금은 AI 답변 연결이 지연되고 있습니다. 질문 수는 차감되지 않았습니다. 잠시 후 다시 질문해 주세요.');
       track('ai_chat_unavailable',error.code||'unknown');
     }finally{setBusy(false)}
   };
