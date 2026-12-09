@@ -27,6 +27,7 @@ const state = {
   leadCalls: 0,
   startCalls: 0,
   mxValid: true,
+  resumeSession: { status: 'active', question_count: 3, expires_at: new Date(Date.now() + 3600000).toISOString() },
 };
 dns.resolveMx = async () => state.mxValid ? [{ exchange: 'mail.example-company.com', priority: 10 }] : [];
 
@@ -55,6 +56,9 @@ globalThis.fetch = async (url, options = {}) => {
   }
   if (target.includes('/rest/v1/account_consultation_sessions?') && options.method === 'PATCH') {
     return jsonResponse(null);
+  }
+  if (target.includes('/rest/v1/account_consultation_sessions?') && (!options.method || options.method === 'GET')) {
+    return jsonResponse(state.resumeSession);
   }
   if (target === 'https://studio.test/lead') {
     state.leadCalls += 1;
@@ -88,7 +92,7 @@ globalThis.fetch = async (url, options = {}) => {
 
 const { default: handler, abuseIpBucket } = await import('../api/account-consultation.js?handler-test');
 
-function request(body, { withCookie = body.action === 'ask' } = {}) {
+function request(body, { withCookie = ['ask', 'resume'].includes(body.action) } = {}) {
   return {
     method: 'POST',
     headers: {
@@ -102,6 +106,31 @@ function request(body, { withCookie = body.action === 'ask' } = {}) {
     body,
   };
 }
+
+test('handler resumes only a valid signed active or handoff session without returning PII', async () => {
+  state.resumeSession = { status: 'active', question_count: 3, expires_at: new Date(Date.now() + 3600000).toISOString() };
+  const active = await invoke({ action: 'resume' });
+  assert.equal(active.statusCode, 200);
+  assert.equal(active.body.resumed, true);
+  assert.equal(active.body.handoff, false);
+  assert.equal(active.body.remaining, 5);
+  assert.deepEqual(Object.keys(active.body).sort(), ['handoff', 'ok', 'remaining', 'resumed']);
+
+  state.resumeSession = { status: 'handoff', question_count: 8, expires_at: new Date(Date.now() + 3600000).toISOString() };
+  const handoff = await invoke({ action: 'resume' });
+  assert.equal(handoff.statusCode, 200);
+  assert.equal(handoff.body.handoff, true);
+  assert.equal(handoff.body.remaining, 0);
+
+  state.resumeSession = { status: 'active', question_count: 2, expires_at: new Date(Date.now() - 1000).toISOString() };
+  const expired = await invoke({ action: 'resume' });
+  assert.equal(expired.statusCode, 401);
+  assert.equal(expired.body.error, 'session_expired');
+
+  const unsigned = await invoke({ action: 'resume' }, { withCookie: false });
+  assert.equal(unsigned.statusCode, 401);
+  assert.equal(unsigned.body.error, 'session_required');
+});
 
 function response() {
   return {

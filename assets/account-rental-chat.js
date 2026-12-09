@@ -1,4 +1,6 @@
 (()=>{
+  if(document.documentElement.dataset.accountRentalChatInitialized==='true')return;
+  document.documentElement.dataset.accountRentalChatInitialized='true';
   const knowledge=[
     {id:'operation',q:'광고 운영은 누가 하나요?'},
     {id:'migration',q:'기존 캠페인과 자산을 이전할 수 있나요?'},
@@ -29,6 +31,22 @@
   const input=document.querySelector('#ar-chat-input');
   const askButton=form.querySelector('button');
   const handoff=document.querySelector('.ar-chat__handoff');
+  const showConversation=()=>{gate.hidden=true;conversation.hidden=false};
+  const showGate=()=>{conversation.hidden=true;gate.hidden=false};
+  const prefillLeadForms=contact=>{
+    document.querySelectorAll('form.lead, form.lead-form, #meta-lead-form').forEach(leadForm=>{
+      if(leadForm===gate)return;
+      ['name','phone','email'].forEach(key=>{
+        const field=leadForm.elements?.namedItem(key);
+        if(!field||typeof field.value!=='string')return;
+        field.setAttribute('data-clarity-mask','true');
+        field.setAttribute('data-hj-suppress','');
+        if(field.value.trim())return;
+        field.value=contact[key];
+      });
+    });
+  };
+  prefillLeadForms({name:'',phone:'',email:''});
   knowledge.forEach(item=>{const button=document.createElement('button');button.type='button';button.dataset.intent=item.id;button.textContent=item.q;quick.append(button)});
   const scrollToLatest=()=>{body.scrollTop=body.scrollHeight};
   const add=text=>{const message=document.createElement('div');message.className='ar-chat__message';message.textContent=text;body.append(message);scrollToLatest();return message};
@@ -64,6 +82,8 @@
     event.preventDefault();
     if(busy)return;
     const data=new FormData(gate);
+    const name=String(data.get('name')||'').trim();
+    const phone=String(data.get('phone')||'').trim();
     const email=String(data.get('email')||'').trim().toLowerCase();
     const domain=email.split('@')[1]||'';
     gateError.textContent='';gateHandoff.hidden=true;
@@ -71,8 +91,9 @@
     busy=true;
     const submit=gate.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='접수 중';
     try{
-      const result=await api({action:'start',name:String(data.get('name')||'').trim(),phone:String(data.get('phone')||'').trim(),email,website:String(data.get('website')||''),consent:data.get('consent')==='on',pageUrl:location.href});
-      gate.reset();gate.hidden=true;conversation.hidden=false;started=true;track('ai_chat_started','lead_captured');
+      const result=await api({action:'start',name,phone,email,website:String(data.get('website')||''),consent:data.get('consent')==='on',pageUrl:location.href});
+      prefillLeadForms({name,phone,email});
+      gate.reset();showConversation();started=true;track('ai_chat_started','lead_captured');
       if(result.handoff){enableHandoff('온라인 질문 한도에 도달했습니다. 더 자세한 내용은 상담사를 통해 안내받아 주세요. 접수하신 연락처로 상담을 이어가겠습니다.')}else if(!matchMedia('(max-width:640px)').matches){input.focus()}
     }catch(error){gateError.textContent=errorCopy(error.code);if(['lead_intake_unavailable','contact_in_use','rate_limited','consultation_paused'].includes(error.code))gateHandoff.hidden=false}
     finally{busy=false;submit.disabled=false;submit.textContent='입장'}
@@ -96,7 +117,7 @@
     }catch(error){
       if(error.status===401){
         thinking.remove();if(presetMessage)presetMessage.remove();body.setAttribute('aria-busy','false');
-        history.splice(0);started=false;handoffOnly=false;conversation.hidden=true;gate.hidden=false;gateError.textContent='세션이 만료됐습니다. 연락처를 다시 확인해 주세요.';
+        history.splice(0);started=false;handoffOnly=false;showGate();gateError.textContent='세션이 만료됐습니다. 연락처를 다시 확인해 주세요.';
       }else if(error.code==='consultation_paused'){resolveThinking(thinking,'온라인 답변이 잠시 중단됐습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
       else if(error.code==='question_in_progress')resolveThinking(thinking,'다른 창에서 답변을 준비 중입니다. 답변이 끝난 뒤 다시 질문해 주세요.');
       else if(error.code==='question_rate_limited'){resolveThinking(thinking,'온라인 답변 재시도 한도에 도달했습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
@@ -104,7 +125,7 @@
       track('ai_chat_unavailable',error.code||'unknown');
     }finally{setBusy(false)}
   };
-  const open=()=>{panel.hidden=false;toggle.setAttribute('aria-expanded','true');if(started&&!matchMedia('(max-width:640px)').matches)input.focus();track('ai_chat_opened','open')};
+  const open=()=>{if(started)showConversation();panel.hidden=false;toggle.setAttribute('aria-expanded','true');if(started&&!matchMedia('(max-width:640px)').matches)input.focus();track('ai_chat_opened','open')};
   const shut=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus()};
   toggle.addEventListener('click',()=>panel.hidden?open():shut());
   close.addEventListener('click',shut);
@@ -113,7 +134,18 @@
   form.addEventListener('submit',event=>{event.preventDefault();answer(input.value)});
   handoff.addEventListener('click',event=>{event.preventDefault();if(!handoffNoticeShown){handoffNoticeShown=true;add('상담 접수가 완료되어 있습니다. 입력한 연락처로 담당자가 자세히 안내드리겠습니다.')}track('ai_chat_handoff_click','human_handoff')});
   gateHandoff.addEventListener('click',event=>{const target=document.querySelector('#apply, .lead, .lead-form');if(target){event.preventDefault();shut();target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
+  const resumeSession=async()=>{
+    try{
+      const result=await api({action:'resume'});
+      started=true;showConversation();
+      if(result.handoff){enableHandoff('기존 상담 접수 상태로 돌아왔습니다. 접수하신 연락처로 상담사가 안내드리겠습니다.');return}
+      add(`기존 상담으로 돌아왔습니다. 남은 온라인 질문은 ${result.remaining}개입니다.`);
+    }catch(error){
+      if(error.status!==401)track('ai_chat_resume_unavailable',error.code||'unknown');
+    }
+  };
   const syncPageVisibility=()=>document.documentElement.classList.toggle('ar-page-hidden',document.hidden);
   syncPageVisibility();
   document.addEventListener('visibilitychange',syncPageVisibility);
+  resumeSession();
 })();
