@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
 import { promises as dns } from 'node:dns';
+import { isIP } from 'node:net';
 
 const MAX_QUESTIONS = 8;
 const SESSION_SECONDS = 60 * 60 * 24;
@@ -69,6 +70,18 @@ function firstHeader(value) {
 
 function clientIp(req) {
   return firstHeader(req.headers['x-forwarded-for']) || firstHeader(req.headers['x-real-ip']) || 'unknown';
+}
+
+export function abuseIpBucket(value) {
+  const raw = String(value || '').trim().toLowerCase().split('%')[0];
+  if (isIP(raw) !== 6) return raw;
+  const [leftRaw, rightRaw = ''] = raw.split('::');
+  const left = leftRaw ? leftRaw.split(':') : [];
+  const right = rightRaw ? rightRaw.split(':') : [];
+  const fill = Math.max(0, 8 - left.length - right.length);
+  const hextets = [...left, ...Array(fill).fill('0'), ...right]
+    .map((part) => Number.parseInt(part || '0', 16).toString(16));
+  return `${hextets.slice(0, 4).join(':')}::/64`;
 }
 
 function secret() {
@@ -221,7 +234,10 @@ async function start(req, res, body) {
   if (body.consent !== true) {
     return res.status(400).json({ error: 'consent_required' });
   }
-  const ipHash = digest(`ip:${clientIp(req)}`);
+  if (!await hasMailExchange(emailDomain)) {
+    return res.status(400).json({ error: 'company_email_unverified' });
+  }
+  const ipHash = digest(`ip:${abuseIpBucket(clientIp(req))}`);
   const contactHash = digest(`contact:${email}:${phone}`);
   const phoneHash = digest(`phone:${phone}`);
   const emailDomainHash = digest(`domain:${emailDomain}`);
@@ -252,20 +268,12 @@ async function start(req, res, body) {
     status: row.out_status,
     lead_id: row.out_lead_id,
   };
-  if (session.status === 'lead_pending' && !await hasMailExchange(emailDomain)) {
-    const { error } = await supabase.from('account_consultation_sessions').update({
-      status: 'blocked',
-      updated_at: new Date().toISOString(),
-    }).eq('id', session.id);
-    if (error) throw error;
-    return res.status(400).json({ error: 'company_email_unverified' });
-  }
   setSessionCookie(res, session.id);
   if (session.status === 'handoff') {
     return res.status(200).json({ ok: true, handoff: true, remaining: 0 });
   }
 
-  if (!session.lead_id || session.status === 'lead_pending' || session.status === 'lead_failed') {
+  if (session.status === 'lead_pending' || session.status === 'lead_failed') {
     try {
       const lead = await sendLead({ id: session.id, name, phone, email, page: pageUrl(body.pageUrl) });
       const { error } = await supabase.from('account_consultation_sessions').update({

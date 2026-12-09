@@ -12,7 +12,6 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role-test-key';
 process.env.CONSULTATION_SESSION_SECRET = secret;
 process.env.MARKETING_STUDIO_LEAD_URL = 'https://studio.test/lead';
 process.env.MARKETING_STUDIO_LEAD_TOKEN = 'lead-token-test';
-dns.resolveMx = async () => [{ exchange: 'mail.example-company.com', priority: 10 }];
 
 const state = {
   usage: { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' },
@@ -23,7 +22,11 @@ const state = {
   lastAiInput: [],
   startUsage: { out_session_id: sessionId, out_question_count: 0, out_status: 'lead_pending', out_lead_id: null, out_created: true },
   leadMode: 'normal',
+  leadCalls: 0,
+  startCalls: 0,
+  mxValid: true,
 };
+dns.resolveMx = async () => state.mxValid ? [{ exchange: 'mail.example-company.com', priority: 10 }] : [];
 
 const jsonResponse = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -44,12 +47,14 @@ globalThis.fetch = async (url, options = {}) => {
     return jsonResponse(null);
   }
   if (target.endsWith('/rest/v1/rpc/start_account_consultation_session')) {
+    state.startCalls += 1;
     return jsonResponse([state.startUsage]);
   }
   if (target.includes('/rest/v1/account_consultation_sessions?') && options.method === 'PATCH') {
     return jsonResponse(null);
   }
   if (target === 'https://studio.test/lead') {
+    state.leadCalls += 1;
     if (state.leadMode === 'failure') return jsonResponse({ ok: false }, 503);
     return jsonResponse({ ok: true, id: 'lead-test-1' });
   }
@@ -75,7 +80,7 @@ globalThis.fetch = async (url, options = {}) => {
   throw new Error(`unexpected fetch: ${target}`);
 };
 
-const { default: handler } = await import('../api/account-consultation.js?handler-test');
+const { default: handler, abuseIpBucket } = await import('../api/account-consultation.js?handler-test');
 
 function request(body, { withCookie = body.action === 'ask' } = {}) {
   return {
@@ -223,4 +228,55 @@ test('contact collision is honest and does not claim a lead was submitted', asyn
   }, { withCookie: false });
   assert.equal(collision.statusCode, 409);
   assert.equal(collision.body.error, 'contact_in_use');
+});
+
+test('invalid MX is rejected before it consumes a database session slot', async () => {
+  const startsBefore = state.startCalls;
+  state.mxValid = false;
+  const rejected = await invoke({
+    action: 'start',
+    name: '홍길동',
+    phone: '010-1234-5678',
+    email: 'person@example-company.com',
+    consent: true,
+  }, { withCookie: false });
+  state.mxValid = true;
+  assert.equal(rejected.statusCode, 400);
+  assert.equal(rejected.body.error, 'company_email_unverified');
+  assert.equal(state.startCalls, startsBefore);
+});
+
+test('active sessions never resend or downgrade an already accepted lead', async () => {
+  state.startUsage = { out_session_id: sessionId, out_question_count: 2, out_status: 'active', out_lead_id: null, out_created: false };
+  state.leadMode = 'failure';
+  const leadsBefore = state.leadCalls;
+  const resumed = await invoke({
+    action: 'start',
+    name: '홍길동',
+    phone: '010-1234-5678',
+    email: 'person@example-company.com',
+    consent: true,
+  }, { withCookie: true });
+  state.leadMode = 'normal';
+  assert.equal(resumed.statusCode, 200);
+  assert.equal(resumed.body.remaining, 6);
+  assert.equal(state.leadCalls, leadsBefore);
+});
+
+test('operational kill switch pauses start without touching lead or database services', async () => {
+  const startsBefore = state.startCalls;
+  const leadsBefore = state.leadCalls;
+  process.env.CONSULTATION_AI_ENABLED = 'false';
+  const paused = await invoke({ action: 'start' }, { withCookie: false });
+  delete process.env.CONSULTATION_AI_ENABLED;
+  assert.equal(paused.statusCode, 503);
+  assert.equal(paused.body.error, 'consultation_paused');
+  assert.equal(state.startCalls, startsBefore);
+  assert.equal(state.leadCalls, leadsBefore);
+});
+
+test('IPv6 abuse limits aggregate addresses by /64', () => {
+  assert.equal(abuseIpBucket('2001:0db8:85a3:0000:0000:8a2e:0370:7334'), '2001:db8:85a3:0::/64');
+  assert.equal(abuseIpBucket('2001:db8:85a3::1234'), '2001:db8:85a3:0::/64');
+  assert.equal(abuseIpBucket('203.0.113.7'), '203.0.113.7');
 });

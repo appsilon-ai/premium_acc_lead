@@ -107,7 +107,7 @@ begin
          'global-domain-' || n,
          'global-ip-' || n,
          'chat:global-' || n,
-         'blocked'
+         'lead_pending'
     from generate_series(1, 100) as n;
   select * into v_start
     from public.start_account_consultation_session(

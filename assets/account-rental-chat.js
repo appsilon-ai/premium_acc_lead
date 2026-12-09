@@ -87,7 +87,7 @@
         history.splice(0);started=false;handoffOnly=false;conversation.hidden=true;gate.hidden=false;gateError.textContent='세션이 만료됐습니다. 연락처를 다시 확인해 주세요.';
       }else if(error.code==='consultation_paused'){add('온라인 답변이 잠시 중단됐습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
       else if(error.code==='question_in_progress')add('다른 창에서 답변을 준비 중입니다. 답변이 끝난 뒤 다시 질문해 주세요.');
-      else if(error.code==='question_rate_limited'){add('반복 요청이 감지됐습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
+      else if(error.code==='question_rate_limited'){add('온라인 답변 재시도 한도에 도달했습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
       else add('지금은 AI 답변 연결이 지연되고 있습니다. 질문 수는 차감되지 않았습니다. 잠시 후 다시 질문해 주세요.');
       track('ai_chat_unavailable',error.code||'unknown');
     }finally{setBusy(false)}

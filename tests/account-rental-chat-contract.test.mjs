@@ -62,6 +62,7 @@ test('server enforces eight questions, signed sessions, rate limits, and zero-re
   assert.match(api, /FREE_EMAIL_DOMAINS/);
   assert.match(api, /DISPOSABLE_EMAIL_DOMAINS/);
   assert.match(api, /resolveMx/);
+  assert.match(api, /abuseIpBucket/);
   assert.match(api, /상담사를 통해 안내받아 주세요/);
   assert.match(api, /CONSULTATION_AI_ENABLED === 'false'/);
   assert.doesNotMatch(api, /console\.(?:log|error)\([^\n]*(?:question|body\.question)/);
@@ -78,6 +79,7 @@ test('database question quota is atomic and inaccessible to public roles', () =>
   assert.match(migration, /v_ip_count >= 5/);
   assert.match(migration, /v_phone_count >= 2/);
   assert.match(migration, /v_global_count >= 100/);
+  assert.match(migration, /s\.status <> 'blocked'/);
   assert.doesNotMatch(migration, /v_domain_count/);
   assert.match(migration, /request_count < 12/);
   assert.match(migration, /question_in_flight = false/);
@@ -103,8 +105,10 @@ test('lead intake failures remain resumable and never claim a nonexistent submis
   assert.match(api, /error: 'contact_in_use'/);
   assert.match(chat, /상담 접수가 완료되지 않았습니다/);
   assert.match(chat, /온라인 상담 시작 한도에 도달했습니다/);
+  assert.match(chat, /온라인 답변 재시도 한도에 도달했습니다/);
   assert.match(chat, /\['lead_intake_unavailable','contact_in_use','rate_limited','consultation_paused'\]/);
   assert.doesNotMatch(chat, /rate_limited:'[^']*접수한 연락처/);
+  assert.doesNotMatch(api, /!session\.lead_id \|\| session\.status/);
 });
 
 test('all browser history is accepted only with a server signature', () => {

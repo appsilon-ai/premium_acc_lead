@@ -110,7 +110,8 @@ begin
    where s.phone_hash = p_phone_hash and s.created_at >= now() - interval '24 hours';
   select count(*)::integer into v_global_count
     from public.account_consultation_sessions as s
-   where s.created_at >= now() - interval '24 hours';
+   where s.created_at >= now() - interval '24 hours'
+     and s.status <> 'blocked';
   if v_ip_count >= 5 or v_contact_count >= 2 or v_phone_count >= 2 or v_global_count >= 100 then
     return query select null::uuid, 0, 'rate_limited'::text, null::text, false;
     return;
