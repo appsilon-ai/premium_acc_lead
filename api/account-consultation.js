@@ -309,6 +309,28 @@ async function start(req, res, body) {
   });
 }
 
+async function resume(req, res) {
+  const sessionId = readSession(req);
+  if (!sessionId) return res.status(401).json({ error: 'session_required' });
+  const { data, error } = await supabase
+    .from('account_consultation_sessions')
+    .select('status,question_count,expires_at')
+    .eq('id', sessionId)
+    .maybeSingle();
+  if (error) throw error;
+  const active = data
+    && ['active', 'handoff'].includes(data.status)
+    && Date.parse(data.expires_at) > Date.now();
+  if (!active) return res.status(401).json({ error: 'session_expired' });
+  const handoff = data.status === 'handoff';
+  return res.status(200).json({
+    ok: true,
+    resumed: true,
+    handoff,
+    remaining: handoff ? 0 : Math.max(0, MAX_QUESTIONS - Number(data.question_count || 0)),
+  });
+}
+
 function contentSignature(sessionId, role, content) {
   return digest(`history:${sessionId}:${role}:${crypto.createHash('sha256').update(content).digest('hex')}`);
 }
@@ -516,6 +538,7 @@ export default async function handler(req, res) {
 
   try {
     if (body.action === 'start') return await start(req, res, body);
+    if (body.action === 'resume') return await resume(req, res);
     if (body.action === 'ask') return await ask(req, res, body);
     return res.status(400).json({ error: 'invalid_action' });
   } catch (error) {

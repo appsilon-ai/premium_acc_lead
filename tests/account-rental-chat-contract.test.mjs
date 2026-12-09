@@ -44,6 +44,25 @@ test('chat requires verified contact fields and keeps analytics free of customer
   assert.match(chat, /resolveThinking/);
 });
 
+test('chat reuses verified contact details without locking the lead form and resumes signed sessions', () => {
+  assert.match(chat, /prefillLeadForms/);
+  assert.match(chat, /form\.lead, form\.lead-form, #meta-lead-form/);
+  assert.match(chat, /field\.value=contact\[key\]/);
+  assert.match(chat, /field\.setAttribute\('data-clarity-mask','true'\)/);
+  assert.match(chat, /field\.setAttribute\('data-hj-suppress',''\)/);
+  assert.match(chat, /prefillLeadForms\(\{name:'',phone:'',email:''\}\)/);
+  assert.doesNotMatch(chat, /dispatchEvent\(new Event\('(?:input|change)'/);
+  assert.doesNotMatch(chat, /readOnly|disabled=true[^\n]*(?:name|phone|email)/);
+  assert.match(chat, /action:'resume'/);
+  assert.match(chat, /기존 상담으로 돌아왔습니다/);
+  assert.match(chat, /if\(started\)showConversation\(\)/);
+  assert.match(chat, /accountRentalChatInitialized/);
+  assert.doesNotMatch(chat, /localStorage|sessionStorage|indexedDB/);
+  assert.match(api, /\.select\('status,question_count,expires_at'\)/);
+  assert.match(api, /\['active', 'handoff'\]\.includes\(data\.status\)/);
+  assert.match(api, /if \(body\.action === 'resume'\)/);
+});
+
 test('suggested questions stay compact instead of rendering as oversized pills', () => {
   assert.match(css, /\.ar-chat__quick\{[^}]*gap:6px[^}]*margin:2px 0 10px/);
   assert.match(css, /\.ar-chat__quick button\{[^}]*min-height:44px[^}]*padding:6px 11px/);
