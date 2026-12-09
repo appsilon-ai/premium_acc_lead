@@ -272,7 +272,7 @@ test('curated reward question returns the approved concise answer without an AI 
   assert.equal(result.statusCode, 200);
   assert.equal(result.body.handoff, false);
   assert.equal(result.body.remaining, 7);
-  assert.equal(result.body.answer, '매체 리워드는 매체 및 계약 조건에 따라 월 또는 분기 단위로 정산됩니다. 매체가 실제 지급한 리워드 중 고객사에 귀속되는 금액은 유효 광고 실적을 기준으로 산정하며, 매체와 계약 조건에 따라 광고 크레딧 또는 현금 형태로 고객사 광고계정이나 지정 계좌에 지급됩니다. 매체마다 리워드 정책과 적용 조건이 다르므로 자세한 기준은 상담을 통해 안내받으실 수 있습니다.');
+  assert.equal(result.body.answer, '국내 매체 리워드·캐시백은 월 단위, 해외 매체는 분기 단위로 정산되며 Google은 예외적으로 반기 단위로 정산됩니다. 실제 지급액은 유효 광고 실적과 매체의 실제 지급액을 기준으로 산정하며, 광고 크레딧 또는 현금 형태로 지급됩니다. 자세한 적용 조건은 상담을 통해 확인하실 수 있습니다.');
   assert.ok(result.body.questionSignature);
   assert.ok(result.body.answerSignature);
   assert.equal(state.aiCalls, callsBefore);
@@ -291,6 +291,19 @@ test('curated reward question returns the approved concise answer without an AI 
   assert.equal(failed.body.error, 'ai_unavailable');
   assert.equal(state.refunded, refundedBefore + 1);
   state.finalizeMode = 'normal';
+});
+
+test('curated Meta minimum question limits the threshold to Meta only', async () => {
+  state.aiMode = 'normal';
+  state.aiText = null;
+  state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+  const callsBefore = state.aiCalls;
+
+  const result = await invoke({ action: 'ask', question: 'Meta는 월 광고비가 얼마부터 지원되나요?', history: [] });
+
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.answer, 'Meta는 월 평균 광고비 1,500만 원 이상인 고객사만 지원합니다. 이 월 최저 광고비 조건은 Meta에만 적용되며 다른 매체에는 같은 금액 제한이 없습니다.');
+  assert.equal(state.aiCalls, callsBefore);
 });
 
 test('start rejects malformed contacts before creating a session', async () => {

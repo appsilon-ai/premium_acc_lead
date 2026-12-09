@@ -71,14 +71,16 @@ test('Meta landing uses a one-question-at-a-time lead wizard', () => {
 
 test('Meta landing collects the exact monthly budget as a whole number in 만원 units', () => {
   const budgetStep = html.match(/<section class="form-step" data-form-step="budget">[\s\S]*?<\/section>/)?.[0] || '';
-  assert.match(budgetStep, /<input id="budget" name="budget" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 7500" required>/);
+  assert.match(budgetStep, /<input id="budget" name="budget" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 7500" required aria-describedby="budget-support-note">/);
   assert.match(budgetStep, /<span aria-hidden="true">만원<\/span>/);
   assert.match(budgetStep, /만원 단위로 실제 월 평균 광고비를 입력해주세요/);
+  assert.match(budgetStep, /id="budget-support-note"[^>]*role="status"[^>]*aria-live="polite"[^>]*hidden>Meta는 월 최저 1,500만 원 이상 사용한 고객사만 지원이 가능합니다\.<\/p>/);
   assert.doesNotMatch(budgetStep, /<select|option value="(?:500|1000|5000|10000)"/);
   assert.match(html, /step\.dataset\.formStep==='budget'\?'만원 단위의 0 이상 정수를 입력해주세요\.'/);
   assert.match(html, /exactBudgetInput\.max='999999999'/);
   assert.match(html, /\/\^\\d\+\$\/\.test\(raw\)/);
   assert.match(html, /exactBudgetInput\.setCustomValidity/);
+  assert.match(html, /budgetSupportNote\.hidden=!\(valid&&amount<1500\)/);
   assert.match(html, /budget_manwon:budgetManwon/);
   assert.match(html, /budget_tier:budgetTier/);
   assert.match(html, /budgetManwon>=10000\?1000:budgetManwon>=5000\?200:budgetManwon>=1000\?50:10/);
@@ -553,7 +555,7 @@ test('Meta landing keeps section headlines compact on mobile', () => {
 
 test('Meta landing applies the reviewed mobile readability and evidence contract', () => {
   assert.match(html, /<b>1,800억\+<\/b><span>누적 집행 광고비<\/span>/);
-  assert.match(html, /class="hero-proof-note">자사 집계 기준/);
+  assert.doesNotMatch(html, /자사 집계 기준 · 재계약 신청률은 2023~2026 평균, 월 광고비 1,000만 원 이상 고객사 기준/);
   assert.match(html, /\.snap-section:not\(\.hero\)::before\{content:none\}/);
   assert.match(html, /\.receipt-stage \.receipt\{width:min\(100%,400px\)\}/);
   assert.match(html, /\.receipt-stage \.receipt-row:not\(\.total\)>span::after\{content:"";flex:1;[^}]*border-bottom:1px dotted/);
