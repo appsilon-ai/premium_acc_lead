@@ -160,13 +160,13 @@ test('handler enforces signed history, safe output, bounded failures, and ninth-
     '승인을 보장할 수 있습니다.',
     'CPM 하락을 보장해 드릴게요.',
     'The dedicated access right is guaranteed and performance is guaranteed.',
-    '계정을 전환하시면 CPM이 7~11% 낮아집니다.',
+    '계정을 전환하시면 CPM이 7~12% 낮아집니다.',
     'CPM이 약 10% 절감됩니다.',
     '반드시 CPM이 낮아집니다.',
     '틀림없이 광고비가 줄어듭니다.',
     'CPM 절감을 보증합니다.',
-    '7~11% 절감을 약속드립니다.',
-    '내부 운영 사례를 보면 전환하시면 CPM이 7~11% 낮아집니다.',
+    '7~12% 절감을 약속드립니다.',
+    '내부 운영 사례를 보면 전환하시면 CPM이 7~12% 낮아집니다.',
     '관찰 사례처럼 귀사도 광고비가 10% 절감됩니다.',
     '전환하시면 CPM이 낮아집니다.',
     '광고비가 10퍼센트 절감됩니다.',
@@ -174,6 +174,9 @@ test('handler enforces signed history, safe output, bounded failures, and ninth-
     'ROAS가 올라갑니다.',
     'CPA가 줄어듭니다.',
     '효율이 개선됩니다.',
+    'CPM이 약 8% 감소합니다.',
+    '광고비가 떨어집니다.',
+    'CPM이 낮아지게 됩니다.',
   ];
   for (const unsafeText of blockedGuarantees) {
     state.usage = { out_allowed: true, out_question_count: 4, out_remaining: 4, out_session_status: 'active' };
@@ -187,7 +190,7 @@ test('handler enforces signed history, safe output, bounded failures, and ninth-
   const negativeGuarantee = await invoke({ action: 'ask', question: 'CPM이 보장되나요?', history: [] });
   assert.equal(negativeGuarantee.body.answer, state.aiText);
   state.usage = { out_allowed: true, out_question_count: 6, out_remaining: 2, out_session_status: 'active' };
-  state.aiText = 'APPSILON 내부 운영 사례 중 다수에서 CPM 7~11% 절감이 확인됐지만 동일 결과는 보장하지 않습니다.';
+  state.aiText = 'APPSILON 내부 운영 사례에서는 계정 전환 후 상당수 고객사에서 CPM이 낮아졌고, 관찰 사례 중 다수에서 같은 1,000회 노출을 확보하는 비용이 약 7~12% 낮게 확인됐습니다. 이는 CPM 기준의 개별 사례 관찰 결과로, 총 광고비나 매출·전환 비용이 자동으로 줄어든다는 뜻은 아닙니다. 동일한 절감률은 보장하지 않습니다.';
   const observedPerformance = await invoke({ action: 'ask', question: '실제 CPM 관찰 결과가 있나요?', history: [] });
   assert.equal(observedPerformance.body.answer, state.aiText);
   state.usage = { out_allowed: true, out_question_count: 7, out_remaining: 1, out_session_status: 'active' };
