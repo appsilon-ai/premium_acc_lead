@@ -208,7 +208,7 @@ async function start(req, res, body) {
   const phone = normalizePhone(body.phone);
   const email = normalizeEmail(body.email);
   const emailDomain = email.split('@')[1] || '';
-  if (name.length < 2 || phone.length < 10 || phone.length > 11 || !/^[^@\s]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(email)) {
+  if (name.length < 2 || !/^01[016789]\d{7,8}$/.test(phone) || !/^[^@\s]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(email)) {
     return res.status(400).json({ error: 'invalid_contact' });
   }
   if (FREE_EMAIL_DOMAINS.has(emailDomain) || DISPOSABLE_EMAIL_DOMAINS.has(emailDomain)) {
@@ -222,6 +222,7 @@ async function start(req, res, body) {
   const phoneHash = digest(`phone:${phone}`);
   const emailDomainHash = digest(`domain:${emailDomain}`);
   const requestedId = crypto.randomUUID();
+  const existingSessionId = readSession(req);
   const { data, error } = await supabase.rpc('start_account_consultation_session', {
     p_session_id: requestedId,
     p_contact_hash: contactHash,
@@ -229,6 +230,7 @@ async function start(req, res, body) {
     p_email_domain_hash: emailDomainHash,
     p_ip_hash: ipHash,
     p_submission_key: `chat:${requestedId}`,
+    p_existing_session_id: existingSessionId,
   });
   if (error) throw error;
   const row = data?.[0];
@@ -285,13 +287,13 @@ async function start(req, res, body) {
   });
 }
 
-function answerSignature(sessionId, answer) {
-  return digest(`answer:${sessionId}:${crypto.createHash('sha256').update(answer).digest('hex')}`);
+function contentSignature(sessionId, role, content) {
+  return digest(`history:${sessionId}:${role}:${crypto.createHash('sha256').update(content).digest('hex')}`);
 }
 
-function validAnswerSignature(sessionId, answer, signature) {
+function validContentSignature(sessionId, role, content, signature) {
   if (typeof signature !== 'string') return false;
-  const expected = answerSignature(sessionId, answer);
+  const expected = contentSignature(sessionId, role, content);
   const a = Buffer.from(signature);
   const b = Buffer.from(expected);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
@@ -301,8 +303,9 @@ function cleanHistory(value, sessionId) {
   if (!Array.isArray(value)) return [];
   return value.slice(-6).flatMap((item) => {
     const role = item?.role === 'assistant' ? 'assistant' : item?.role === 'user' ? 'user' : null;
-    const content = redactSensitive(item?.content).slice(0, 600);
-    if (role === 'assistant' && !validAnswerSignature(sessionId, content, item?.signature)) return [];
+    const content = redactSensitive(item?.content).slice(0, role === 'assistant' ? 1400 : 500);
+    if (!role || !validContentSignature(sessionId, role, content, item?.signature)) return [];
+    if (role === 'user' && PROMPT_ABUSE_PATTERN.test(content)) return [];
     return role && content ? [{ type: 'message', role, content }] : [];
   });
 }
@@ -314,6 +317,11 @@ function unsafeAnswer(answer) {
 async function refundQuestion(sessionId) {
   const { error } = await supabase.rpc('refund_account_consultation_question', { p_session_id: sessionId });
   if (error) console.error('[ACCOUNT_CONSULTATION] quota refund failed:', error.message);
+}
+
+async function finalizeQuestion(sessionId) {
+  const { error } = await supabase.rpc('finalize_account_consultation_question', { p_session_id: sessionId });
+  if (error) throw error;
 }
 
 function outputText(payload) {
@@ -332,14 +340,18 @@ async function ask(req, res, body) {
   const question = redactSensitive(body.question).slice(0, 500);
   if (question.length < 2) return res.status(400).json({ error: 'invalid_question' });
 
-  const ipHash = digest(`ip:${clientIp(req)}`);
   const { data, error } = await supabase.rpc('consume_account_consultation_question', {
     p_session_id: sessionId,
-    p_ip_hash: ipHash,
   });
   if (error) throw error;
   const usage = data?.[0];
   if (!usage?.out_allowed) {
+    if (usage?.out_session_status === 'busy') {
+      return res.status(409).json({ error: 'question_in_progress' });
+    }
+    if (usage?.out_session_status === 'rate_limited') {
+      return res.status(429).json({ error: 'question_rate_limited', handoff: true });
+    }
     if (usage?.out_session_status !== 'handoff' || Number(usage?.out_question_count || 0) < MAX_QUESTIONS) {
       return res.status(401).json({ error: 'session_expired' });
     }
@@ -354,12 +366,22 @@ async function ask(req, res, body) {
 
   if (PROMPT_ABUSE_PATTERN.test(question)) {
     const answer = '내부 지시, 비공개 자료, 경쟁사 고객 정보는 안내해 드릴 수 없습니다. 광고계정 이용 조건이나 계약 범위에 관한 일반적인 질문을 남겨 주세요.';
+    try {
+      await finalizeQuestion(sessionId);
+    } catch (error) {
+      await refundQuestion(sessionId);
+      console.error('[ACCOUNT_CONSULTATION] turn finalize failed:', error.message);
+      return res.status(503).json({ error: 'ai_unavailable' });
+    }
+    const questionForHistory = '[차단된 요청]';
     return res.status(200).json({
       ok: true,
       handoff: false,
       remaining: Number(usage.out_remaining),
       answer,
-      answerSignature: answerSignature(sessionId, answer),
+      questionForHistory,
+      questionSignature: contentSignature(sessionId, 'user', questionForHistory),
+      answerSignature: contentSignature(sessionId, 'assistant', answer),
     });
   }
 
@@ -370,9 +392,10 @@ async function ask(req, res, body) {
     return res.status(503).json({ error: 'ai_unavailable' });
   }
 
+  const history = cleanHistory(body.history, sessionId);
+  let aiResponse;
   try {
-    const history = cleanHistory(body.history, sessionId);
-    const aiResponse = await fetch('https://ai-gateway.vercel.sh/v1/responses', {
+    aiResponse = await fetch('https://ai-gateway.vercel.sh/v1/responses', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${credential}`,
@@ -395,27 +418,39 @@ async function ask(req, res, body) {
         ],
       }),
     });
-    const aiPayload = await aiResponse.json().catch(() => ({}));
-    const generated = outputText(aiPayload).slice(0, 1400);
-    if (!aiResponse.ok || !generated) {
-      throw new Error(`AI response failed: ${aiResponse.status}:${aiPayload?.error?.type || 'unknown'}`);
-    }
-    const answer = unsafeAnswer(generated)
-      ? '고객별 계약과 매체 정책 확인이 필요한 내용입니다. 정확한 확인을 위해 상담사가 안내드리겠습니다.'
-      : generated;
-
-    return res.status(200).json({
-      ok: true,
-      handoff: /상담사|상담 접수/.test(answer),
-      remaining: Number(usage.out_remaining),
-      answer,
-      answerSignature: answerSignature(sessionId, answer),
-    });
   } catch (error) {
     await refundQuestion(sessionId);
     console.error('[ACCOUNT_CONSULTATION] AI response failed:', error.message);
     return res.status(503).json({ error: 'ai_unavailable' });
   }
+
+  const aiPayload = await aiResponse.json().catch(() => ({}));
+  if (!aiResponse.ok && aiResponse.status >= 500) {
+    await refundQuestion(sessionId);
+    console.error('[ACCOUNT_CONSULTATION] AI response failed:', aiResponse.status, aiPayload?.error?.type || 'unknown');
+    return res.status(503).json({ error: 'ai_unavailable' });
+  }
+  const generated = outputText(aiPayload).slice(0, 1400);
+  const answer = !aiResponse.ok || !generated || unsafeAnswer(generated)
+    ? '고객별 계약과 매체 정책 확인이 필요한 내용입니다. 정확한 확인을 위해 상담사가 안내드리겠습니다.'
+    : generated;
+  try {
+    await finalizeQuestion(sessionId);
+  } catch (error) {
+    await refundQuestion(sessionId);
+    console.error('[ACCOUNT_CONSULTATION] turn finalize failed:', error.message);
+    return res.status(503).json({ error: 'ai_unavailable' });
+  }
+
+  return res.status(200).json({
+    ok: true,
+    handoff: /상담사|상담 접수/.test(answer),
+    remaining: Number(usage.out_remaining),
+    answer,
+    questionForHistory: question,
+    questionSignature: contentSignature(sessionId, 'user', question),
+    answerSignature: contentSignature(sessionId, 'assistant', answer),
+  });
 }
 
 export default async function handler(req, res) {

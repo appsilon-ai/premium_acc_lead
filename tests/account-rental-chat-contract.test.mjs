@@ -50,7 +50,7 @@ test('server enforces eight questions, signed sessions, rate limits, and zero-re
   assert.match(api, /HttpOnly; Secure; SameSite=Strict/);
   assert.match(api, /consume_account_consultation_question/);
   assert.match(api, /refund_account_consultation_question/);
-  assert.match(api, /answerSignature/);
+  assert.match(api, /contentSignature/);
   assert.match(api, /PROMPT_ABUSE_PATTERN/);
   assert.match(api, /AbortSignal\.timeout\(20000\)/);
   assert.match(api, /store: false/);
@@ -73,8 +73,11 @@ test('database question quota is atomic and inaccessible to public roles', () =>
   assert.match(migration, /account_consultation_sessions_live_contact_uidx/);
   assert.match(migration, /v_ip_count >= 5/);
   assert.match(migration, /v_phone_count >= 2/);
-  assert.match(migration, /v_domain_count >= 3/);
-  assert.match(migration, /grant execute on function public\.consume_account_consultation_question\(uuid, text\)\s+to service_role/);
+  assert.doesNotMatch(migration, /v_domain_count/);
+  assert.match(migration, /request_count < 12/);
+  assert.match(migration, /question_in_flight = false/);
+  assert.match(migration, /grant execute on function public\.consume_account_consultation_question\(uuid\)\s+to service_role/);
+  assert.match(migration, /finalize_account_consultation_question/);
   assert.match(migration, /refund_account_consultation_question/);
 });
 
@@ -86,8 +89,9 @@ test('ninth question triggers handoff while transient AI failures refund quota',
   assert.match(chat, /질문 수는 차감되지 않았습니다/);
 });
 
-test('assistant history is accepted only with a server signature', () => {
-  assert.match(api, /validAnswerSignature\(sessionId, content, item\?\.signature\)/);
+test('all browser history is accepted only with a server signature', () => {
+  assert.match(api, /validContentSignature\(sessionId, role, content, item\?\.signature\)/);
+  assert.match(chat, /signature:result\.questionSignature/);
   assert.match(chat, /signature:result\.answerSignature/);
   assert.match(api, /cleanHistory\(body\.history, sessionId\)/);
 });
