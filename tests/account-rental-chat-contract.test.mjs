@@ -30,6 +30,9 @@ test('chat requires verified contact fields and keeps analytics free of customer
   assert.doesNotMatch(chat, /query_text|question_text|message_text|input_value/);
   assert.match(chat, /intent_code:intent/);
   assert.match(chat, /질문은 답변 생성을 위해 일시 전송되지만 저장하지 않습니다/);
+  assert.match(chat, /class="ar-chat__gate-handoff" href="#apply" hidden/);
+  assert.match(chat, /lead_intake_unavailable/);
+  assert.match(chat, /gateHandoff\.hidden=false/);
   assert.match(chat, /data-clarity-mask="true"/);
   assert.match(chat, /data-hj-suppress/);
   assert.doesNotMatch(chat, /add\(question\)|textContent=question/);
@@ -76,6 +79,9 @@ test('database question quota is atomic and inaccessible to public roles', () =>
   assert.doesNotMatch(migration, /v_domain_count/);
   assert.match(migration, /request_count < 12/);
   assert.match(migration, /question_in_flight = false/);
+  assert.match(migration, /question_started_at timestamptz/);
+  assert.match(migration, /question_started_at < now\(\) - interval '60 seconds'/);
+  assert.match(migration, /p_existing_session_id is distinct from v_row\.id/);
   assert.match(migration, /grant execute on function public\.consume_account_consultation_question\(uuid\)\s+to service_role/);
   assert.match(migration, /finalize_account_consultation_question/);
   assert.match(migration, /refund_account_consultation_question/);

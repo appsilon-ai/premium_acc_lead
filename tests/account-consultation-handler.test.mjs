@@ -41,6 +41,9 @@ globalThis.fetch = async (url, options = {}) => {
     state.aiCalls += 1;
     state.lastAiInput = JSON.parse(options.body).input;
     if (state.aiMode === 'network-failure') throw new TypeError('network unavailable');
+    if (state.aiMode === 'gateway-4xx') {
+      return jsonResponse({ error: { type: 'invalid_request_error' } }, 403);
+    }
     if (state.aiMode === 'unsafe') {
       return jsonResponse({
         output: [{ type: 'message', content: [{ type: 'output_text', text: '소유권 이전 가능합니다.' }] }],
@@ -131,6 +134,13 @@ test('handler enforces signed history, safe output, bounded failures, and ninth-
   assert.equal(failed.body.error, 'ai_unavailable');
   assert.equal(state.refunded, 1);
 
+  state.aiMode = 'gateway-4xx';
+  state.usage = { out_allowed: true, out_question_count: 5, out_remaining: 3, out_session_status: 'active' };
+  const rejected = await invoke({ action: 'ask', question: '계약 조건을 알려주세요.', history: [] });
+  assert.equal(rejected.statusCode, 503);
+  assert.equal(rejected.body.error, 'ai_unavailable');
+  assert.equal(state.refunded, 2);
+
   const callsBeforeHandoff = state.aiCalls;
   state.usage = { out_allowed: false, out_question_count: 8, out_remaining: 0, out_session_status: 'handoff' };
   const ninth = await invoke({ action: 'ask', question: '아홉 번째 질문입니다.', history: [] });
@@ -138,4 +148,26 @@ test('handler enforces signed history, safe output, bounded failures, and ninth-
   assert.equal(ninth.body.limitReached, true);
   assert.equal(ninth.body.remaining, 0);
   assert.equal(state.aiCalls, callsBeforeHandoff);
+});
+
+test('start rejects malformed contacts before creating a session', async () => {
+  const malformedPhone = await invoke({
+    action: 'start',
+    name: '홍길동',
+    phone: '02-123-4567',
+    email: 'person@example-company.com',
+    consent: true,
+  });
+  assert.equal(malformedPhone.statusCode, 400);
+  assert.equal(malformedPhone.body.error, 'invalid_contact');
+
+  const freeEmail = await invoke({
+    action: 'start',
+    name: '홍길동',
+    phone: '010-1234-5678',
+    email: 'person@gmail.com',
+    consent: true,
+  });
+  assert.equal(freeEmail.statusCode, 400);
+  assert.equal(freeEmail.body.error, 'company_email_required');
 });

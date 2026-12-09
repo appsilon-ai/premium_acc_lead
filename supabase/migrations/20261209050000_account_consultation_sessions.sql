@@ -13,6 +13,7 @@ create table if not exists public.account_consultation_sessions (
   request_count smallint not null default 0
     check (request_count between 0 and 12),
   question_in_flight boolean not null default false,
+  question_started_at timestamptz,
   expires_at timestamptz not null default (now() + interval '24 hours'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -84,7 +85,7 @@ begin
    for update;
 
   if found then
-    if v_row.ip_hash <> p_ip_hash and p_existing_session_id is distinct from v_row.id then
+    if p_existing_session_id is distinct from v_row.id then
       return query select null::uuid,
         v_row.question_count::integer,
         'contact_in_use'::text,
@@ -137,10 +138,21 @@ as $$
 declare
   current_row public.account_consultation_sessions%rowtype;
 begin
+  update public.account_consultation_sessions as s
+     set question_count = greatest(0, s.question_count - 1),
+         question_in_flight = false,
+         question_started_at = null,
+         updated_at = now()
+   where s.id = p_session_id
+     and s.status = 'active'
+     and s.question_in_flight = true
+     and (s.question_started_at is null or s.question_started_at < now() - interval '60 seconds');
+
   update public.account_consultation_sessions
      set question_count = question_count + 1,
          request_count = request_count + 1,
          question_in_flight = true,
+         question_started_at = now(),
          updated_at = now()
    where id = p_session_id
      and status = 'active'
@@ -214,6 +226,7 @@ set search_path = public
 as $$
   update public.account_consultation_sessions as s
      set question_in_flight = false,
+         question_started_at = null,
          updated_at = now()
    where s.id = p_session_id
      and s.expires_at > now()
@@ -230,6 +243,7 @@ as $$
   update public.account_consultation_sessions as s
      set question_count = greatest(0, s.question_count - 1),
          question_in_flight = false,
+         question_started_at = null,
          updated_at = now()
    where s.id = p_session_id
      and s.expires_at > now()

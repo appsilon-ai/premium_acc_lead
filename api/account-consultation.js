@@ -425,7 +425,7 @@ async function ask(req, res, body) {
   }
 
   const aiPayload = await aiResponse.json().catch(() => ({}));
-  if (!aiResponse.ok && aiResponse.status >= 500) {
+  if (!aiResponse.ok) {
     await refundQuestion(sessionId);
     console.error('[ACCOUNT_CONSULTATION] AI response failed:', aiResponse.status, aiPayload?.error?.type || 'unknown');
     return res.status(503).json({ error: 'ai_unavailable' });
@@ -467,6 +467,10 @@ export default async function handler(req, res) {
     if (body.action === 'ask') return await ask(req, res, body);
     return res.status(400).json({ error: 'invalid_action' });
   } catch (error) {
+    if (body.action === 'ask') {
+      const sessionId = readSession(req);
+      if (sessionId) await refundQuestion(sessionId);
+    }
     console.error('[ACCOUNT_CONSULTATION] request failed:', error.message);
     return res.status(500).json({ error: 'internal_error' });
   }
