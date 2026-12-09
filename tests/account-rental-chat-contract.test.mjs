@@ -94,7 +94,9 @@ test('chat applies current contract and policy guardrails', () => {
   assert.match(api, /계정 소유권이 아니라 제한적 이용권이 해당 고객사에 부여/);
   assert.match(api, /매체 정책과 기술적으로 이전 가능한 범위에서 고객사 계정으로 이관하거나 내보내기를 지원/);
   assert.match(api, /모든 데이터의 자동 이전은 보장하지 않는다/);
-  assert.match(api, /매체 및 계약 조건에 따라 월 또는 분기 단위로 정산/);
+  assert.match(api, /Meta 계정 지원은 월 평균 광고비 ₩15,000,000 이상 고객사만 가능/);
+  assert.match(api, /월 최저 광고비 조건은 Meta에만 적용하며 다른 매체에는 같은 금액 하한이 없다/);
+  assert.match(api, /국내 매체 리워드·캐시백은 월 단위, 해외 매체는 분기 단위로 정산하며 Google은 예외적으로 반기 단위로 정산/);
   assert.match(api, /매체가 실제 지급한 리워드 중 고객사에 귀속되는 금액은 유효 광고 실적을 기준으로 산정/);
   assert.match(api, /광고 크레딧 또는 현금 형태로 고객사 광고계정이나 지정 계좌에 지급/);
   assert.match(api, /리워드 정산에 관한 일반 질문에는 위 내용을 3문장 이내로 설명/);
@@ -121,6 +123,7 @@ test('public FAQs lead with observed CPM outcomes and explain payment evidence t
     assert.match(html, /고객사에는 제한적 이용권이 부여/);
     assert.match(html, /매체 정책과 기술적으로 이전 가능한 범위에서 고객사 계정으로 이관하거나 내보내기를 지원/);
     assert.match(html, /모든 데이터의 자동 이전은 보장하지 않습니다/);
+    assert.match(html, /국내 매체 리워드·캐시백은 월 단위, 해외 매체는 분기 단위로 정산되며 Google은 예외적으로 반기 단위로 정산됩니다/);
     assert.match(html, /광고비가 낮아질 수 있다는 걸 들었는데, 광고비가 정말 낮아지나요/);
     assert.doesNotMatch(html, /계정의 신뢰도/);
     assert.doesNotMatch(html, /자체 전용 계정/);
