@@ -24,8 +24,8 @@ begin
       'contact-runtime', 'phone-runtime', 'domain-runtime', 'ip-runtime',
       'chat:22222222-2222-4222-8222-222222222222', null
     );
-  if v_start.out_status <> 'contact_in_use' or v_start.out_session_id is not null then
-    raise exception 'unsigned contact takeover was not blocked: %', row_to_json(v_start);
+  if v_start.out_session_id is distinct from v_id or v_start.out_created then
+    raise exception 'exact contact did not resume the existing session: %', row_to_json(v_start);
   end if;
 
   select * into v_start

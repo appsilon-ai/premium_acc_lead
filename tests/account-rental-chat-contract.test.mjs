@@ -8,6 +8,7 @@ const chat = await readFile(new URL('../assets/account-rental-chat.js', import.m
 const css = await readFile(new URL('../assets/account-rental-chat.css', import.meta.url), 'utf8');
 const api = await readFile(new URL('../api/account-consultation.js', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../supabase/migrations/20261209050000_account_consultation_sessions.sql', import.meta.url), 'utf8');
+const recoveryMigration = await readFile(new URL('../supabase/migrations/20261209183000_account_consultation_contact_resume.sql', import.meta.url), 'utf8');
 
 test('both public surfaces load the shared AI consultation widget', () => {
   for (const html of [root, meta]) {
@@ -61,6 +62,10 @@ test('chat reuses verified contact details without locking the lead form and res
   assert.match(api, /\.select\('status,question_count,expires_at'\)/);
   assert.match(api, /\['active', 'handoff'\]\.includes\(data\.status\)/);
   assert.match(api, /if \(body\.action === 'resume'\)/);
+  assert.match(chat, /기존 상담방으로 돌아왔습니다/);
+  assert.match(api, /resumed: row\.out_created === false/);
+  assert.match(recoveryMigration, /return query select v_row\.id, v_row\.question_count::integer, v_row\.status, v_row\.lead_id, false/);
+  assert.doesNotMatch(recoveryMigration, /'contact_in_use'::text/);
 });
 
 test('suggested questions stay compact instead of rendering as oversized pills', () => {

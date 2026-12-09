@@ -352,17 +352,21 @@ test('lead failure issues a resumable cookie and retry completes intake', async 
   assert.equal(retried.body.remaining, 8);
 });
 
-test('contact collision is honest and does not claim a lead was submitted', async () => {
-  state.startUsage = { out_session_id: null, out_question_count: 0, out_status: 'contact_in_use', out_lead_id: null, out_created: false };
-  const collision = await invoke({
+test('exact contact re-entry resumes the existing chat without resubmitting the lead', async () => {
+  state.startUsage = { out_session_id: sessionId, out_question_count: 3, out_status: 'active', out_lead_id: 'lead-test-1', out_created: false };
+  const leadsBefore = state.leadCalls;
+  const resumed = await invoke({
     action: 'start',
     name: '홍길동',
     phone: '010-1234-5678',
     email: 'person@example-company.com',
     consent: true,
   }, { withCookie: false });
-  assert.equal(collision.statusCode, 409);
-  assert.equal(collision.body.error, 'contact_in_use');
+  assert.equal(resumed.statusCode, 200);
+  assert.equal(resumed.body.resumed, true);
+  assert.equal(resumed.body.remaining, 5);
+  assert.equal(state.leadCalls, leadsBefore);
+  assert.match(resumed.headers.get('Set-Cookie'), new RegExp(`ar_chat_session=${sessionId}\\.`));
 });
 
 test('invalid MX is rejected before it consumes a database session slot', async () => {
@@ -394,6 +398,7 @@ test('active sessions never resend or downgrade an already accepted lead', async
   }, { withCookie: true });
   state.leadMode = 'normal';
   assert.equal(resumed.statusCode, 200);
+  assert.equal(resumed.body.resumed, true);
   assert.equal(resumed.body.remaining, 6);
   assert.equal(state.leadCalls, leadsBefore);
 });

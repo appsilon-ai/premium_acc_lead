@@ -94,7 +94,8 @@
       const result=await api({action:'start',name,phone,email,website:String(data.get('website')||''),consent:data.get('consent')==='on',pageUrl:location.href});
       prefillLeadForms({name,phone,email});
       gate.reset();showConversation();started=true;track('ai_chat_started','lead_captured');
-      if(result.handoff){enableHandoff('온라인 질문 한도에 도달했습니다. 더 자세한 내용은 상담사를 통해 안내받아 주세요. 접수하신 연락처로 상담을 이어가겠습니다.')}else if(!matchMedia('(max-width:640px)').matches){input.focus()}
+      if(result.handoff){enableHandoff(result.resumed?'기존 상담 접수 상태로 돌아왔습니다. 접수하신 연락처로 상담사가 안내드리겠습니다.':'온라인 질문 한도에 도달했습니다. 더 자세한 내용은 상담사를 통해 안내받아 주세요. 접수하신 연락처로 상담을 이어가겠습니다.')}
+      else{if(result.resumed)add(`기존 상담방으로 돌아왔습니다. 남은 온라인 질문은 ${result.remaining}개입니다.`);if(!matchMedia('(max-width:640px)').matches)input.focus()}
     }catch(error){gateError.textContent=errorCopy(error.code);if(['lead_intake_unavailable','contact_in_use','rate_limited','consultation_paused'].includes(error.code))gateHandoff.hidden=false}
     finally{busy=false;submit.disabled=false;submit.textContent='입장'}
   });
