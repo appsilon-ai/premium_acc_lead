@@ -7,7 +7,8 @@ const html = await readFile(new URL('../lp/meta/index.html', import.meta.url), '
 test('Meta landing keeps one clear proposition and one semantic H1', () => {
   assert.equal((html.match(/<h1>/g) || []).length, 1);
   assert.equal((html.match(/class="hero-line"/g) || []).length, 2);
-  assert.match(html, /class="hero-rate">5% <i>\+<\/i> 최대 2\.7%/);
+  assert.match(html, /class="hero-rate">5% <i>\+<\/i> 최대 10%/);
+  assert.doesNotMatch(html, /기존 캠페인과 데이터의 이전 가능 범위를 먼저 점검합니다/);
   assert.match(html, /해외 결제 수수료는 줄이고[\s\S]*계약 조건별 리워드를 확인하세요/);
   assert.doesNotMatch(html, /logo-lockup appsilon/);
   assert.doesNotMatch(html, /내 지원금 확인|내 돈 찾으러 가기/);
@@ -268,8 +269,9 @@ test('Meta landing keeps a visual credit-card receipt example', () => {
   }
   assert.match(html, /\.receipt-stage \.receipt\{[^}]*-webkit-mask:radial-gradient/);
   assert.match(html, /파트너 계정 대비 월 추가 비용/);
-  assert.match(html, /월 ₩5,693,800/);
-  assert.match(html, /연간 ₩68,325,600/);
+  assert.match(html, /실제 고객사 Meta 광고비 카드결제내역을 분석한 예시입니다\./);
+  assert.doesNotMatch(html, /카드 결제 추가 비용<\/span><strong>월 ₩5,693,800/);
+  assert.doesNotMatch(html, /월 ₩5,693,800|연간 ₩68,325,600/);
   assert.match(html, /\.receipt-network-logos img,\.receipt-network-logos img\[alt="American Express"\]\{[^}]*height:20px[^}]*background:transparent[^}]*mix-blend-mode:normal/);
   assert.equal((html.match(/data-countup="/g) || []).length, 5);
   assert.match(html, /환전 수수료 약 1\.75%/);
