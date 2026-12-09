@@ -17,6 +17,9 @@
     }
   ],
   "functions": {
+    "api/account-consultation.js": {
+      "maxDuration": 30
+    },
     "api/lead.js": {
       "maxDuration": 10
     },
