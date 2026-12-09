@@ -277,10 +277,11 @@ async function start(req, res, body) {
     question_count: Number(row.out_question_count || 0),
     status: row.out_status,
     lead_id: row.out_lead_id,
+    resumed: row.out_created === false,
   };
   setSessionCookie(res, session.id);
   if (session.status === 'handoff') {
-    return res.status(200).json({ ok: true, handoff: true, remaining: 0 });
+    return res.status(200).json({ ok: true, resumed: session.resumed, handoff: true, remaining: 0 });
   }
 
   if (session.status === 'lead_pending' || session.status === 'lead_failed') {
@@ -306,6 +307,7 @@ async function start(req, res, body) {
 
   return res.status(200).json({
     ok: true,
+    resumed: session.resumed,
     handoff: false,
     remaining: Math.max(0, MAX_QUESTIONS - Number(session.question_count || 0)),
   });
