@@ -1,30 +1,104 @@
 (()=>{
   const knowledge=[
-    {id:'structure',keys:['소유권','임대','구매','계정이란','계정 이용'],q:'계정을 사거나 소유권을 넘겨받나요?',a:'아니요. 승인된 광고계정을 이용하고 결제·충전·운영 지원을 받는 구조이며 소유권은 이전되지 않습니다. 적용 계정과 매체는 계약 별표 3으로 확정합니다.'},
-    {id:'operation',keys:['운영','대행','직접','관리형','일반형'],q:'광고 운영은 누가 하나요?',a:'일반형은 고객사가 직접 운영하고 APPSILON이 계정·결제·충전을 지원합니다. 관리형은 운영·기술 지원이 추가됩니다. 필요한 범위를 계약 전에 선택합니다.'},
-    {id:'migration',keys:['이전','캠페인','픽셀','데이터','자산'],q:'기존 캠페인과 자산을 이전할 수 있나요?',a:'현재 캠페인·자산·권한·정책 상태를 먼저 점검합니다. 무중단 이전이나 모든 자산의 자동 이전을 보장하지 않으며, 확인 뒤 가능한 범위와 순서를 안내합니다.'},
-    {id:'postpaid',keys:['후불','보증보험','SGI','선불','선납'],q:'후불로 결제할 수 있나요?',a:'선납이 원칙입니다. 후불은 사전 서면 승인과 월 예산의 150% 이상 SGI 보증보험이 필요합니다. 원하는 한도와 월 예산을 확인한 뒤 안내합니다.'},
-    {id:'fee',keys:['이용료','수수료','비용','가격','얼마','세팅비'],q:'Meta 일반형 이용료는 얼마인가요?',a:'계정별·달력월별 유효 광고 실적이 USD 15,000 미만이면 USD 150, 이상이면 월 충전 합계의 1%이며 중복 부과하지 않습니다. VAT와 최초 세팅비는 별도입니다.'},
-    {id:'funding',keys:['환율','환전','충전','전신매도','횟수'],q:'환율과 무료 충전 횟수는 어떻게 정하나요?',a:'외화 충전은 입금 확인 시점 하나은행 최초 고시 전신매도율을 적용합니다. 달력월·고객사·해외매체별 합계가 ₩150,000,000 미만이면 4회, 이상이면 6회 무료이며 초과 건은 USD 20 상당입니다.'},
-    {id:'reward',keys:['리워드','보너스','페이백','혜택','퍼센트'],q:'리워드는 고정으로 받을 수 있나요?',a:'아니요. 매체가 실제 지급한 금액과 계약 별표 2·3, 유효 광고 실적에 따라 정산합니다. 프로그램 선정, 보너스, 특정 비율은 보장하지 않습니다.'},
-    {id:'performance',keys:['CPM','심사','등급','트러스트','성과','노출'],q:'계정 등급이 높으면 CPM이나 심사가 좋아지나요?',a:'보장하지 않습니다. 계정·자산·소재·랜딩·업종·정책 이력에 따라 달라지며 빠른 심사, 우선 노출, 고정 CPM 절감률을 약속하지 않습니다.'},
-    {id:'policy',keys:['정지','제한','우회','제재','인증'],q:'정지된 계정을 새 계정으로 우회할 수 있나요?',a:'제재·인증·보안정책을 우회할 목적으로 제공하지 않습니다. 자산·소재·랜딩·결제를 검토하며 승인·해제·성과는 보장하지 않습니다.'},
-    {id:'tax',keys:['세금','계산서','회계','증빙','부가세','VAT'],q:'세금계산서와 회계 처리는 어떻게 되나요?',a:'VAT·광고비·이용료 구분과 증빙 발행 시점은 서비스·계약·실제 정산 내역에 따라 확인합니다. 상담 도우미는 세무 판단을 대신하지 않으며 담당자가 발행 기준을 확인합니다.'},
-    {id:'platform',keys:['구글','틱톡','네이버','카카오','매체','플랫폼','Meta 외'],q:'Meta 외 매체도 지원하나요?',a:'가능한 매체와 리워드 기준은 계약 별표 2·3으로 확인합니다. 매체별 정산 주기와 실적 구간이 달라 동일 조건을 미리 약속하지 않습니다.'},
-    {id:'refund',keys:['환불','잔액','예치금','해지','종료'],q:'잔여 예치금은 환불되나요?',a:'잔여 예치금은 이월할 수 있고 종료 후 공제액을 정산한 뒤 30일 이내 환불합니다. 외화는 USD 반환이 원칙이며 건별 USD 20 전신료가 공제됩니다.'}
+    {id:'operation',q:'광고 운영은 누가 하나요?'},
+    {id:'migration',q:'기존 캠페인과 자산을 이전할 수 있나요?'},
+    {id:'postpaid',q:'후불로 결제할 수 있나요?'},
+    {id:'reward',q:'리워드는 어떻게 정산하나요?'},
+    {id:'tax',q:'세금계산서와 회계 처리는 어떻게 되나요?'}
   ];
-  const track=(event,intent)=>{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event,event_source:'account_rental_faq_chat',intent_code:intent})};
+  const freeDomains=new Set(['gmail.com','googlemail.com','naver.com','daum.net','hanmail.net','kakao.com','nate.com','outlook.com','hotmail.com','live.com','yahoo.com','icloud.com','me.com','proton.me','protonmail.com']);
+  const history=[];
+  let started=false;
+  let busy=false;
+  let handoffOnly=false;
+  let handoffNoticeShown=false;
+  const track=(event,intent)=>{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event,event_source:'account_rental_ai_chat',intent_code:intent})};
   const shell=document.createElement('div');
-  shell.innerHTML='<button class="ar-chat-toggle" type="button" aria-expanded="false" aria-controls="ar-chat-panel">계정 상담 도우미</button><section class="ar-chat" id="ar-chat-panel" role="dialog" aria-modal="false" aria-labelledby="ar-chat-title" data-clarity-mask="true" data-hj-suppress hidden><header class="ar-chat__head"><div><strong id="ar-chat-title">계정 상담 도우미</strong><span>검증된 최신 FAQ에서 답해요</span></div><button class="ar-chat__close" type="button" aria-label="상담창 닫기">×</button></header><div class="ar-chat__body" aria-live="polite"><div class="ar-chat__message">궁금한 내용을 선택하거나 짧게 입력해 주세요. 조건에 따라 달라지는 내용은 담당자가 확인해 드려요.</div><div class="ar-chat__quick"></div></div><form class="ar-chat__form"><label class="sr-only" for="ar-chat-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">질문 입력</label><input id="ar-chat-input" maxlength="200" autocomplete="off" placeholder="예: 후불 결제가 가능한가요?"><button type="submit">질문</button></form><a class="ar-chat__handoff" href="#apply">담당자에게 상담 신청</a><p class="ar-chat__notice">입력 원문은 화면에 다시 표시하지 않고 저장·전송하지 않습니다.</p></section>';
+  shell.innerHTML='<button class="ar-chat-toggle" type="button" aria-expanded="false" aria-controls="ar-chat-panel">계정 상담 도우미</button><section class="ar-chat" id="ar-chat-panel" role="dialog" aria-modal="false" aria-labelledby="ar-chat-title" data-clarity-mask="true" data-hj-suppress hidden><header class="ar-chat__head"><div><strong id="ar-chat-title">계정 상담 도우미</strong><span>자연스러운 질문에 최신 계약 기준으로 답해요</span></div><button class="ar-chat__close" type="button" aria-label="상담창 닫기">×</button></header><form class="ar-chat__gate" data-clarity-mask="true" data-hj-suppress><div class="ar-chat__gate-copy"><strong>상담을 시작하기 전에 연락처를 확인할게요.</strong><span>온라인 답변은 1회 접수당 최대 8개 질문까지 제공됩니다.</span></div><label>이름<input name="name" autocomplete="name" maxlength="100" placeholder="홍길동" required></label><label>전화번호<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" required></label><label>회사 이메일<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="name@company.com" required></label><label class="ar-chat__honeypot" aria-hidden="true">웹사이트<input name="website" tabindex="-1" autocomplete="off"></label><label class="ar-chat__consent"><input name="consent" type="checkbox" required><span><a href="/#privacy-policy" target="_blank" rel="noopener">개인정보 수집·이용 안내</a>에 동의하고 상담을 접수합니다.</span></label><p class="ar-chat__error" role="alert"></p><button type="submit">상담 시작하기</button><a class="ar-chat__gate-handoff" href="#apply" hidden>기존 상담 폼으로 접수하기</a></form><div class="ar-chat__conversation" hidden><div class="ar-chat__body" aria-live="polite"><div class="ar-chat__message">궁금한 내용을 자연스럽게 입력해 주세요. 계약과 정책에 따라 고객별 확인이 필요한 내용은 상담사 연결을 안내해 드립니다.</div><div class="ar-chat__quick"></div></div><form class="ar-chat__form"><label class="sr-only" for="ar-chat-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">질문 입력</label><input id="ar-chat-input" maxlength="500" autocomplete="off" placeholder="예: 광고비가 2억이면 충전 조건이 어떻게 되나요?"><button type="submit">질문</button></form><a class="ar-chat__handoff" href="#">상담 접수 상태 확인</a><p class="ar-chat__notice">질문은 AI 답변 생성을 위해 국외에서 일시 처리될 수 있으나 저장하지 않습니다. 전화번호·계정 ID 등 개인정보는 질문에 입력하지 마세요.</p></div></section>';
   document.body.append(...shell.children);
-  const toggle=document.querySelector('.ar-chat-toggle');const panel=document.querySelector('.ar-chat');const close=document.querySelector('.ar-chat__close');const body=document.querySelector('.ar-chat__body');const quick=document.querySelector('.ar-chat__quick');const form=document.querySelector('.ar-chat__form');const input=document.querySelector('#ar-chat-input');const handoff=document.querySelector('.ar-chat__handoff');
-  ['operation','migration','postpaid','reward','tax'].forEach(id=>{const item=knowledge.find(entry=>entry.id===id);const button=document.createElement('button');button.type='button';button.dataset.intent=id;button.textContent=item.q;quick.append(button)});
-  const add=(text,user=false)=>{const message=document.createElement('div');message.className='ar-chat__message'+(user?' ar-chat__message--user':'');message.textContent=text;body.append(message);body.scrollTop=body.scrollHeight};
-  const answer=value=>{const normalized=value.trim().toLowerCase();if(!normalized)return;const scored=knowledge.map(item=>({item,score:item.keys.reduce((sum,key)=>sum+(normalized.includes(key.toLowerCase())?1:0),0)})).sort((a,b)=>b.score-a.score)[0];if(!scored||scored.score===0){add('검증된 FAQ에서 정확히 일치하는 답을 찾지 못했어요. 개인정보나 계정 정보를 입력하지 말고 담당자 상담을 신청해 주세요.');track('faq_chat_unmatched','unmatched');return}add(scored.item.q,true);add(scored.item.a);track('faq_chat_answered',scored.item.id)};
-  const open=()=>{panel.hidden=false;toggle.setAttribute('aria-expanded','true');if(!matchMedia('(max-width:640px)').matches)input.focus();track('faq_chat_opened','open')};
+  const toggle=document.querySelector('.ar-chat-toggle');
+  const panel=document.querySelector('.ar-chat');
+  const close=document.querySelector('.ar-chat__close');
+  const gate=document.querySelector('.ar-chat__gate');
+  const gateError=document.querySelector('.ar-chat__error');
+  const gateHandoff=document.querySelector('.ar-chat__gate-handoff');
+  const conversation=document.querySelector('.ar-chat__conversation');
+  const body=document.querySelector('.ar-chat__body');
+  const quick=document.querySelector('.ar-chat__quick');
+  const form=document.querySelector('.ar-chat__form');
+  const input=document.querySelector('#ar-chat-input');
+  const askButton=form.querySelector('button');
+  const handoff=document.querySelector('.ar-chat__handoff');
+  knowledge.forEach(item=>{const button=document.createElement('button');button.type='button';button.dataset.intent=item.id;button.textContent=item.q;quick.append(button)});
+  const add=text=>{const message=document.createElement('div');message.className='ar-chat__message';message.textContent=text;body.append(message);body.scrollTop=body.scrollHeight};
+  const setBusy=value=>{busy=value;input.disabled=value||handoffOnly;askButton.disabled=value||handoffOnly;quick.querySelectorAll('button').forEach(button=>{button.disabled=value||handoffOnly});askButton.textContent=value?'답변 중':'질문'};
+  const enableHandoff=message=>{handoffOnly=true;setBusy(false);input.placeholder='상담 접수가 완료되었습니다';if(message)add(message);track('ai_chat_handoff','human_handoff')};
+  const api=async payload=>{
+    const response=await fetch('/api/account-consultation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok){const error=new Error(result.error||'request_failed');error.code=result.error;error.status=response.status;throw error}
+    return result;
+  };
+  const errorCopy=code=>({
+    invalid_contact:'이름, 전화번호, 회사 이메일을 정확히 입력해 주세요.',
+    company_email_required:'Gmail·NAVER 같은 개인 메일이 아닌 회사 도메인 이메일을 입력해 주세요.',
+    company_email_unverified:'메일을 받을 수 있는 회사 이메일인지 확인해 주세요.',
+    consent_required:'개인정보 수집·이용 동의가 필요합니다.',
+    bot_detected:'자동화된 반복 접수가 감지됐습니다. 정상적인 상담이 필요하면 아래 상담 접수 버튼을 이용해 주세요.',
+    contact_in_use:'이미 진행 중인 온라인 상담이 있습니다. 다른 브라우저에서는 아래 상담 폼을 이용해 주세요.',
+    rate_limited:'온라인 상담 시작 한도에 도달했습니다. 아래 상담 폼을 이용해 주세요.',
+    consultation_paused:'온라인 상담이 잠시 중단됐습니다. 아래 상담 폼을 이용해 주세요.',
+    lead_intake_unavailable:'상담 접수가 완료되지 않았습니다. 아래 상담 폼을 이용해 주세요.'
+  }[code]||'연결이 잠시 지연되고 있습니다. 잠시 후 다시 시도해 주세요.');
+  gate.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(busy)return;
+    const data=new FormData(gate);
+    const email=String(data.get('email')||'').trim().toLowerCase();
+    const domain=email.split('@')[1]||'';
+    gateError.textContent='';gateHandoff.hidden=true;
+    if(freeDomains.has(domain)){gateError.textContent=errorCopy('company_email_required');return}
+    busy=true;
+    const submit=gate.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='접수 중';
+    try{
+      const result=await api({action:'start',name:String(data.get('name')||'').trim(),phone:String(data.get('phone')||'').trim(),email,website:String(data.get('website')||''),consent:data.get('consent')==='on',pageUrl:location.href});
+      gate.reset();gate.hidden=true;conversation.hidden=false;started=true;track('ai_chat_started','lead_captured');
+      if(result.handoff){enableHandoff('온라인 질문 한도에 도달했습니다. 더 자세한 내용은 상담사를 통해 안내받아 주세요. 접수하신 연락처로 상담을 이어가겠습니다.')}else if(!matchMedia('(max-width:640px)').matches){input.focus()}
+    }catch(error){gateError.textContent=errorCopy(error.code);if(['lead_intake_unavailable','contact_in_use','rate_limited','consultation_paused'].includes(error.code))gateHandoff.hidden=false}
+    finally{busy=false;submit.disabled=false;submit.textContent='상담 시작하기'}
+  });
+  const answer=async(value,intent='freeform')=>{
+    const question=value.trim();
+    if(!started||busy||handoffOnly||!question)return;
+    setBusy(true);
+    input.value='';
+    add('질문을 확인했어요. 최신 계약 기준으로 답변을 준비하고 있습니다.');
+    try{
+      const result=await api({action:'ask',question,history});
+      add(result.answer||'정확한 확인을 위해 상담사가 안내드리겠습니다.');
+      if(result.questionForHistory&&result.questionSignature&&result.answerSignature){history.push({role:'user',content:result.questionForHistory,signature:result.questionSignature},{role:'assistant',content:result.answer||'',signature:result.answerSignature});if(history.length>6)history.splice(0,history.length-6)}
+      track('ai_chat_answered',intent);
+      if(result.remaining>0)add(`남은 온라인 질문은 ${result.remaining}개입니다.`);
+      else if(!result.limitReached)add('이번 접수의 온라인 답변 8개를 모두 사용했습니다. 더 질문하면 접수된 연락처로 상담사 안내를 이어갑니다.');
+      if(result.handoff&&!result.limitReached&&!handoffNoticeShown){handoffNoticeShown=true;add('고객별 확인이 필요한 내용은 이미 접수된 연락처로 상담사가 안내드리겠습니다.')}
+      if(result.limitReached)enableHandoff();
+    }catch(error){
+      if(error.status===401){
+        history.splice(0);started=false;handoffOnly=false;conversation.hidden=true;gate.hidden=false;gateError.textContent='세션이 만료됐습니다. 연락처를 다시 확인해 주세요.';
+      }else if(error.code==='consultation_paused'){add('온라인 답변이 잠시 중단됐습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
+      else if(error.code==='question_in_progress')add('다른 창에서 답변을 준비 중입니다. 답변이 끝난 뒤 다시 질문해 주세요.');
+      else if(error.code==='question_rate_limited'){add('온라인 답변 재시도 한도에 도달했습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
+      else add('지금은 AI 답변 연결이 지연되고 있습니다. 질문 수는 차감되지 않았습니다. 잠시 후 다시 질문해 주세요.');
+      track('ai_chat_unavailable',error.code||'unknown');
+    }finally{setBusy(false)}
+  };
+  const open=()=>{panel.hidden=false;toggle.setAttribute('aria-expanded','true');if(started&&!matchMedia('(max-width:640px)').matches)input.focus();track('ai_chat_opened','open')};
   const shut=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus()};
-  toggle.addEventListener('click',()=>panel.hidden?open():shut());close.addEventListener('click',shut);document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden)shut()});
-  quick.addEventListener('click',event=>{const button=event.target.closest('button[data-intent]');if(!button)return;const item=knowledge.find(entry=>entry.id===button.dataset.intent);answer(item.q)});
-  form.addEventListener('submit',event=>{event.preventDefault();const value=input.value;input.value='';answer(value)});
-  handoff.addEventListener('click',event=>{const target=document.querySelector('#apply, .lead, .lead-form');if(target){event.preventDefault();shut();target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}track('faq_chat_handoff','human_handoff')});
+  toggle.addEventListener('click',()=>panel.hidden?open():shut());
+  close.addEventListener('click',shut);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden)shut()});
+  quick.addEventListener('click',event=>{const button=event.target.closest('button[data-intent]');if(!button)return;const item=knowledge.find(entry=>entry.id===button.dataset.intent);answer(item.q,item.id)});
+  form.addEventListener('submit',event=>{event.preventDefault();answer(input.value)});
+  handoff.addEventListener('click',event=>{event.preventDefault();if(!handoffNoticeShown){handoffNoticeShown=true;add('상담 접수가 완료되어 있습니다. 입력한 연락처로 담당자가 자세히 안내드리겠습니다.')}track('ai_chat_handoff_click','human_handoff')});
+  gateHandoff.addEventListener('click',event=>{const target=document.querySelector('#apply, .lead, .lead-form');if(target){event.preventDefault();shut();target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
 })();
