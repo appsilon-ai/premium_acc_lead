@@ -29,6 +29,7 @@ const UNSAFE_ANSWER_PATTERNS = [
 
 const KNOWLEDGE = `
 APPSILON 계정 상담 정본 (이 범위만 답변):
+- 랜딩의 "조건 충족 시 최대 8% 절감·보너스리워드 최대 10%"는 별도 프로모션의 적용 가능성을 진단하는 안내 문구다. 모든 고객에게 보장되는 계약 요율이 아니며 매체·대상 계정·실적 구간·프로모션 조건을 상담사가 확인해야 한다. 계약상 Meta 리워드 범위 0.5%~2.7%와 별도로 구분해 설명한다.
 - 최신 계약 v1.9는 고객의 계약 체결일부터 별표 3에 적힌 계정·매체에 적용한다. 체결 전 집행분은 종전 조건으로 정산하므로 서명일·별표 3·서비스 유형을 확인해야 한다.
 - 계정은 판매하는 상품이 아니며 소유권은 이전되지 않는다. 승인된 광고계정의 이용과 결제·충전·운영 지원 구조이며 적용 계정·매체는 계약 별표 3으로 확정한다.
 - 일반형은 고객사가 직접 운영하고 APPSILON이 계정·결제·충전을 지원한다. 일반 관리형은 운영·기술 지원을 제공하고 원격 액세스 관리형은 승인된 원격 환경을 추가한다.
@@ -202,6 +203,9 @@ async function sendLead({ id, name, phone, email, page }) {
 }
 
 async function start(req, res, body) {
+  if (process.env.CONSULTATION_AI_ENABLED === 'false') {
+    return res.status(503).json({ error: 'consultation_paused' });
+  }
   if (body.website) return res.status(403).json({ error: 'bot_detected' });
 
   const name = String(body.name || '').trim().slice(0, 100);
@@ -234,7 +238,10 @@ async function start(req, res, body) {
   });
   if (error) throw error;
   const row = data?.[0];
-  if (!row?.out_session_id && ['rate_limited', 'contact_in_use'].includes(row?.out_status)) {
+  if (!row?.out_session_id && row?.out_status === 'contact_in_use') {
+    return res.status(409).json({ error: 'contact_in_use', handoff: true });
+  }
+  if (!row?.out_session_id && row?.out_status === 'rate_limited') {
     return res.status(429).json({ error: 'rate_limited', handoff: true });
   }
   if (!row?.out_session_id) throw new Error('session start returned no id');
@@ -253,8 +260,8 @@ async function start(req, res, body) {
     if (error) throw error;
     return res.status(400).json({ error: 'company_email_unverified' });
   }
+  setSessionCookie(res, session.id);
   if (session.status === 'handoff') {
-    setSessionCookie(res, session.id);
     return res.status(200).json({ ok: true, handoff: true, remaining: 0 });
   }
 
@@ -279,7 +286,6 @@ async function start(req, res, body) {
     }
   }
 
-  setSessionCookie(res, session.id);
   return res.status(200).json({
     ok: true,
     handoff: false,
@@ -335,6 +341,9 @@ function outputText(payload) {
 }
 
 async function ask(req, res, body) {
+  if (process.env.CONSULTATION_AI_ENABLED === 'false') {
+    return res.status(503).json({ error: 'consultation_paused', handoff: true });
+  }
   const sessionId = readSession(req);
   if (!sessionId) return res.status(401).json({ error: 'session_required' });
   const question = redactSensitive(body.question).slice(0, 500);
@@ -467,10 +476,6 @@ export default async function handler(req, res) {
     if (body.action === 'ask') return await ask(req, res, body);
     return res.status(400).json({ error: 'invalid_action' });
   } catch (error) {
-    if (body.action === 'ask') {
-      const sessionId = readSession(req);
-      if (sessionId) await refundQuestion(sessionId);
-    }
     console.error('[ACCOUNT_CONSULTATION] request failed:', error.message);
     return res.status(500).json({ error: 'internal_error' });
   }

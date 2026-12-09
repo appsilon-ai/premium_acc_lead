@@ -98,6 +98,26 @@ begin
   if v_usage.out_allowed or v_usage.out_session_status <> 'rate_limited' then
     raise exception 'thirteenth attempt was not rate limited: %', row_to_json(v_usage);
   end if;
+
+  insert into public.account_consultation_sessions (
+    contact_hash, phone_hash, email_domain_hash, ip_hash, lead_submission_key, status
+  )
+  select 'global-contact-' || n,
+         'global-phone-' || n,
+         'global-domain-' || n,
+         'global-ip-' || n,
+         'chat:global-' || n,
+         'blocked'
+    from generate_series(1, 100) as n;
+  select * into v_start
+    from public.start_account_consultation_session(
+      '44444444-4444-4444-8444-444444444444',
+      'contact-global-cap', 'phone-global-cap', 'domain-global-cap', 'ip-global-cap',
+      'chat:44444444-4444-4444-8444-444444444444', null
+    );
+  if v_start.out_status <> 'rate_limited' or v_start.out_session_id is not null then
+    raise exception 'global daily start cap was not enforced: %', row_to_json(v_start);
+  end if;
 end;
 $$;
 

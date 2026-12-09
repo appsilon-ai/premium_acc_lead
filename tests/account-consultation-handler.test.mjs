@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import { promises as dns } from 'node:dns';
 
 const sessionId = '11111111-1111-4111-8111-111111111111';
 const secret = 'handler-test-secret';
@@ -9,6 +10,9 @@ const signature = crypto.createHmac('sha256', secret).update(`session:${sessionI
 process.env.SUPABASE_URL = 'https://supabase.test';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role-test-key';
 process.env.CONSULTATION_SESSION_SECRET = secret;
+process.env.MARKETING_STUDIO_LEAD_URL = 'https://studio.test/lead';
+process.env.MARKETING_STUDIO_LEAD_TOKEN = 'lead-token-test';
+dns.resolveMx = async () => [{ exchange: 'mail.example-company.com', priority: 10 }];
 
 const state = {
   usage: { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' },
@@ -17,6 +21,8 @@ const state = {
   finalized: 0,
   refunded: 0,
   lastAiInput: [],
+  startUsage: { out_session_id: sessionId, out_question_count: 0, out_status: 'lead_pending', out_lead_id: null, out_created: true },
+  leadMode: 'normal',
 };
 
 const jsonResponse = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -36,6 +42,16 @@ globalThis.fetch = async (url, options = {}) => {
   if (target.endsWith('/rest/v1/rpc/refund_account_consultation_question')) {
     state.refunded += 1;
     return jsonResponse(null);
+  }
+  if (target.endsWith('/rest/v1/rpc/start_account_consultation_session')) {
+    return jsonResponse([state.startUsage]);
+  }
+  if (target.includes('/rest/v1/account_consultation_sessions?') && options.method === 'PATCH') {
+    return jsonResponse(null);
+  }
+  if (target === 'https://studio.test/lead') {
+    if (state.leadMode === 'failure') return jsonResponse({ ok: false }, 503);
+    return jsonResponse({ ok: true, id: 'lead-test-1' });
   }
   if (target === 'https://ai-gateway.vercel.sh/v1/responses') {
     state.aiCalls += 1;
@@ -61,14 +77,14 @@ globalThis.fetch = async (url, options = {}) => {
 
 const { default: handler } = await import('../api/account-consultation.js?handler-test');
 
-function request(body) {
+function request(body, { withCookie = body.action === 'ask' } = {}) {
   return {
     method: 'POST',
     headers: {
       host: 'partneragency.net',
       origin: 'https://partneragency.net',
       'sec-fetch-site': 'same-origin',
-      cookie: `ar_chat_session=${sessionId}.${signature}`,
+      ...(withCookie ? { cookie: `ar_chat_session=${sessionId}.${signature}` } : {}),
       'x-vercel-oidc-token': 'oidc-test-token',
       'content-length': String(JSON.stringify(body).length),
     },
@@ -87,9 +103,9 @@ function response() {
   };
 }
 
-async function invoke(body) {
+async function invoke(body, options) {
   const res = response();
-  await handler(request(body), res);
+  await handler(request(body, options), res);
   return res;
 }
 
@@ -170,4 +186,41 @@ test('start rejects malformed contacts before creating a session', async () => {
   });
   assert.equal(freeEmail.statusCode, 400);
   assert.equal(freeEmail.body.error, 'company_email_required');
+});
+
+test('lead failure issues a resumable cookie and retry completes intake', async () => {
+  const validStart = {
+    action: 'start',
+    name: '홍길동',
+    phone: '010-1234-5678',
+    email: 'person@example-company.com',
+    consent: true,
+    pageUrl: 'https://partneragency.net/lp/meta',
+  };
+  state.startUsage = { out_session_id: sessionId, out_question_count: 0, out_status: 'lead_pending', out_lead_id: null, out_created: true };
+  state.leadMode = 'failure';
+  const failed = await invoke(validStart, { withCookie: false });
+  assert.equal(failed.statusCode, 503);
+  assert.equal(failed.body.error, 'lead_intake_unavailable');
+  assert.match(failed.headers.get('Set-Cookie'), new RegExp(`ar_chat_session=${sessionId}\\.`));
+
+  state.startUsage = { out_session_id: sessionId, out_question_count: 0, out_status: 'lead_failed', out_lead_id: null, out_created: false };
+  state.leadMode = 'normal';
+  const retried = await invoke(validStart, { withCookie: true });
+  assert.equal(retried.statusCode, 200);
+  assert.equal(retried.body.ok, true);
+  assert.equal(retried.body.remaining, 8);
+});
+
+test('contact collision is honest and does not claim a lead was submitted', async () => {
+  state.startUsage = { out_session_id: null, out_question_count: 0, out_status: 'contact_in_use', out_lead_id: null, out_created: false };
+  const collision = await invoke({
+    action: 'start',
+    name: '홍길동',
+    phone: '010-1234-5678',
+    email: 'person@example-company.com',
+    consent: true,
+  }, { withCookie: false });
+  assert.equal(collision.statusCode, 409);
+  assert.equal(collision.body.error, 'contact_in_use');
 });

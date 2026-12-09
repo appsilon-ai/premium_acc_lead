@@ -105,16 +105,17 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /property="og:type" content="website"/);
   assert.match(html, /property="og:locale" content="ko_KR"/);
   assert.match(html, /property="og:site_name" content="APPSILON OFFICIAL ADS"/);
-  assert.match(html, /<title>Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션 \| 최대 8% 절감·보너스리워드 최대 10%<\/title>/);
-  assert.match(html, /property="og:title" content="Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션 \| 최대 8% 절감·보너스리워드 최대 10%"/);
-  assert.match(html, /property="og:description" content="광고비 최대 8% 절감과 보너스리워드 최대 10% 적용 가능 여부를 무료로 진단하세요\. 실제 혜택은 매체·계정·실적 구간과 계약 조건에 따라 달라집니다\."/);
+  assert.match(html, /<title>Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션 \| 조건 충족 시 최대 8% 절감·보너스리워드 최대 10%<\/title>/);
+  assert.match(html, /name="description" content="조건 충족 시 광고비 최대 8% 절감과 보너스리워드 최대 10% 적용 가능 여부를 무료로 진단하세요\. 실제 혜택은 매체·계정·실적 구간과 계약 조건에 따라 달라집니다\."/);
+  assert.match(html, /property="og:title" content="Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션 \| 조건 충족 시 최대 8% 절감·보너스리워드 최대 10%"/);
+  assert.match(html, /property="og:description" content="조건 충족 시 광고비 최대 8% 절감과 보너스리워드 최대 10% 적용 가능 여부를 무료로 진단하세요\. 실제 혜택은 매체·계정·실적 구간과 계약 조건에 따라 달라집니다\."/);
   assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
   assert.match(html, /property="og:image:alt" content="2027 매체비 절감과 보너스프로그램 2차 마감 안내"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
-  assert.match(html, /name="twitter:title" content="Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션 \| 최대 8% 절감·보너스리워드 최대 10%"/);
-  assert.match(html, /name="twitter:description" content="광고비 최대 8% 절감과 보너스리워드 최대 10% 적용 가능 여부를 무료로 진단하세요\. 실제 혜택은 매체·계정·실적 구간과 계약 조건에 따라 달라집니다\."/);
+  assert.match(html, /name="twitter:title" content="Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션 \| 조건 충족 시 최대 8% 절감·보너스리워드 최대 10%"/);
+  assert.match(html, /name="twitter:description" content="조건 충족 시 광고비 최대 8% 절감과 보너스리워드 최대 10% 적용 가능 여부를 무료로 진단하세요\. 실제 혜택은 매체·계정·실적 구간과 계약 조건에 따라 달라집니다\."/);
   assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
   assert.match(html, /rel="manifest" href="\/lp\/meta\/assets\/site\.webmanifest"/);
 

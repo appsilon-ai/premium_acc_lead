@@ -29,7 +29,7 @@ test('chat requires verified contact fields and keeps analytics free of customer
   assert.doesNotMatch(chat, /localStorage|sessionStorage|indexedDB/);
   assert.doesNotMatch(chat, /query_text|question_text|message_text|input_value/);
   assert.match(chat, /intent_code:intent/);
-  assert.match(chat, /질문은 답변 생성을 위해 일시 전송되지만 저장하지 않습니다/);
+  assert.match(chat, /질문은 AI 답변 생성을 위해 국외에서 일시 처리될 수 있으나 저장하지 않습니다/);
   assert.match(chat, /class="ar-chat__gate-handoff" href="#apply" hidden/);
   assert.match(chat, /lead_intake_unavailable/);
   assert.match(chat, /gateHandoff\.hidden=false/);
@@ -63,6 +63,7 @@ test('server enforces eight questions, signed sessions, rate limits, and zero-re
   assert.match(api, /DISPOSABLE_EMAIL_DOMAINS/);
   assert.match(api, /resolveMx/);
   assert.match(api, /상담사를 통해 안내받아 주세요/);
+  assert.match(api, /CONSULTATION_AI_ENABLED === 'false'/);
   assert.doesNotMatch(api, /console\.(?:log|error)\([^\n]*(?:question|body\.question)/);
 });
 
@@ -76,6 +77,7 @@ test('database question quota is atomic and inaccessible to public roles', () =>
   assert.match(migration, /account_consultation_sessions_live_contact_uidx/);
   assert.match(migration, /v_ip_count >= 5/);
   assert.match(migration, /v_phone_count >= 2/);
+  assert.match(migration, /v_global_count >= 100/);
   assert.doesNotMatch(migration, /v_domain_count/);
   assert.match(migration, /request_count < 12/);
   assert.match(migration, /question_in_flight = false/);
@@ -93,6 +95,16 @@ test('ninth question triggers handoff while transient AI failures refund quota',
   assert.doesNotMatch(chat, /result\.handoff&&result\.remaining===0/);
   assert.match(api, /await refundQuestion\(sessionId\)/);
   assert.match(chat, /질문 수는 차감되지 않았습니다/);
+  assert.doesNotMatch(api, /if \(body\.action === 'ask'\) \{[\s\S]{0,200}refundQuestion/);
+});
+
+test('lead intake failures remain resumable and never claim a nonexistent submission', () => {
+  assert.match(api, /setSessionCookie\(res, session\.id\);[\s\S]{0,900}sendLead/);
+  assert.match(api, /error: 'contact_in_use'/);
+  assert.match(chat, /상담 접수가 완료되지 않았습니다/);
+  assert.match(chat, /온라인 상담 시작 한도에 도달했습니다/);
+  assert.match(chat, /\['lead_intake_unavailable','contact_in_use','rate_limited','consultation_paused'\]/);
+  assert.doesNotMatch(chat, /rate_limited:'[^']*접수한 연락처/);
 });
 
 test('all browser history is accepted only with a server signature', () => {

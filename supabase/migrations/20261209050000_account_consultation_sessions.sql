@@ -64,7 +64,9 @@ declare
   v_ip_count integer;
   v_contact_count integer;
   v_phone_count integer;
+  v_global_count integer;
 begin
+  perform pg_advisory_xact_lock(hashtextextended('account-consultation-global-start', 0));
   perform pg_advisory_xact_lock(hashtextextended(p_ip_hash, 0));
   perform pg_advisory_xact_lock(hashtextextended(p_contact_hash, 0));
   perform pg_advisory_xact_lock(hashtextextended(p_phone_hash, 0));
@@ -106,7 +108,10 @@ begin
   select count(*)::integer into v_phone_count
     from public.account_consultation_sessions as s
    where s.phone_hash = p_phone_hash and s.created_at >= now() - interval '24 hours';
-  if v_ip_count >= 5 or v_contact_count >= 2 or v_phone_count >= 2 then
+  select count(*)::integer into v_global_count
+    from public.account_consultation_sessions as s
+   where s.created_at >= now() - interval '24 hours';
+  if v_ip_count >= 5 or v_contact_count >= 2 or v_phone_count >= 2 or v_global_count >= 100 then
     return query select null::uuid, 0, 'rate_limited'::text, null::text, false;
     return;
   end if;
