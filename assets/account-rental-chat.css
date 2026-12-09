@@ -1,4 +1,6 @@
-.ar-chat-toggle{position:fixed;right:20px;bottom:20px;z-index:1100;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:#155eef;color:#fff;font:700 15px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 12px 32px rgba(15,51,112,.3);cursor:pointer}
+.ar-chat-toggle{position:fixed;right:20px;bottom:20px;z-index:1100;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 8px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:linear-gradient(135deg,#0b1d3a 0%,#155eef 100%);color:#fff;font:750 13px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 10px 26px rgba(11,29,58,.25);cursor:pointer}
+.ar-chat-toggle__icon{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.ar-chat-toggle__icon svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.ar-chat-toggle__icon circle{fill:#fff;stroke:none}
 .ar-chat-toggle:focus-visible,.ar-chat button:focus-visible,.ar-chat input:focus-visible,.ar-chat a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
 .ar-chat[hidden]{display:none}
 .ar-chat{position:fixed;right:20px;bottom:84px;z-index:1101;width:min(390px,calc(100vw - 24px));max-height:min(680px,calc(100dvh - 108px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #d7dfec;border-radius:20px;background:#fff;color:#172033;box-shadow:0 24px 72px rgba(17,38,76,.28);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -27,5 +29,5 @@
 .ar-chat__form button,.ar-chat__handoff{min-height:48px;border:0;border-radius:12px;background:#155eef;color:#fff;font-weight:800;cursor:pointer}
 .ar-chat__form button{padding:0 15px}.ar-chat__handoff{display:flex;align-items:center;justify-content:center;margin:0 12px 12px;padding:0 16px;text-decoration:none}
 .ar-chat__notice{margin:0;padding:0 14px 12px;background:#fff;color:#637087;font-size:11px;line-height:1.5}
-@media(max-width:640px){.ar-chat-toggle{right:12px;bottom:76px}.ar-chat{right:12px;bottom:140px;width:calc(100vw - 24px);max-height:calc(100dvh - 164px);border-radius:18px}.ar-chat__gate{padding:15px}.ar-chat__gate-copy strong{font-size:15px}}
+@media(max-width:640px){.ar-chat-toggle{right:12px;bottom:76px;min-height:44px;padding-right:12px}.ar-chat-toggle__icon{width:26px;height:26px}.ar-chat{right:12px;bottom:134px;width:calc(100vw - 24px);max-height:calc(100dvh - 158px);border-radius:18px}.ar-chat__gate{padding:15px}.ar-chat__gate-copy strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.ar-chat,.ar-chat-toggle{scroll-behavior:auto}}
