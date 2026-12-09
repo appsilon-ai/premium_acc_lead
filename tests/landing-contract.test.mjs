@@ -63,7 +63,7 @@ test('Meta benefits and supported-media marquee keep the visual contract', () =>
   for (const number of ['01', '02', '03', '04', '05', '06']) {
     assert.match(html, new RegExp(`class="meta-benefit-num">${number}<`));
   }
-  assert.match(html, /class="meta-benefit-num">02<[\s\S]*?보너스 크레딧 <mark>2~8% 가능<\/mark>/);
+  assert.match(html, /class="meta-benefit-num">02<[\s\S]*?리워드 <mark>별표 2·3 확인<\/mark>/);
   assert.doesNotMatch(html, /보너스 크레딧 <mark>약 6% 가능<\/mark>/);
   assert.equal((html.match(/class="hero-media-cell"/g) || []).length, 16);
   assert.equal((html.match(/class="hero-media-loop"/g) || []).length, 2);
@@ -201,7 +201,7 @@ test('both landing and API keep monthly budget as an exact integer in 만원 uni
 });
 
 test('homepage uses one qualified payment-cost model without unsupported partner causation', () => {
-  assert.match(html, /수수료 절감 5% \+ 조건부 보너스 3% 예시/);
+  assert.match(html, /수수료 절감 5% \+ 계약상 최대 리워드 2\.7% 예시/);
   assert.match(html, /카드 최종 청구 금액/);
   assert.match(html, /data-count-target="105693800"/);
   assert.match(html, /data-count-target="5693800"/);
@@ -211,5 +211,5 @@ test('homepage uses one qualified payment-cost model without unsupported partner
   assert.doesNotMatch(html, /광고 담당자 한 명의 연봉이 사라집니다/);
   assert.doesNotMatch(html, /Meta Badged Marketing Partner/);
   assert.match(html, /Meta Partner Directory 등재 이력/);
-  assert.match(html, /const bonus\s+= part \* 0\.03/);
+  assert.match(html, /const bonus\s+= part \* 0\.027/);
 });

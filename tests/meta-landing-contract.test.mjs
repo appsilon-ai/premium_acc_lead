@@ -7,8 +7,8 @@ const html = await readFile(new URL('../lp/meta/index.html', import.meta.url), '
 test('Meta landing keeps one clear proposition and one semantic H1', () => {
   assert.equal((html.match(/<h1>/g) || []).length, 1);
   assert.equal((html.match(/class="hero-line"/g) || []).length, 2);
-  assert.match(html, /class="hero-rate">5% <i>\+<\/i> 3%/);
-  assert.match(html, /해외 결제 수수료는 줄이고[\s\S]*보너스 크레딧은 더 받으세요/);
+  assert.match(html, /class="hero-rate">5% <i>\+<\/i> 최대 2\.7%/);
+  assert.match(html, /해외 결제 수수료는 줄이고[\s\S]*계약 조건별 리워드를 확인하세요/);
   assert.doesNotMatch(html, /logo-lockup appsilon/);
   assert.doesNotMatch(html, /내 지원금 확인|내 돈 찾으러 가기/);
 });
@@ -106,7 +106,7 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /property="og:locale" content="ko_KR"/);
   assert.match(html, /property="og:site_name" content="APPSILON OFFICIAL ADS"/);
   assert.match(html, /property="og:title" content="공식대행사 계정으로 광고비 절감 \+ 매체별 보너스 \| APPSILON"/);
-  assert.match(html, /property="og:description" content="Toss Ads 월 최대 17%, NAVER·Kakao 최대 15%, 당근 최대 12%, TikTok 최대 9%의 적용 가능 혜택을 무료로 진단하세요\."/);
+  assert.match(html, /property="og:description" content="Toss Ads 최대 17%, NAVER·Kakao 최대 14\.25%, 당근 최대 13%, TikTok 최대 9\.5%의 적용 가능 혜택을 무료로 진단하세요\."/);
   assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
@@ -213,7 +213,7 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
   assert.match(html, /파트너 계정 혜택/);
   assert.match(html, /id="budget-range"[^>]*min="10000000"[^>]*max="500000000"/);
   assert.match(html, /해외 결제 수수료 절감 \(연\)/);
-  assert.match(html, /보너스 크레딧 추가 \(연\)/);
+  assert.match(html, /계약상 최대 리워드 예시 \(연\)/);
   assert.match(html, /class="hero-card-cta" href="#apply"/);
   assert.match(html, /\.hero-grid\{grid-template-columns:minmax\(0,1\.02fr\) minmax\(420px,\.82fr\)/);
   assert.match(html, /\.hero-savings-card\{[^}]*border-radius:25px[^}]*background:#fff/);
@@ -285,16 +285,8 @@ test('Meta landing renders the complete media list with image assets', () => {
   const mediaSection = html.match(/<section class="snap-section" id="media"[\s\S]*?<\/section>/)?.[0] || '';
   assert.equal((mediaSection.match(/class="media-logo(?: has-wordmark)?"/g) || []).length, 21);
   assert.equal((mediaSection.match(/class="media-benefit"/g) || []).length, 21);
-  assert.match(mediaSection, /보너스 4~7%/);
-  assert.match(mediaSection, /보너스 <b>최대 15%/);
-  assert.match(mediaSection, /할인 <b>최대 14%/);
-  for (const latestRate of [
-    '절감 <b>5%</b> · 보너스 <b>3%</b>',
-    '절감 <b>5%</b> · 보너스 <b>2%</b>',
-    '절감 <b>5%</b> · 리워드 <b>최대 9%</b>',
-    '리베이트 <b>월 최대 17%</b>',
-    '보너스 <b>최대 12%</b>'
-  ]) assert.ok(mediaSection.includes(latestRate), `missing latest rate ${latestRate}`);
+  assert.equal((mediaSection.match(/계약 별표 2·3 확인/g) || []).length, 21);
+  assert.doesNotMatch(mediaSection, /보너스 4~7%|최대 15%|최대 12%|보너스 <b>3%|보너스 <b>2%/);
   for (const [wordmark, asset] of [
     ['LinkedIn Ads', 'linkedin.svg'],
     ['Snapchat Ads', 'snapchat.svg'],
@@ -342,7 +334,7 @@ test('Meta landing preserves the requested decision content from the long-form r
     '제한·추가 심사 업종',
     '파트너 인보이스',
     '해외 결제·카드 수수료',
-    '월 세금계산서',
+    '계약·정산 기준 확인',
     '매체별 적용 가능 혜택, 평일 기준 24시간 이내 확인',
     '기존 캠페인·데이터 유지 범위'
   ]) assert.ok(html.includes(copy), `missing reference content ${copy}`);
@@ -405,22 +397,17 @@ test('Meta landing uses one unified reference-style media connection card system
   assert.match(html, /\.receipt-stage-head h2,#media-benefits\.media-unified \.section-head h2\{font-size:21px\}/);
   assert.match(html, /@media\(max-width:760px\)[\s\S]*?\.media-connection-card\{[^}]*grid-template-columns:78px minmax\(0,1fr\) 88px/);
   assert.doesNotMatch(benefitSection, /ANONYMIZED CASE|₩500,800,030|5\.96%/);
-  for (const latestRate of [
-    '리워드 최대 9%',
-    '매체 보너스 최대 15%',
-    '매체 리베이트 월 최대 17%',
-    '매체 보너스 최대 12%'
-  ]) assert.ok(benefitSection.includes(latestRate), `missing current catalog rate ${latestRate}`);
-  for (const staleRate of ['리워드 8%', '매체 보너스 약 14%', '매체 리베이트 최대 15%', '적용 조건 상담 후 안내']) {
-    assert.ok(!benefitSection.includes(staleRate), `stale catalog rate remains: ${staleRate}`);
-  }
+  assert.equal((benefitSection.match(/계약 별표 2·3 확인/g) || []).length, 21);
+  assert.doesNotMatch(benefitSection, /리워드 최대 9%|매체 보너스 최대 15%|매체 리베이트 월 최대 17%|매체 보너스 최대 12%/);
 });
 
-test('Meta landing keeps detailed TikTok savings and reward math consistent', () => {
+test('Meta landing keeps contract-aligned platform reward ranges and avoids unsupported promises', () => {
   const caseSection = html.match(/<section class="snap-section section-soft" id="case"[\s\S]*?<\/section>/)?.[0] || '';
-  assert.match(caseSection, /<small>매체 리워드<\/small><strong>최대 9%<\/strong>/);
-  assert.match(caseSection, /<span>합산 예상 혜택<\/span><strong>최대 14%<\/strong>/);
-  assert.doesNotMatch(caseSection, /<small>매체 리워드<\/small><strong>8%<\/strong>|최대 13%/);
+  assert.match(caseSection, /<span>계약 별표 2 리워드 범위<\/span><strong>0\.5%~2\.7%<\/strong>/);
+  assert.match(caseSection, /<span>계약 별표 2 리워드 범위<\/span><strong>5\.5%~9\.5%<\/strong>/);
+  assert.equal((caseSection.match(/<strong>계약 확인<\/strong>/g) || []).length, 2);
+  assert.match(caseSection, /매체가 APPSILON에 실제 지급한 금액/);
+  assert.doesNotMatch(caseSection, /보너스 크레딧<\/small><strong>3%|월 단위 세금계산서 정산|캠페인 중단 없이/);
 });
 
 test('Meta landing groups the media catalog into swipeable mobile tabs', () => {
@@ -493,13 +480,13 @@ test('Meta landing keeps the free-diagnosis headline subordinate to the precedin
   assert.match(html, /#apply \.apply-copy h2\{font-size:23px;line-height:1\.3\}/);
 });
 
-test('Meta landing uses current Meta calculator rates and compact mobile content-height sections', () => {
+test('Meta landing uses the v1.9 Meta maximum reward example and compact mobile content-height sections', () => {
   assert.match(html, /annualFee=Math\.round\(budget\*\.05\*12\)/);
-  assert.match(html, /annualBonus=Math\.round\(budget\*\.03\*12\)/);
+  assert.match(html, /annualBonus=Math\.round\(budget\*\.027\*12\)/);
   assert.match(html, /renderCalculator\(range\.value\)/);
   assert.match(html, /\.hero-savings-total>strong\{color:#0a9b63!important;font-size:25px/);
   assert.match(html, /\.hero-savings-total>strong span\{color:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit\}/);
-  assert.match(html, /<strong>\+₩ <span id="annual-result">48,000,000<\/span><\/strong>/);
+  assert.match(html, /<strong>\+₩ <span id="annual-result">46,200,000<\/span><\/strong>/);
   assert.match(html, /class="bonus-good">\+₩3,000,000/);
   assert.match(html, /\.hero-partner-note \.bonus-good\{color:#0a9b63\}/);
   assert.match(html, /aria-label="예시 금액이며 실제 혜택을 보장하지 않습니다">예시</);

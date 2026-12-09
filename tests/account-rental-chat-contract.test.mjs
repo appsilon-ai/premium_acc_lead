@@ -21,7 +21,11 @@ test('chat answers stay local and analytics contain intent codes only', () => {
   assert.doesNotMatch(chat, /\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB/);
   assert.doesNotMatch(chat, /query_text|question_text|message_text|input_value/);
   assert.match(chat, /intent_code:intent/);
-  assert.match(chat, /입력 내용은 이 브라우저에서만/);
+  assert.match(chat, /입력 원문은 화면에 다시 표시하지 않고 저장·전송하지 않습니다/);
+  assert.match(chat, /data-clarity-mask="true"/);
+  assert.match(chat, /data-hj-suppress/);
+  assert.doesNotMatch(chat, /add\(value,true\)/);
+  assert.match(chat, /add\(scored\.item\.q,true\)/);
 });
 
 test('chat applies current contract and policy guardrails', () => {
