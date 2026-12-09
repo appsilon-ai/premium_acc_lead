@@ -19,6 +19,7 @@ const state = {
   aiText: null,
   aiCalls: 0,
   finalized: 0,
+  finalizeMode: 'normal',
   refunded: 0,
   lastAiInput: [],
   startUsage: { out_session_id: sessionId, out_question_count: 0, out_status: 'lead_pending', out_lead_id: null, out_created: true },
@@ -41,6 +42,7 @@ globalThis.fetch = async (url, options = {}) => {
   }
   if (target.endsWith('/rest/v1/rpc/finalize_account_consultation_question')) {
     state.finalized += 1;
+    if (state.finalizeMode === 'failure') return jsonResponse({ message: 'finalize failed' }, 503);
     return jsonResponse(null);
   }
   if (target.endsWith('/rest/v1/rpc/refund_account_consultation_question')) {
@@ -227,6 +229,39 @@ test('handler enforces signed history, safe output, bounded failures, and ninth-
   assert.equal(ninth.body.limitReached, true);
   assert.equal(ninth.body.remaining, 0);
   assert.equal(state.aiCalls, callsBeforeHandoff);
+});
+
+test('curated reward question returns the approved concise answer without an AI gateway call', async () => {
+  state.aiMode = 'normal';
+  state.aiText = null;
+  state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+  const callsBefore = state.aiCalls;
+  const finalizedBefore = state.finalized;
+
+  const result = await invoke({ action: 'ask', question: '리워드는 어떻게 정산하나요?', history: [] });
+
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.handoff, false);
+  assert.equal(result.body.remaining, 7);
+  assert.equal(result.body.answer, '매체 리워드는 매체 및 계약 조건에 따라 월 또는 분기 단위로 정산됩니다. 매체가 실제 지급한 리워드 중 고객사에 귀속되는 금액은 유효 광고 실적을 기준으로 산정하며, 매체와 계약 조건에 따라 광고 크레딧 또는 현금 형태로 고객사 광고계정이나 지정 계좌에 지급됩니다. 매체마다 리워드 정책과 적용 조건이 다르므로 자세한 기준은 상담을 통해 안내받으실 수 있습니다.');
+  assert.ok(result.body.questionSignature);
+  assert.ok(result.body.answerSignature);
+  assert.equal(state.aiCalls, callsBefore);
+  assert.equal(state.finalized, finalizedBefore + 1);
+
+  state.usage = { out_allowed: false, out_question_count: 8, out_remaining: 0, out_session_status: 'handoff' };
+  const limited = await invoke({ action: 'ask', question: '리워드는 어떻게 정산하나요?', history: [] });
+  assert.equal(limited.body.limitReached, true);
+  assert.equal(state.aiCalls, callsBefore);
+
+  state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+  state.finalizeMode = 'failure';
+  const refundedBefore = state.refunded;
+  const failed = await invoke({ action: 'ask', question: '리워드는 어떻게 정산하나요?', history: [] });
+  assert.equal(failed.statusCode, 503);
+  assert.equal(failed.body.error, 'ai_unavailable');
+  assert.equal(state.refunded, refundedBefore + 1);
+  state.finalizeMode = 'normal';
 });
 
 test('start rejects malformed contacts before creating a session', async () => {

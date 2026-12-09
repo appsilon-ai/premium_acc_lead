@@ -42,7 +42,9 @@ APPSILON 계정 상담 정본 (이 범위만 답변):
 - Meta 관리형은 충전 건별 5%이며 일반형 1%와 중복 부과하지 않는다. VAT·광고비·법정 세금·초과 전신료·매체 비용·고객 귀책 실비는 별도다.
 - Meta 최초 세팅비는 계정별 최초 1회다. 일반형·일반 관리형은 국내 ₩700,000/해외 USD 500, 원격 액세스 관리형은 국내 ₩1,000,000/해외 USD 1,000이며 VAT는 별도다.
 - 외화 충전 환율은 입금 확인 시점 하나은행 최초 고시 전신매도율이다. 달력월·고객사·해외매체별 합계가 ₩150,000,000 미만이면 4회, 이상이면 6회 무료이며 초과 건은 USD 20 상당이다.
-- 리워드는 매체가 실제 지급한 금액과 계약 별표 2·3, 유효 광고 실적에 따라 정산한다. 프로그램 선정·보너스·특정 비율은 보장하지 않는다.
+- 매체 리워드는 매체 및 계약 조건에 따라 월 또는 분기 단위로 정산한다. 매체가 실제 지급한 리워드 중 고객사에 귀속되는 금액은 유효 광고 실적을 기준으로 산정하며, 매체와 계약 조건에 따라 광고 크레딧 또는 현금 형태로 고객사 광고계정이나 지정 계좌에 지급한다. 매체마다 리워드 정책과 적용 조건이 다르므로 자세한 기준은 상담을 통해 안내한다.
+- 프로그램 선정·보너스·특정 비율은 보장하지 않는다.
+- 리워드 정산에 관한 일반 질문에는 위 내용을 3문장 이내로 설명하고, 계약 별표 번호·비누진 계산·세부 지급기한·유보·상계 규정을 먼저 나열하지 않는다. 세부 조건은 상담을 통해 확인하도록 안내한다.
 - 별표 2의 리워드 범위는 Meta 0.5%~2.7%, X·Bing 1.0%~3.0%, TikTok Korea 5.5%~9.5%, Toss 12.0%~17.0%, 당근 10.0%~13.0%+별도 합의, 네이버·카카오 12.00%~14.25%다. 실제 적용 전 별표 3과 실적 구간을 확인한다.
 - 유효 광고 실적은 매체 최종 확정 광고비에서 VAT·환불·취소·무효 트래픽·무상 크레딧/보너스·불인정 집행액을 제외한다. 구간율은 정산기간 전체 실적에 비누진 단일 적용한다. 분기 매체는 분기 종료 60일 이내 확정·75일 이내 지급하고, 그 밖에는 종료 후 75일과 APPSILON 실제 수령 후 15일 중 늦은 날 지급한다. 미납금이 있으면 지급을 유보하거나 내역 통지 후 상계할 수 있다.
 - 광고 단가를 보여주는 핵심 지표 중 하나인 CPM은 계정 운영 이력·정책 준수 상태·최적화 상태와 소재·랜딩·입찰·측정 구조 등의 영향을 함께 받는다. APPSILON 내부 운영 사례에서는 계정 전환 후 상당수 고객사에서 CPM이 낮아졌고, 관찰 사례 중 다수에서 같은 1,000회 노출을 확보하는 비용이 약 7%~12% 낮게 확인됐다. 이는 CPM 기준의 개별 사례 관찰 결과로, 총 광고비나 매출·전환 비용이 자동으로 줄어든다는 뜻은 아니다. 업종·예산·시즌·경쟁 환경·기존 계정 상태에 따라 달라 동일한 절감률, 빠른 심사 또는 우선 노출을 보장하지 않는다.
@@ -53,6 +55,10 @@ APPSILON 계정 상담 정본 (이 범위만 답변):
 - 성인·도박·금융·의료·정치·종교·건기식·데이팅 등 일부 업종은 제한되거나 추가 심사가 필요하다.
 - 계정 구매·소유권 양도, 과거의 폐기된 이용료·충전 구간, 충전 즉시 정률 공제, 현금만 가능, 충전 시점 세금계산서 고정, 상시 환불, 리워드 보장 표현은 사용하지 않는다.
 `;
+
+const CURATED_ANSWERS = new Map([
+  ['리워드는 어떻게 정산하나요?', '매체 리워드는 매체 및 계약 조건에 따라 월 또는 분기 단위로 정산됩니다. 매체가 실제 지급한 리워드 중 고객사에 귀속되는 금액은 유효 광고 실적을 기준으로 산정하며, 매체와 계약 조건에 따라 광고 크레딧 또는 현금 형태로 고객사 광고계정이나 지정 계좌에 지급됩니다. 매체마다 리워드 정책과 적용 조건이 다르므로 자세한 기준은 상담을 통해 안내받으실 수 있습니다.'],
+]);
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -408,6 +414,26 @@ async function ask(req, res, body) {
       questionForHistory,
       questionSignature: contentSignature(sessionId, 'user', questionForHistory),
       answerSignature: contentSignature(sessionId, 'assistant', answer),
+    });
+  }
+
+  const curatedAnswer = CURATED_ANSWERS.get(question);
+  if (curatedAnswer) {
+    try {
+      await finalizeQuestion(sessionId);
+    } catch (error) {
+      await refundQuestion(sessionId);
+      console.error('[ACCOUNT_CONSULTATION] turn finalize failed:', error.message);
+      return res.status(503).json({ error: 'ai_unavailable' });
+    }
+    return res.status(200).json({
+      ok: true,
+      handoff: false,
+      remaining: Number(usage.out_remaining),
+      answer: curatedAnswer,
+      questionForHistory: question,
+      questionSignature: contentSignature(sessionId, 'user', question),
+      answerSignature: contentSignature(sessionId, 'assistant', curatedAnswer),
     });
   }
 
