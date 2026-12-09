@@ -16,6 +16,7 @@ process.env.MARKETING_STUDIO_LEAD_TOKEN = 'lead-token-test';
 const state = {
   usage: { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' },
   aiMode: 'normal',
+  aiText: null,
   aiCalls: 0,
   finalized: 0,
   refunded: 0,
@@ -73,8 +74,11 @@ globalThis.fetch = async (url, options = {}) => {
     if (state.aiMode === 'refusal') {
       return jsonResponse({ output: [{ type: 'message', content: [{ type: 'refusal', refusal: 'declined' }] }] });
     }
+    if (state.aiText) {
+      return jsonResponse({ output: [{ type: 'message', content: [{ type: 'output_text', text: state.aiText }] }] });
+    }
     return jsonResponse({
-      output: [{ type: 'message', content: [{ type: 'output_text', text: '계정은 판매 상품이 아니며 소유권은 이전되지 않습니다.' }] }],
+      output: [{ type: 'message', content: [{ type: 'output_text', text: '계정은 판매 상품이 아니며 소유권은 이전되지 않습니다. 계약 조건과 매체 정책 범위에서 계약기간 동안 다른 고객과 공유하지 않는 해당 고객사 전용으로 사용하도록 보장합니다.' }] }],
     });
   }
   throw new Error(`unexpected fetch: ${target}`);
@@ -119,6 +123,7 @@ test('handler enforces signed history, safe output, bounded failures, and ninth-
   assert.equal(first.statusCode, 200);
   assert.equal(first.body.remaining, 7);
   assert.match(first.body.answer, /소유권은 이전되지/);
+  assert.match(first.body.answer, /해당 고객사 전용으로 사용하도록 보장합니다/);
   assert.ok(first.body.questionSignature);
   assert.ok(first.body.answerSignature);
   assert.equal(state.finalized, 1);
@@ -141,8 +146,58 @@ test('handler enforces signed history, safe output, bounded failures, and ninth-
   assert.doesNotMatch(unsafe.body.answer, /이전 가능합니다/);
   assert.match(unsafe.body.answer, /상담사가 안내/);
 
+  state.aiMode = 'normal';
+  const blockedGuarantees = [
+    '계약 조건과 매체 정책 범위에서 계약기간 동안 다른 고객과 공유하지 않는 해당 고객사 전용으로 사용하도록 보장합니다. CPM 하락도 보장해 드립니다.',
+    '무중단 이전을 보장합니다.',
+    '환불을 보장합니다.',
+    '후불 이용을 보장합니다.',
+    '익월 5일 세금계산서 발행을 보장합니다.',
+    '정지되지 않음을 보장합니다.',
+    '수수료 0원을 보장합니다.',
+    '성과를 보장해요.',
+    'CPM 절감 보장 가능합니다.',
+    '승인을 보장할 수 있습니다.',
+    'CPM 하락을 보장해 드릴게요.',
+    'The dedicated access right is guaranteed and performance is guaranteed.',
+    '계정을 전환하시면 CPM이 7~11% 낮아집니다.',
+    'CPM이 약 10% 절감됩니다.',
+    '반드시 CPM이 낮아집니다.',
+    '틀림없이 광고비가 줄어듭니다.',
+    'CPM 절감을 보증합니다.',
+    '7~11% 절감을 약속드립니다.',
+    '내부 운영 사례를 보면 전환하시면 CPM이 7~11% 낮아집니다.',
+    '관찰 사례처럼 귀사도 광고비가 10% 절감됩니다.',
+    '전환하시면 CPM이 낮아집니다.',
+    '광고비가 10퍼센트 절감됩니다.',
+    '단가가 10프로 내려갑니다.',
+    'ROAS가 올라갑니다.',
+    'CPA가 줄어듭니다.',
+    '효율이 개선됩니다.',
+  ];
+  for (const unsafeText of blockedGuarantees) {
+    state.usage = { out_allowed: true, out_question_count: 4, out_remaining: 4, out_session_status: 'active' };
+    state.aiText = unsafeText;
+    const blocked = await invoke({ action: 'ask', question: '보장 범위를 알려주세요.', history: [] });
+    assert.notEqual(blocked.body.answer, unsafeText);
+    assert.match(blocked.body.answer, /상담사가 안내/);
+  }
+  state.usage = { out_allowed: true, out_question_count: 5, out_remaining: 3, out_session_status: 'active' };
+  state.aiText = '동일한 CPM 절감률은 보장하지 않습니다.';
+  const negativeGuarantee = await invoke({ action: 'ask', question: 'CPM이 보장되나요?', history: [] });
+  assert.equal(negativeGuarantee.body.answer, state.aiText);
+  state.usage = { out_allowed: true, out_question_count: 6, out_remaining: 2, out_session_status: 'active' };
+  state.aiText = 'APPSILON 내부 운영 사례 중 다수에서 CPM 7~11% 절감이 확인됐지만 동일 결과는 보장하지 않습니다.';
+  const observedPerformance = await invoke({ action: 'ask', question: '실제 CPM 관찰 결과가 있나요?', history: [] });
+  assert.equal(observedPerformance.body.answer, state.aiText);
+  state.usage = { out_allowed: true, out_question_count: 7, out_remaining: 1, out_session_status: 'active' };
+  state.aiText = '후불은 사전 서면 승인과 월 예산의 150% 이상 SGI 보증보험이 필요합니다. 미정산 위험이 있으면 추가 보증 또는 선납 전까지 보류할 수 있습니다.';
+  const postpaidGuaranteeTerms = await invoke({ action: 'ask', question: '후불 조건은 무엇인가요?', history: [] });
+  assert.equal(postpaidGuaranteeTerms.body.answer, state.aiText);
+  state.aiText = null;
+
   state.aiMode = 'refusal';
-  state.usage = { out_allowed: true, out_question_count: 4, out_remaining: 4, out_session_status: 'active' };
+  state.usage = { out_allowed: true, out_question_count: 6, out_remaining: 2, out_session_status: 'active' };
   const refusal = await invoke({ action: 'ask', question: '정책 범위를 알려주세요.', history: [] });
   assert.equal(refusal.statusCode, 200);
   assert.match(refusal.body.answer, /상담사가 안내/);

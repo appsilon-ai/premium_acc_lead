@@ -46,6 +46,42 @@ test('chat applies current contract and policy guardrails', () => {
   for (const forbidden of ['₩50,000,000','USD 200','CPM 10% 절감','심사가 무조건 빨라','3%에서 10% 보장']) {
     assert.ok(!`${chat}\n${api}`.includes(forbidden), `legacy claim leaked into chat: ${forbidden}`);
   }
+  assert.match(api, /APPSILON 내부 운영 사례에서는 계정 전환 후 CPM이 낮아진 고객사가 대부분/);
+  assert.match(api, /관찰된 사례 중 다수에서 7%~11% 수준의 절감 구간이 확인/);
+  assert.match(api, /개별 사례의 관찰 범위/);
+  assert.match(api, /소재·랜딩·입찰·측정 구조 정비 등이 함께 작용/);
+  assert.match(api, /동일한 절감률, 빠른 심사 또는 우선 노출을 보장하지 않는다/);
+  assert.match(api, /현재 기본 운영 절차상 후불 결제는 매월 실제 사용액을 기준으로 익월 5일 이내 세금계산서를 발행/);
+  assert.match(api, /선불 결제는 충전 요청 시점에 세금계산서를 발행/);
+  assert.match(api, /Meta·Google·TikTok 외 대부분 매체는 고객이 직접 카드 결제하거나 인보이스 결제를 선택/);
+  assert.match(api, /특정 고객사·브랜드의 광고 목적에 맞는 전용 계정/);
+  assert.match(api, /계약 조건과 매체 정책 범위에서 계약기간 동안 다른 고객과 공유하지 않는 해당 고객사 전용으로 사용하도록 보장/);
+  assert.match(api, /계정 소유권이 아니라 제한적 이용권이 해당 고객사에 부여/);
+  assert.match(api, /매체 정책과 기술적으로 이전 가능한 범위에서 고객사 계정으로 이관하거나 내보내기를 지원/);
+  assert.match(api, /모든 데이터의 자동 이전은 보장하지 않는다/);
+});
+
+test('public FAQs lead with observed CPM outcomes and explain payment evidence timing', () => {
+  for (const html of [root, meta]) {
+    assert.match(html, /APPSILON 내부 운영 사례에서는 계정 전환 후 CPM이 낮아진 고객사가 대부분/);
+    assert.match(html, /관찰된 사례 중 다수에서 7~11% 수준의 절감 구간이 확인/);
+    assert.match(html, /개별 사례의 관찰 범위/);
+    assert.match(html, /소재·랜딩·입찰·측정 구조 정비 등이 함께 작용/);
+    assert.match(html, /동일한 절감률이나 빠른 심사를 보장하지 않습니다/);
+    assert.match(html, /현재 기본 운영 절차상 후불 결제는 매월 실제 사용액을 기준으로 익월 5일 이내 세금계산서를 발행/);
+    assert.match(html, /선불 결제는 충전 요청 시점에 세금계산서를 발행/);
+    assert.match(html, /Meta·Google·TikTok 외 대부분 매체는 고객이 직접 카드 결제하거나 인보이스 결제를 선택/);
+    assert.match(html, /계약상 고정 발행일을 보장하는 문구가 아니며/);
+    assert.match(html, /최종 증빙 기준은 계약·거래 실질·실제 정산 내역을 우선/);
+    assert.match(html, /특정 고객사·브랜드의 광고 목적에 맞는 전용 계정/);
+    assert.match(html, /계약 조건과 매체 정책 범위에서 계약기간 동안 다른 고객과 공유하지 않는 해당 고객사 전용으로 사용하도록 보장/);
+    assert.match(html, /고객사에는 제한적 이용권이 부여/);
+    assert.match(html, /매체 정책과 기술적으로 이전 가능한 범위에서 고객사 계정으로 이관하거나 내보내기를 지원/);
+    assert.match(html, /모든 데이터의 자동 이전은 보장하지 않습니다/);
+    assert.match(html, /계정 전환 후 CPM이 낮아지나요/);
+    assert.doesNotMatch(html, /계정의 신뢰도/);
+    assert.doesNotMatch(html, /자체 전용 계정/);
+  }
 });
 
 test('server enforces eight questions, signed sessions, rate limits, and zero-retention AI calls', () => {
@@ -104,7 +140,7 @@ test('lead intake failures remain resumable and never claim a nonexistent submis
   assert.match(api, /setSessionCookie\(res, session\.id\);[\s\S]{0,900}sendLead/);
   assert.match(api, /error: 'contact_in_use'/);
   assert.match(chat, /상담 접수가 완료되지 않았습니다/);
-  assert.match(chat, /온라인 상담 시작 한도에 도달했습니다/);
+  assert.match(chat, /채팅 상담 입장 한도에 도달했습니다/);
   assert.match(chat, /온라인 답변 재시도 한도에 도달했습니다/);
   assert.match(chat, /\['lead_intake_unavailable','contact_in_use','rate_limited','consultation_paused'\]/);
   assert.doesNotMatch(chat, /rate_limited:'[^']*접수한 연락처/);
@@ -122,4 +158,18 @@ test('widget is usable at 390px without undersized controls', () => {
   assert.match(css, /width:min\(390px,calc\(100vw - 24px\)\)/);
   assert.match(css, /min-height:48px/);
   assert.match(css, /width:calc\(100vw - 24px\)/);
+});
+
+test('widget uses low-friction consultation copy and a compact professional launcher', () => {
+  assert.match(chat, /궁금한 내용을 미리 확인하고 상담을 진행해 보세요/);
+  assert.match(chat, /<strong>채팅 상담 신청<\/strong>/);
+  assert.match(chat, /<button type="submit">입장<\/button>/);
+  assert.doesNotMatch(chat, /자연스러운 질문에 최신 계약 기준으로 답해요/);
+  assert.doesNotMatch(chat, /상담을 시작하기 전에 연락처를 확인할게요/);
+  assert.doesNotMatch(chat, /상담 시작하기/);
+  assert.match(chat, /ar-chat-toggle__icon/);
+  assert.match(chat, /aria-label="계정 상담 도우미 열기"/);
+  assert.match(css, /\.ar-chat-toggle\{[^}]*min-height:44px/);
+  assert.match(css, /linear-gradient\(135deg,#0b1d3a 0%,#155eef 100%\)/);
+  assert.match(css, /\.ar-chat-toggle__icon\{width:28px;height:28px/);
 });
