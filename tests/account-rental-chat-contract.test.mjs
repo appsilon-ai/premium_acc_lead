@@ -46,10 +46,11 @@ test('chat applies current contract and policy guardrails', () => {
   for (const forbidden of ['₩50,000,000','USD 200','CPM 10% 절감','심사가 무조건 빨라','3%에서 10% 보장']) {
     assert.ok(!`${chat}\n${api}`.includes(forbidden), `legacy claim leaked into chat: ${forbidden}`);
   }
-  assert.match(api, /APPSILON 내부 운영 사례에서는 계정 전환 후 CPM이 낮아진 고객사가 대부분/);
-  assert.match(api, /관찰된 사례 중 다수에서 7%~11% 수준의 절감 구간이 확인/);
-  assert.match(api, /개별 사례의 관찰 범위/);
-  assert.match(api, /소재·랜딩·입찰·측정 구조 정비 등이 함께 작용/);
+  assert.match(api, /계정 전환 후 상당수 고객사에서 CPM이 낮아졌고/);
+  assert.match(api, /같은 1,000회 노출을 확보하는 비용이 약 7%~12% 낮게 확인/);
+  assert.match(api, /CPM 기준의 개별 사례 관찰 결과/);
+  assert.match(api, /총 광고비나 매출·전환 비용이 자동으로 줄어든다는 뜻은 아니다/);
+  assert.match(api, /계정 운영 이력·정책 준수 상태·최적화 상태와 소재·랜딩·입찰·측정 구조 등의 영향을 함께 받는다/);
   assert.match(api, /동일한 절감률, 빠른 심사 또는 우선 노출을 보장하지 않는다/);
   assert.match(api, /현재 기본 운영 절차상 후불 결제는 매월 실제 사용액을 기준으로 익월 5일 이내 세금계산서를 발행/);
   assert.match(api, /선불 결제는 충전 요청 시점에 세금계산서를 발행/);
@@ -62,11 +63,14 @@ test('chat applies current contract and policy guardrails', () => {
 });
 
 test('public FAQs lead with observed CPM outcomes and explain payment evidence timing', () => {
+  assert.doesNotMatch(`${api}\n${root}\n${meta}`, /7(?:%?~|~)11%/);
   for (const html of [root, meta]) {
-    assert.match(html, /APPSILON 내부 운영 사례에서는 계정 전환 후 CPM이 낮아진 고객사가 대부분/);
-    assert.match(html, /관찰된 사례 중 다수에서 7~11% 수준의 절감 구간이 확인/);
-    assert.match(html, /개별 사례의 관찰 범위/);
-    assert.match(html, /소재·랜딩·입찰·측정 구조 정비 등이 함께 작용/);
+    assert.match(html, /계정 전환 후 상당수 고객사에서 CPM이 낮아졌고/);
+    assert.match(html, /같은 1,000회 노출을 확보하는 비용이 약 7~12% 낮게 확인/);
+    assert.match(html, /계정 운영 이력·정책 준수 상태·최적화 상태/);
+    assert.match(html, /CPM 기준의 개별 사례 관찰 결과/);
+    assert.match(html, /총 광고비나 매출·전환 비용이 자동으로 줄어든다는 뜻은 아닙니다/);
+    assert.match(html, /계정 운영 이력·정책 준수 상태·최적화 상태와 소재·랜딩·입찰·측정 구조 등의 영향을 함께 받습니다/);
     assert.match(html, /동일한 절감률이나 빠른 심사를 보장하지 않습니다/);
     assert.match(html, /현재 기본 운영 절차상 후불 결제는 매월 실제 사용액을 기준으로 익월 5일 이내 세금계산서를 발행/);
     assert.match(html, /선불 결제는 충전 요청 시점에 세금계산서를 발행/);
@@ -78,7 +82,7 @@ test('public FAQs lead with observed CPM outcomes and explain payment evidence t
     assert.match(html, /고객사에는 제한적 이용권이 부여/);
     assert.match(html, /매체 정책과 기술적으로 이전 가능한 범위에서 고객사 계정으로 이관하거나 내보내기를 지원/);
     assert.match(html, /모든 데이터의 자동 이전은 보장하지 않습니다/);
-    assert.match(html, /계정 전환 후 CPM이 낮아지나요/);
+    assert.match(html, /광고비가 낮아질 수 있다는 걸 들었는데, 광고비가 정말 낮아지나요/);
     assert.doesNotMatch(html, /계정의 신뢰도/);
     assert.doesNotMatch(html, /자체 전용 계정/);
   }
