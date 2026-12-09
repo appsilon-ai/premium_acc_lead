@@ -36,7 +36,8 @@ test('chat requires verified contact fields and keeps analytics free of customer
   assert.match(chat, /data-clarity-mask="true"/);
   assert.match(chat, /data-hj-suppress/);
   assert.doesNotMatch(chat, /add\(question\)|textContent=question/);
-  assert.match(chat, /질문을 확인했어요/);
+  assert.match(chat, /AI가 필요한 답을 찾고 있어요/);
+  assert.match(chat, /resolveThinking/);
 });
 
 test('chat applies current contract and policy guardrails', () => {
@@ -171,9 +172,24 @@ test('widget uses low-friction consultation copy and a compact professional laun
   assert.doesNotMatch(chat, /자연스러운 질문에 최신 계약 기준으로 답해요/);
   assert.doesNotMatch(chat, /상담을 시작하기 전에 연락처를 확인할게요/);
   assert.doesNotMatch(chat, /상담 시작하기/);
-  assert.match(chat, /ar-chat-toggle__icon/);
-  assert.match(chat, /aria-label="계정 상담 도우미 열기"/);
+  assert.match(chat, /ar-ai-orb--launcher/);
+  assert.match(chat, /<strong>AI 상담<\/strong><small>즉시 답변<\/small>/);
+  assert.match(chat, /AI 즉시 답변/);
+  assert.match(chat, /aria-label="AI 상담 즉시 답변, 계정 상담 도우미 열기"/);
+  assert.match(chat, /body\.setAttribute\('aria-busy','true'\)/);
+  assert.match(chat, /body\.setAttribute\('aria-busy','false'\)/);
+  assert.doesNotMatch(chat, /setAttribute\('role','status'\)/);
+  assert.match(chat, /syncPageVisibility\(\);/);
+  assert.match(chat, /visibilitychange',syncPageVisibility/);
   assert.match(css, /\.ar-chat-toggle\{[^}]*min-height:44px/);
   assert.match(css, /linear-gradient\(135deg,#0b1d3a 0%,#155eef 100%\)/);
-  assert.match(css, /\.ar-chat-toggle__icon\{width:28px;height:28px/);
+  assert.match(css, /\.ar-ai-orb--launcher\{width:26px;height:26px/);
+  assert.match(css, /@keyframes ar-orb-spin/);
+  assert.match(css, /@keyframes ar-typing-dot/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /\.ar-ai-orb,.ar-ai-orb i,.ar-chat__status i,.ar-chat__typing i\{animation:none\}/);
+  assert.match(css, /@media\(hover:hover\)/);
+  assert.match(css, /\.ar-page-hidden \.ar-ai-orb/);
+  assert.doesNotMatch(css, /filter:drop-shadow/);
+  assert.doesNotMatch(chat, /Meta AI/);
 });
