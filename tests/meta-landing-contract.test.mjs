@@ -105,13 +105,15 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /property="og:type" content="website"/);
   assert.match(html, /property="og:locale" content="ko_KR"/);
   assert.match(html, /property="og:site_name" content="APPSILON OFFICIAL ADS"/);
-  assert.match(html, /property="og:title" content="공식대행사 계정으로 광고비 절감 \+ 매체별 보너스 \| APPSILON"/);
+  assert.match(html, /<title>Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션<\/title>/);
+  assert.match(html, /property="og:title" content="Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션"/);
   assert.match(html, /property="og:description" content="Toss Ads 최대 17%, NAVER·Kakao 최대 14\.25%, 당근 최대 13%, TikTok 최대 9\.5%의 적용 가능 혜택을 무료로 진단하세요\."/);
   assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
   assert.match(html, /property="og:image:alt" content="2027 매체비 절감과 보너스프로그램 2차 마감 안내"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.match(html, /name="twitter:title" content="Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션"/);
   assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
   assert.match(html, /rel="manifest" href="\/lp\/meta\/assets\/site\.webmanifest"/);
 
