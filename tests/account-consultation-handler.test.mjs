@@ -309,7 +309,7 @@ test('curated Meta minimum question limits the threshold to Meta only', async ()
 test('Meta reward and cashback questions distinguish three benefit mechanisms', async () => {
   state.aiMode = 'normal';
   state.aiText = null;
-  const approvedAnswer = 'Meta 광고비 혜택은 세 가지로 구분됩니다. ① 프로모션 리워드는 별도 프로모션 조건을 충족한 경우 최대 8%까지 적용될 수 있습니다. ② 실적 캐시백은 계약·실적 구간에 따라 최대 2.7%까지 실제 지급·적립됩니다. ③ 이와 별도로, 해외 카드 결제 등을 파트너 인보이스 구조로 전환하면 결제 비용 기준 5% 이상 절감 효과를 기대할 수 있습니다. 캐시백은 전체 광고비 절감 효과 중 한 항목일 뿐 총 절감 효과와 같은 뜻이 아니며, 각 수치는 단순 합산되거나 보장되지 않고 실제 적용은 결제 방식·통화·계정·유효 광고 실적·프로모션·계약 조건에 따라 달라집니다.';
+  const approvedAnswer = 'Meta 광고비 혜택은 세 가지로 구분됩니다. ① 별도 조건을 충족하면 최대 8%의 프로모션 리워드가 적용될 수 있고, ② 계약·실적 구간에 따라 최대 2.7%의 실적 캐시백이 실제 지급·적립됩니다. ③ 해외 카드 결제를 파트너 인보이스로 전환하면 카드 브랜드·해외 이용·환전·DCC 비용을 줄여 결제 비용 기준 5% 이상 절감 효과를 별도로 기대할 수 있습니다. 이 결제 비용 절감은 해외 매체에만 해당하며, 국내 매체는 대행사 캐시백으로 안내하고 TikTok은 기존 광고계정과 결제수단을 유지한 채 캐시백만 받는 방식도 가능합니다. 캐시백은 전체 광고비 절감 효과 중 한 항목일 뿐이며 각 수치는 단순 합산되거나 보장되지 않고 실제 적용은 결제·계정·실적·프로모션·계약 조건에 따라 달라집니다.';
   const questions = [
     'Meta 리워드 금액은 얼마인가요?',
     '메타 리워드 비율이 어떻게 되나요?',
@@ -353,6 +353,58 @@ test('Meta reward and cashback questions distinguish three benefit mechanisms', 
   assert.equal(state.aiCalls, callsBefore);
 });
 
+test('TikTok and domestic media benefit questions keep payment savings and cashback distinct', async () => {
+  state.aiMode = 'normal';
+  state.aiText = null;
+  const tiktokAnswer = 'TikTok은 사용하던 광고계정과 결제수단을 그대로 유지하면서도, APPSILON과의 계약·연동 및 유효 광고 실적 조건에 따라 캐시백만 받는 방식이 가능합니다. 기존 해외 카드 결제를 그대로 유지하는 경우 파트너 인보이스 전환에 따른 결제 비용 절감은 적용되지 않으며, 계정 이전이나 결제수단 변경도 필수는 아닙니다. 실제 캐시백 요율과 정산 조건은 계약 내용을 확인해야 합니다.';
+  const domesticAnswer = '국내 매체는 해외 카드 결제 수수료 절감 방식이 아니라, 대행사 계약과 유효 광고 실적에 따른 캐시백 혜택으로 안내합니다. 실제 적용 매체·요율·정산 방식은 계약 조건과 매체의 실제 지급액에 따라 달라지며 특정 비율은 보장되지 않습니다.';
+  const cases = [
+    ['틱톡 기존 계정 그대로 캐시백만 받을 수 있나요?', tiktokAnswer],
+    ['TikTok 결제수단을 바꾸지 않아도 리워드가 되나요?', tiktokAnswer],
+    ['틱톡은 쓰던 카드 그대로 유지할 수 있어요?', tiktokAnswer],
+    ['국내 매체도 신용카드 수수료 절감이 되나요?', domesticAnswer],
+    ['네이버 광고는 카드 대신 어떤 캐시백이 있나요?', domesticAnswer],
+    ['카카오 광고비 절감 혜택은 어떤 방식인가요?', domesticAnswer],
+  ];
+  const callsBefore = state.aiCalls;
+
+  for (const [question, answer] of cases) {
+    state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+    const result = await invoke({ action: 'ask', question, history: [] });
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.body.answer, answer, question);
+  }
+
+  assert.equal(state.aiCalls, callsBefore);
+});
+
+test('card fee questions explain every overseas payment cost component and the 5%+ mechanism', async () => {
+  state.aiMode = 'normal';
+  state.aiText = null;
+  const approvedAnswer = '해외 매체 광고비를 신용카드로 결제하면 Visa·Mastercard·American Express·UnionPay 등 국제 카드 브랜드 수수료, 카드사의 해외 결제 이용 수수료, 환전 비용이 겹칠 수 있습니다. 원화 결제는 통상 두 차례, USD 결제는 통상 한 차례 환전 과정에서 비용이 발생할 수 있고, 원화 결제에 DCC가 적용되면 약 5~8%의 처리 마진이 추가될 수 있습니다. APPSILON의 파트너 인보이스 구조는 이런 카드 브랜드·해외 이용·환전·DCC 비용을 피하거나 줄여 결제 비용 기준 총 5% 이상 절감 효과를 기대하는 방식입니다. 실제 절감액은 카드 브랜드·발급사·결제 통화·DCC 적용 여부와 계약 조건에 따라 달라지며 동일한 비율을 보장하지 않습니다.';
+  const questions = [
+    '카드 수수료가 어떻게 낮아지나요?',
+    '해외 매체 결제 비용을 왜 5% 이상 아낄 수 있나요?',
+    '원화 결제 DCC 수수료는 어떻게 절감하나요?',
+    'Meta 광고비 카드 결제 수수료가 왜 줄어요?',
+  ];
+  const callsBefore = state.aiCalls;
+
+  for (const question of questions) {
+    state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+    const result = await invoke({ action: 'ask', question, history: [] });
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.body.answer, approvedAnswer, question);
+    assert.match(result.body.answer, /Visa·Mastercard·American Express·UnionPay/);
+    assert.match(result.body.answer, /해외 결제 이용 수수료/);
+    assert.match(result.body.answer, /원화 결제는 통상 두 차례, USD 결제는 통상 한 차례/);
+    assert.match(result.body.answer, /DCC가 적용되면 약 5~8%/);
+    assert.match(result.body.answer, /총 5% 이상 절감 효과/);
+  }
+
+  assert.equal(state.aiCalls, callsBefore);
+});
+
 test('Meta reward rate matching does not steal settlement, eligibility, comparison, or guarantee questions', async () => {
   state.aiMode = 'normal';
   const cases = [
@@ -389,6 +441,21 @@ test('Meta reward rate matching does not steal settlement, eligibility, comparis
     ['Meta 리워드 비율 v1.9 기준인가요?', '적용 계약 버전과 별표를 확인해야 합니다.'],
     ['메타 리워드 금액 월 5천만원 쓰면 얼마?', '개별 계산은 계약 구간과 유효 광고 실적 확인이 필요합니다.'],
     ['메타 리워드 금액 오천만원이면?', '개별 계산은 계약 구간과 유효 광고 실적 확인이 필요합니다.'],
+    ['해외 매체 리워드 정산은 어떻게 되나요?', '해외 매체 리워드는 분기 단위로 정산됩니다.'],
+    ['예치금 환불할 때 환전은 어떻게 되나요?', '잔여 예치금은 정산 뒤 환불되며 외화는 USD 반환이 원칙입니다.'],
+    ['충전은 카드로 어떻게 하나요?', '매체별 충전과 결제 방식은 계약 조건을 확인해야 합니다.'],
+    ['카드 결제 계약 해지는 어떻게 하나요?', '계약 해지 조건은 개별 계약 내용을 확인해야 합니다.'],
+    ['해외 매체 세팅비 비용은 얼마인가요?', '세팅비는 매체와 서비스 유형별 계약 조건을 확인해야 합니다.'],
+    ['틱톡 계정 소유권은 누구에게 있나요?', '계정은 판매 상품이 아니며 소유권은 이전되지 않습니다.'],
+    ['틱톡 계정 정지되면 어떻게 하나요?', '제재나 보안정책을 우회할 목적으로 새 계정을 제공하지 않습니다.'],
+    ['틱톡 리워드 정산 주기는 어떻게 되나요?', 'TikTok 리워드는 해외 매체 기준으로 분기 단위 정산됩니다.'],
+    ['네이버 리워드 정산은 언제 되나요?', '국내 매체 리워드는 월 단위로 정산됩니다.'],
+    ['Meta 리워드 비율은 얼마이고 카드 수수료도 줄어드나요?', '리워드와 결제 비용 절감은 별도 조건이므로 각각 확인해야 합니다.'],
+    ['국내 매체와 해외 매체 카드 수수료 차이는?', '국내 매체 캐시백과 해외 카드 결제 비용 절감은 서로 다른 혜택입니다.'],
+    ['네이버 카드 결제 가능한가요?', '네이버의 직접 카드 결제 가능 여부는 계정과 계약 조건을 확인해야 합니다.'],
+    ['국내 매체 카드 결제 가능한가요?', '국내 매체별 결제 지원 방식은 상담을 통해 확인해야 합니다.'],
+    ['토스 광고 카드 결제는 어떻게 하나요?', '토스 광고의 결제 방식은 적용 계정과 계약 조건을 확인해야 합니다.'],
+    ['틱톡은 카드로 결제 가능한가요?', 'TikTok의 카드 결제 가능 여부는 적용 계정과 계약 조건을 확인해야 합니다.'],
   ];
   const callsBefore = state.aiCalls;
 
@@ -456,6 +523,19 @@ test('Meta reward answers never expose the 0.5% floor even if the model generate
   state.aiText = '정산까지는 평균 0.5개월이 걸릴 수 있습니다.';
   const unrelatedHalf = await invoke({ action: 'ask', question: '정산은 얼마나 걸리나요?', history: [] });
   assert.equal(unrelatedHalf.body.answer, state.aiText);
+  state.aiText = null;
+});
+
+test('generated customer answers remove unsupported markdown emphasis markers', async () => {
+  state.aiMode = 'normal';
+  state.aiText = '### **일반형**\n\n- *고객사가 직접 운영*하고 APPSILON이 계정·결제·충전을 지원합니다.';
+  state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+
+  const result = await invoke({ action: 'ask', question: '광고 운영을 직접 할 수 있나요?', history: [] });
+
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.answer, '일반형\n\n고객사가 직접 운영하고 APPSILON이 계정·결제·충전을 지원합니다.');
+  assert.doesNotMatch(result.body.answer, /\*|__|`|^\s{0,3}#{1,6}\s|^\s*[-+]\s/m);
   state.aiText = null;
 });
 
