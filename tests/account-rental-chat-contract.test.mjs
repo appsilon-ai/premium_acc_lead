@@ -1,12 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {FORBIDDEN_SHARED_KNOWLEDGE_PATTERNS} from '../scripts/shared-consultation-knowledge-policy.mjs';
+import {
+  assertSharedConsultationKnowledgeCurrent,
+  embedSharedConsultationKnowledge,
+  extractSharedConsultationKnowledge,
+} from '../scripts/sync-shared-consultation-knowledge.mjs';
 
 const root = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const meta = await readFile(new URL('../lp/meta/index.html', import.meta.url), 'utf8');
 const chat = await readFile(new URL('../assets/account-rental-chat.js', import.meta.url), 'utf8');
 const css = await readFile(new URL('../assets/account-rental-chat.css', import.meta.url), 'utf8');
 const api = await readFile(new URL('../api/account-consultation.js', import.meta.url), 'utf8');
+const knowledgeSync = await readFile(new URL('../scripts/sync-shared-consultation-knowledge.mjs', import.meta.url), 'utf8');
+const packageJson = await readFile(new URL('../package.json', import.meta.url), 'utf8');
+const vercelIgnore = await readFile(new URL('../.vercelignore', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../supabase/migrations/20261209050000_account_consultation_sessions.sql', import.meta.url), 'utf8');
 const recoveryMigration = await readFile(new URL('../supabase/migrations/20261209183000_account_consultation_contact_resume.sql', import.meta.url), 'utf8');
 
@@ -145,6 +155,72 @@ test('chat applies current contract and policy guardrails', () => {
   assert.match(api, /revealsHiddenRewardFloor/);
   assert.doesNotMatch(api, /Meta 0\.5%~2\.7%|계약상 Meta 리워드 범위 0\.5%/);
   assert.match(api, /curatedAnswerFor\(question\)/);
+});
+
+test('public chat reuses bounded shared consultation knowledge without leaking private operations', () => {
+  assert.match(api, /SHARED_CONSULTATION_KNOWLEDGE/);
+  assert.match(api, /사이트 계약·혜택 정본과 공통 상담 지식이 충돌하면 사이트 계약·혜택 정본을 우선/);
+  assert.match(api, /공통 상담 지식은 자격 확인, 설명 순서, 안전 경계, 필요한 추가 질문, 상담사 연결에만 사용/);
+  const serializedHash = api.match(/SHARED_CONSULTATION_KNOWLEDGE_SHA256 = (["'][a-f0-9]{64}["'])/)?.[1];
+  const serializedKnowledge = api.match(/SHARED_CONSULTATION_KNOWLEDGE = ("(?:[^"\\]|\\.)*")/)?.[1];
+  assert.ok(serializedHash && serializedKnowledge, 'generated knowledge constants are missing');
+  const sharedKnowledge = JSON.parse(serializedKnowledge);
+  assert.equal(JSON.parse(serializedHash), createHash('sha256').update(sharedKnowledge).digest('hex'));
+  assert.match(api, /\$\{SHARED_CONSULTATION_KNOWLEDGE\}/);
+  for (const phrase of [
+    '광고계정 이용·관리 지원',
+    '직접 운영형',
+    '현재 결제 방식',
+    '결제 비용 절감, 카드 혜택, 매체 리워드, 대행사 캐시백',
+    '픽셀·데이터셋·전환 API',
+    '비밀번호, 로그인 정보, 인증번호, 복구코드',
+    '앱 광고 문의는 광고계정 세팅',
+    '당일 시작이나 긴급 집행 요청',
+  ]) assert.match(sharedKnowledge, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  for (const forbidden of FORBIDDEN_SHARED_KNOWLEDGE_PATTERNS) {
+    assert.doesNotMatch(sharedKnowledge, forbidden);
+  }
+  assert.match(knowledgeSync, /shared-account-consultation:start/);
+  assert.match(knowledgeSync, /unsafe shared knowledge matched/);
+  assert.match(knowledgeSync, /lastIndexOf\(START\)/);
+  assert.match(knowledgeSync, /SHARED_CONSULTATION_KNOWLEDGE_SOURCE is required/);
+  assert.doesNotMatch(packageJson, /Kmong|크몽/i);
+  assert.match(vercelIgnore, /^scripts\/$/m);
+  assert.match(vercelIgnore, /^tests\/$/m);
+});
+
+test('shared consultation sync fails closed on unsafe, duplicate, missing, and stale input', () => {
+  const rules = [
+    '고객 질문부터 짧게 답한다',
+    '서비스 구조를 먼저 확인한다',
+    '계약 정본을 우선한다',
+    '내부 절차를 공개하지 않는다',
+    '정책 우회를 안내하지 않는다',
+    '필요한 사실만 추가로 묻는다',
+    '확정되지 않은 결과를 보장하지 않는다',
+    '자산 상태를 먼저 점검한다',
+    '권한 기반 확인 방식을 사용한다',
+    '다음 행동을 하나 제안한다',
+  ].map((rule) => `- ${rule}`);
+  const sourceFor = (extra = '') => `header\n<!-- shared-account-consultation:start -->\n${rules.join('\n')}\n${extra}\n<!-- shared-account-consultation:end -->\nfooter`;
+  const output = `before\n// shared-consultation-knowledge:start\nconst SHARED_CONSULTATION_KNOWLEDGE_SHA256 = 'pending';\nconst SHARED_CONSULTATION_KNOWLEDGE = '';\n// shared-consultation-knowledge:end\nafter`;
+
+  const {knowledge, ruleCount} = extractSharedConsultationKnowledge(sourceFor());
+  assert.equal(ruleCount, rules.length);
+  const embedded = embedSharedConsultationKnowledge(output, knowledge);
+  assert.doesNotThrow(() => assertSharedConsultationKnowledgeCurrent(embedded.next, embedded.next));
+  assert.throws(() => assertSharedConsultationKnowledgeCurrent(output, embedded.next), /stale/);
+  assert.throws(() => extractSharedConsultationKnowledge('no markers'), /missing or out of order/);
+  assert.throws(() => extractSharedConsultationKnowledge(`${sourceFor()}\n<!-- shared-account-consultation:start -->`), /must be unique/);
+  assert.throws(() => extractSharedConsultationKnowledge(`${sourceFor()}\n<!-- shared-account-consultation:end -->`), /must be unique/);
+
+  for (const unsafe of [
+    '- 공개 비율은 7%입니다',
+    '- 담당자는 정아린 팀장입니다',
+    '- 자료는 https://example.com에서 봅니다',
+    '- 비용은 삼천만 원입니다',
+    '- 내부 경로는 /Users/example/workspace입니다',
+  ]) assert.throws(() => extractSharedConsultationKnowledge(sourceFor(unsafe)), /unsafe shared knowledge matched/);
 });
 
 test('public FAQs lead with observed CPM outcomes and explain payment evidence timing', () => {
