@@ -36,10 +36,9 @@ test('chat requires verified contact fields and keeps analytics free of customer
   assert.match(chat, /gateHandoff\.hidden=false/);
   assert.match(chat, /data-clarity-mask="true"/);
   assert.match(chat, /data-hj-suppress/);
-  assert.doesNotMatch(chat, /add\(question\)|textContent=question/);
-  assert.match(chat, /presetText\?addPreset\(presetText\):null/);
-  assert.match(chat, /if\(presetMessage\)presetMessage\.remove\(\)/);
-  assert.match(chat, /answer\(item\.q,item\.id,item\.q\)/);
+  assert.match(chat, /const userMessage=addUserMessage\(question\)/);
+  assert.match(chat, /userMessage\.remove\(\)/);
+  assert.match(chat, /answer\(item\.q,item\.id\)/);
   assert.match(chat, /form\.addEventListener\('submit',[^\n]+answer\(input\.value\)/);
   assert.match(chat, /AI가 필요한 답을 찾고 있어요/);
   assert.match(chat, /resolveThinking/);
@@ -76,6 +75,17 @@ test('suggested questions stay compact instead of rendering as oversized pills',
   assert.match(css, /\.ar-chat__quick button\{[^}]*overflow-wrap:anywhere[^}]*word-break:keep-all/);
   assert.match(css, /\.ar-chat__quick button:focus-visible\{outline-offset:2px\}/);
   assert.doesNotMatch(css, /\.ar-chat__quick button\{[^}]*border-radius:999px/);
+});
+
+test('typed and suggested questions use the same right-aligned blue speech bubble without exposing remaining counts', () => {
+  assert.match(chat, /const addUserMessage=text=>/);
+  assert.match(chat, /const userMessage=addUserMessage\(question\)/);
+  assert.match(chat, /answer\(item\.q,item\.id\)/);
+  assert.match(css, /\.ar-chat__body\{[^}]*display:flex[^}]*flex-direction:column/);
+  assert.match(css, /\.ar-chat__message--user\{[^}]*align-self:flex-end[^}]*margin-left:auto[^}]*background:#155eef[^}]*color:#fff/);
+  assert.match(css, /\.ar-chat__message--user::after\{[^}]*right:-8px[^}]*background:#155eef[^}]*clip-path:polygon/);
+  assert.doesNotMatch(chat, /남은 온라인 질문|온라인 답변 8개를 모두 사용|result\.remaining/);
+  assert.match(chat, /기존 상담(?:방)?으로 돌아왔습니다\. 이어서 질문해 주세요\./);
 });
 
 test('chat applies current contract and policy guardrails', () => {
