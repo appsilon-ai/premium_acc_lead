@@ -301,10 +301,10 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
 
 test('Meta landing keeps a visual credit-card receipt example', () => {
   assert.match(html, /data-receipt-example/);
-  assert.doesNotMatch(html, /id="money-rain-receipt"/);
+  assert.match(html, /<div class="money-rain" id="money-rain-receipt" aria-hidden="true"><\/div>/);
   assert.match(html, /\.receipt-stage>\.wrap\{position:relative;z-index:1\}/);
   assert.match(html, /prefers-reduced-motion:reduce\)\{\.money-rain\{display:none\}\.gap-circle path\{stroke-dashoffset:0\}\}/);
-  assert.match(html, /<span class="gap-circle-wrap"><strong>₩5,693,800<\/strong><svg class="gap-circle" viewBox="0 0 240 86" aria-hidden="true" focusable="false">(?:<path d="[^"]+" pathLength="100"\/>){3}<\/svg><\/span>/);
+  assert.match(html, /<span class="gap-circle-wrap"><strong>₩5,400,000<\/strong><svg class="gap-circle" viewBox="0 0 240 86" aria-hidden="true" focusable="false">(?:<path d="[^"]+" pathLength="100"\/>){3}<\/svg><\/span>/);
   assert.match(html, /\.gap-circle\.is-drawn path:nth-child\(2\)\{transition:stroke-dashoffset \.5s ease 1\.15s\}/);
   assert.match(html, /\.gap-circle\.is-drawn path:nth-child\(3\)\{transition:stroke-dashoffset \.45s ease 1\.5s\}/);
   assert.match(html, /\.gap-circle path\{fill:none;stroke:#e02222;[^}]*stroke-dasharray:100 100;stroke-dashoffset:100\}/);
@@ -326,13 +326,19 @@ test('Meta landing keeps a visual credit-card receipt example', () => {
   assert.match(html, /\.receipt-stage \.receipt\{[^}]*-webkit-mask:radial-gradient/);
   assert.match(html, /파트너 계정 대비 월 추가 비용/);
   assert.match(html, /실제 고객사 Meta 광고비 카드결제내역을 분석한 예시입니다\./);
-  assert.doesNotMatch(html, /카드 결제 추가 비용<\/span><strong>월 ₩5,693,800/);
-  assert.doesNotMatch(html, /월 ₩5,693,800|연간 ₩68,325,600/);
+  assert.doesNotMatch(html, /카드 결제 추가 비용<\/span><strong>월 ₩5,400,000/);
+  assert.doesNotMatch(html, /월 ₩5,400,000|연간 ₩64,800,000/);
   assert.match(html, /\.receipt-network-logos img,\.receipt-network-logos img\[alt="American Express"\]\{[^}]*height:20px[^}]*background:transparent[^}]*mix-blend-mode:normal/);
   assert.equal((html.match(/data-countup="/g) || []).length, 5);
-  assert.match(html, /환전 수수료 약 1\.75%/);
-  assert.match(html, /data-countup="1750000" data-prefix="\+₩"/);
-  assert.match(html, /data-countup="105693800" data-prefix="₩"/);
+  assert.match(html, /매체비 결제시 KRW → USD 환전 수수료 1\.75%/);
+  assert.match(html, /카드사 청구시 USD → KRW 환전 수수료 1\.75%/);
+  assert.match(html, /해외결제 이용 수수료 0\.4~0\.7%/);
+  assert.match(html, /카드 브랜드\(VISA, Master, AMEX 등\) 해외결제 수수료 1\.2%/);
+  assert.equal((html.match(/data-countup="1750000" data-prefix="\+₩"/g) || []).length, 2);
+  assert.match(html, /data-countup="700000" data-prefix="\+₩"/);
+  assert.match(html, /data-countup="1200000" data-prefix="\+₩"/);
+  assert.match(html, /data-countup="105400000" data-prefix="₩"/);
+  assert.doesNotMatch(html, /원화결제·재환전 마진|기타 해외 이용 비용|국제브랜드 수수료/);
   assert.match(html, /function animateCountup\(element\)/);
   assert.match(html, /element\.classList\.add\('is-counting'\)/);
   assert.match(html, /const duration=1600/);
@@ -461,8 +467,19 @@ test('Meta landing uses one unified reference-style media connection card system
   assert.match(html, /\.receipt-stage-head h2,#media-benefits\.media-unified \.section-head h2\{font-size:21px\}/);
   assert.match(html, /@media\(max-width:760px\)[\s\S]*?\.media-connection-card\{[^}]*grid-template-columns:78px minmax\(0,1fr\) 88px/);
   assert.doesNotMatch(benefitSection, /ANONYMIZED CASE|₩500,800,030|5\.96%/);
-  assert.equal((benefitSection.match(/계약 별표 2·3 확인/g) || []).length, 21);
-  assert.doesNotMatch(benefitSection, /리워드 최대 9%|매체 보너스 최대 15%|매체 리베이트 월 최대 17%|매체 보너스 최대 12%/);
+  assert.doesNotMatch(benefitSection, /계약 별표 2·3 확인/);
+  for (const description of [
+    '해외 결제 수수료 절감 5% · 보너스 3%',
+    '해외 결제 수수료 절감 5% · 보너스 2%',
+    '해외 결제 수수료 절감 5% · 리워드 최대 9%',
+    '매체 보너스 최대 15%',
+    '매체 리베이트 월 최대 17%',
+    '매체 보너스 최대 12%',
+    '수수료 0원 · 프로모션 적용 가능',
+    '매체 할인 최대 14%',
+  ]) {
+    assert.ok(benefitSection.includes(description), `missing customer-facing media description ${description}`);
+  }
 });
 
 test('Meta landing keeps contract-aligned platform reward ranges and avoids unsupported promises', () => {
@@ -572,13 +589,24 @@ test('Meta A/B pages share approved improvements while keeping the bonus page co
   for (const page of [html, bonusHtml]) {
     assert.match(page, /\/assets\/meta-experiment\.js/);
     assert.match(page, /\/assets\/meta-experiment\.css/);
-    assert.match(page, /Meta 광고비를 카드로 내면, 예시 기준 매달 약 5\.7%가 더 나갑니다/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /서로 다른 조건별 혜택/);
     assert.match(page, /<b>99%<\/b><span>3년\+ 재계약 신청률<\/span>/);
     assert.match(page, /const duration=1600/);
     assert.equal((page.match(/>선택<\/button>/g) || []).length, 21);
   }
+
+  assert.match(html, /Meta 광고비를 카드로 내면, 예시 기준 매달 약 5\.7%가 더 나갑니다/);
+  assert.match(bonusHtml, /해외매체 광고비에 숨겨진 카드수수료 5\.7% 더 내고 쓰실건가요\?/);
+  assert.match(bonusHtml, /<p class="hero-subtitle hero-subtitle-underline">못 챙긴 보너스도 신청하세요<\/p>/);
+  assert.match(experimentJs, /\?'해외매체 광고비에 숨겨진 카드수수료 5\.7% 더 내고 쓰실건가요\?'/);
+  assert.match(experimentJs, /\?'못 챙긴 보너스도 신청하세요'/);
+  assert.match(experimentCss, /\.hero-subtitle-underline\{[^}]*text-decoration:underline[^}]*text-underline-offset:6px/);
+  for (const page of [html, bonusHtml]) {
+    assert.match(page, /<div class="money-rain" id="money-rain-receipt" aria-hidden="true"><\/div>/);
+  }
+  assert.doesNotMatch(experimentJs, /moneyRain\.remove\(\)/);
+  assert.match(experimentCss, /\.receipt-stage-head h2\{font-size:clamp\(18px,5\.7vw,22px\)!important;line-height:1\.3!important;white-space:nowrap\}/);
 
   assert.match(bonusHtml, /name="robots" content="noindex,follow"/);
   assert.match(bonusHtml, /rel="canonical" href="https:\/\/partneragency\.net\/lp\/meta"/);
