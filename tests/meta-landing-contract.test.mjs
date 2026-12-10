@@ -11,7 +11,7 @@ test('Meta landing keeps one clear proposition and one semantic H1', () => {
   assert.equal((html.match(/<h1>/g) || []).length, 1);
   assert.equal((html.match(/class="hero-line"/g) || []).length, 0);
   assert.doesNotMatch(html, /기존 캠페인과 데이터의 이전 가능 범위를 먼저 점검합니다/);
-  assert.match(html, /<h1>Meta 광고비를 카드로 내면, 매달 약 5\.7%가 더 나갑니다\.<\/h1>/);
+  assert.match(html, /<h1>Meta 광고비를 카드로 내면, 예시 기준 매달 약 5\.7%가 더 나갑니다\.<\/h1>/);
   assert.match(html, /인보이스 계정으로 바꾸면 해외 결제 비용을 줄이고, 매체별 리워드도 받을 수 있어요/);
   assert.doesNotMatch(html, /hero-rate|hero-proof-note/);
   assert.doesNotMatch(html, /logo-lockup appsilon/);
@@ -80,7 +80,7 @@ test('Meta landing collects the exact monthly budget as a whole number in 만원
   assert.match(budgetStep, /만원 단위로 실제 월 평균 광고비를 입력해주세요/);
   assert.match(budgetStep, /id="budget-support-note"[^>]*role="status"[^>]*aria-live="polite"[^>]*hidden>Meta는 월 최저 1,500만 원 이상 사용한 고객사만 지원이 가능합니다\.<\/p>/);
   assert.doesNotMatch(budgetStep, /<select|option value="(?:500|1000|5000|10000)"/);
-  assert.match(html, /step\.dataset\.formStep==='budget'\?'만원 단위의 0 이상 정수를 입력해주세요\.'/);
+  assert.match(html, /invalid\.name==='budget'\?'만원 단위의 0 이상 정수를 입력해주세요\.'/);
   assert.match(html, /exactBudgetInput\.max='999999999'/);
   assert.match(html, /\/\^\\d\+\$\/\.test\(raw\)/);
   assert.match(html, /exactBudgetInput\.setCustomValidity/);
@@ -123,7 +123,7 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /name="twitter:title" content="Meta 광고비 카드 결제 비용·매체 리워드 무료 진단 \| APPSILON"/);
   assert.match(html, /name="twitter:description" content="Meta 광고비 해외 카드 결제 비용 약 5\.7% 예시와 매체별 리워드 적용 가능성을 확인하고 무료 진단을 신청하세요\."/);
-  assert.match(html, /<h1>Meta 광고비를 카드로 내면, 매달 약 5\.7%가 더 나갑니다\.<\/h1>/);
+  assert.match(html, /<h1>Meta 광고비를 카드로 내면, 예시 기준 매달 약 5\.7%가 더 나갑니다\.<\/h1>/);
   assert.doesNotMatch(html, /<p class="hero-proof-note">/);
   assert.doesNotMatch(html, /최대 8% 절감·보너스리워드 최대 10%는 별도 프로모션의 조건 충족 시 적용 가능 범위이며, 계약상 Meta 리워드 0\.5%~2\.7%와 별개입니다\. 실제 적용은 매체·계정·실적 구간과 계약 조건을 확인합니다\./);
   assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
@@ -227,7 +227,7 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
   assert.match(html, /파트너 계정 혜택/);
   assert.match(html, /id="budget-range"[^>]*min="10000000"[^>]*max="500000000"/);
   assert.match(html, /해외 결제 수수료 절감 \(연\)/);
-  assert.match(html, /Meta 리워드 \(연, 최대 기준\)/);
+  assert.match(html, /Meta 리워드 \(연, 2\.7% 최상위 구간 가정\)/);
   assert.doesNotMatch(html, /hero-savings-inquiry|리테인 보너스 N%|Meta 리워드 프로그램 3~10%/);
   assert.match(experimentJs, /카드로 내면 얼마나 더 나가나요\? ›/);
   assert.match(html, /class="hero-card-cta" href="#apply"/);
@@ -500,7 +500,7 @@ test('Meta landing keeps the free-diagnosis headline subordinate to the precedin
 test('Meta landing uses the contract-aligned Meta reward example and compact mobile content-height sections', () => {
   assert.match(html, /annualFee=Math\.round\(budget\*\.05\*12\)/);
   assert.match(html, /annualBonus=Math\.round\(budget\*\.027\*12\)/);
-  assert.match(html, /Meta 리워드 \(연, 최대 기준\)/);
+  assert.match(html, /Meta 리워드 \(연, 2\.7% 최상위 구간 가정\)/);
   assert.doesNotMatch(html, /hero-savings-inquiry|리테인 보너스 N%|Meta 리워드 프로그램 3~10%/);
   assert.match(html, /Meta 계정별 분기 유효 광고 실적 USD 1,000,000 초과 구간 가정/);
   assert.match(html, /renderCalculator\(range\.value\)/);
@@ -525,7 +525,7 @@ test('Meta A/B pages share approved improvements while keeping the bonus page co
   for (const page of [html, bonusHtml]) {
     assert.match(page, /\/assets\/meta-experiment\.js/);
     assert.match(page, /\/assets\/meta-experiment\.css/);
-    assert.match(page, /Meta 광고비를 카드로 내면, 매달 약 5\.7%가 더 나갑니다/);
+    assert.match(page, /Meta 광고비를 카드로 내면, 예시 기준 매달 약 5\.7%가 더 나갑니다/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /서로 다른 조건별 혜택/);
     assert.match(page, /<b>99%<\/b><span>3년\+ 재계약 신청률<\/span>/);
@@ -540,6 +540,9 @@ test('Meta A/B pages share approved improvements while keeping the bonus page co
   assert.match(bonusHtml, /key:'business-profile'/);
   assert.match(bonusHtml, /key:'contact-profile'/);
   assert.match(bonusHtml, /textContent='1 \/ 3'/);
+  assert.match(bonusHtml, /findIndex\(step=>\[\.\.\.step\.querySelectorAll\('input:not\(\[type="checkbox"\]\),select'\)\]\.some\(control=>!control\.checkValidity\(\)\)\)/);
+  assert.match(html, /실험 배정: '\+\(window\.metaLandingExperiment\?\.variant\|\|'none'\)/);
+  assert.match(bonusHtml, /실험 배정: '\+\(window\.metaLandingExperiment\?\.variant\|\|'none'\)/);
   assert.match(experimentJs, /const experimentId='meta_bonus_v1'/);
   assert.match(experimentJs, /const cookieName='meta_lp_variant_v1'/);
   assert.match(experimentJs, /crypto\.getRandomValues/);

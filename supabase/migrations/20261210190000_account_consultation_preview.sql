@@ -8,6 +8,9 @@ create table if not exists public.account_consultation_previews (
 create index if not exists account_consultation_previews_ip_idx
   on public.account_consultation_previews (ip_hash, created_at desc);
 
+create index if not exists account_consultation_previews_created_at_idx
+  on public.account_consultation_previews (created_at desc);
+
 alter table public.account_consultation_previews enable row level security;
 revoke all on public.account_consultation_previews from public, anon, authenticated;
 grant all on public.account_consultation_previews to service_role;
@@ -28,6 +31,9 @@ declare
   v_ip_count integer;
   v_global_count integer;
 begin
+  delete from public.account_consultation_previews
+   where expires_at <= now() - interval '7 days';
+
   perform pg_advisory_xact_lock(hashtextextended('account-consultation-preview-global', 0));
   perform pg_advisory_xact_lock(hashtextextended(p_ip_hash, 0));
   perform pg_advisory_xact_lock(hashtextextended(p_preview_hash, 0));

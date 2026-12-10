@@ -327,6 +327,14 @@ test('lead intake failures remain resumable and never claim a nonexistent submis
   assert.doesNotMatch(api, /!session\.lead_id \|\| session\.status/);
 });
 
+test('preview failures still expose the low-friction contact gate without claiming an existing lead', () => {
+  assert.match(chat, /if\(!started\)\{\s*previewUsed=true;thinking\.remove\(\)/);
+  assert.match(chat, /\['rate_limited','consultation_paused','ai_unavailable','internal_error','request_failed'\]/);
+  assert.match(chat, /AI 답변 연결이 지연되고 있습니다\. 이름과 전화번호를 남기면 상담사가 안내드립니다\./);
+  assert.match(chat, /온라인 답변이 잠시 중단됐습니다\. 아래 상담 폼으로 접수해 주세요\./);
+  assert.doesNotMatch(chat, /온라인 답변이 잠시 중단됐습니다\. 이미 접수된 연락처/);
+});
+
 test('all browser history is accepted only with a server signature', () => {
   assert.match(api, /validContentSignature\(sessionId, role, content, item\?\.signature\)/);
   assert.match(chat, /signature:result\.questionSignature/);

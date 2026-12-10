@@ -59,7 +59,7 @@
     if(heroPretitle)heroPretitle.remove();
     const heroTitle=document.querySelector('.hero h1');
     if(heroTitle){
-      heroTitle.textContent='Meta 광고비를 카드로 내면, 매달 약 5.7%가 더 나갑니다.';
+      heroTitle.textContent='Meta 광고비를 카드로 내면, 예시 기준 매달 약 5.7%가 더 나갑니다.';
       const subtitle=heroTitle.nextElementSibling?.classList.contains('hero-subtitle')
         ? heroTitle.nextElementSibling
         : document.createElement('p');
@@ -82,7 +82,7 @@
 
     document.querySelectorAll('.hero-savings-inquiry').forEach(item=>item.remove());
     const rewardLabel=document.querySelector('.hero-savings-result>div:first-child+div span');
-    if(rewardLabel)rewardLabel.textContent='Meta 리워드 (연, 최대 기준)';
+    if(rewardLabel)rewardLabel.textContent='Meta 리워드 (연, 2.7% 최상위 구간 가정)';
     const totalLabel=document.querySelector('.hero-savings-total>span');
     if(totalLabel)totalLabel.innerHTML='연간 예상 혜택 최대 <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치</small>';
     const disclaimer=document.querySelector('.result-disclaimer');

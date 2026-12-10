@@ -78,7 +78,9 @@
     rate_limited:'채팅 상담 입장 한도에 도달했습니다. 아래 상담 폼을 이용해 주세요.',
     consultation_paused:'온라인 상담이 잠시 중단됐습니다. 아래 상담 폼을 이용해 주세요.',
     lead_intake_unavailable:'상담 접수가 완료되지 않았습니다. 아래 상담 폼을 이용해 주세요.',
-    preview_used:'첫 무료 답변을 이미 확인했습니다. 이름과 전화번호를 입력하면 상담을 이어갈 수 있습니다.'
+    preview_used:'첫 무료 답변을 이미 확인했습니다. 이름과 전화번호를 입력하면 상담을 이어갈 수 있습니다.',
+    ai_unavailable:'AI 답변 연결이 지연되고 있습니다. 이름과 전화번호를 남기면 상담사가 안내드립니다.',
+    internal_error:'AI 답변 연결이 지연되고 있습니다. 이름과 전화번호를 남기면 상담사가 안내드립니다.'
   }[code]||'연결이 잠시 지연되고 있습니다. 잠시 후 다시 시도해 주세요.');
   gate.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -118,11 +120,15 @@
       if(result.handoff&&!result.limitReached&&!handoffNoticeShown){handoffNoticeShown=true;add('고객별 확인이 필요한 내용은 이미 접수된 연락처로 상담사가 안내드리겠습니다.')}
       if(result.limitReached)enableHandoff();
     }catch(error){
-      if(!started&&['preview_used','rate_limited'].includes(error.code)){previewUsed=true;thinking.remove();body.setAttribute('aria-busy','false');gateError.textContent=errorCopy(error.code);showGate();track('ai_chat_gate_shown',error.code)}
+      if(!started){
+        previewUsed=true;thinking.remove();body.setAttribute('aria-busy','false');gateError.textContent=errorCopy(error.code);showGate();
+        if(['rate_limited','consultation_paused','ai_unavailable','internal_error','request_failed'].includes(error.code))gateHandoff.hidden=false;
+        track('ai_chat_gate_shown',error.code||'unknown');
+      }
       else if(error.status===401){
         thinking.remove();userMessage.remove();body.setAttribute('aria-busy','false');
         history.splice(0);started=false;handoffOnly=false;showGate();gateError.textContent='세션이 만료됐습니다. 연락처를 다시 확인해 주세요.';
-      }else if(error.code==='consultation_paused'){await showAnswer('온라인 답변이 잠시 중단됐습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
+      }else if(error.code==='consultation_paused'){await showAnswer('온라인 답변이 잠시 중단됐습니다. 아래 상담 폼으로 접수해 주세요.');enableHandoff()}
       else if(error.code==='question_in_progress')await showAnswer('다른 창에서 답변을 준비 중입니다. 답변이 끝난 뒤 다시 질문해 주세요.');
       else if(error.code==='question_rate_limited'){await showAnswer('온라인 답변 재시도 한도에 도달했습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
       else await showAnswer('지금은 AI 답변 연결이 지연되고 있습니다. 질문 수는 차감되지 않았습니다. 잠시 후 다시 질문해 주세요.');
