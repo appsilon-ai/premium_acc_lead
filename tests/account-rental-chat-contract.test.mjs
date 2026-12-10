@@ -40,7 +40,7 @@ test('chat requires verified contact fields and keeps analytics free of customer
   assert.match(chat, /userMessage\.remove\(\)/);
   assert.match(chat, /answer\(item\.q,item\.id\)/);
   assert.match(chat, /form\.addEventListener\('submit',[^\n]+answer\(input\.value\)/);
-  assert.match(chat, /AI가 필요한 답을 찾고 있어요/);
+  assert.match(chat, /답변을 입력 중입니다/);
   assert.match(chat, /resolveThinking/);
 });
 
@@ -86,6 +86,18 @@ test('typed and suggested questions use the same right-aligned blue speech bubbl
   assert.match(css, /\.ar-chat__message--user::after\{[^}]*right:-8px[^}]*background:#155eef[^}]*clip-path:polygon/);
   assert.doesNotMatch(chat, /남은 온라인 질문|온라인 답변 8개를 모두 사용|result\.remaining/);
   assert.match(chat, /기존 상담(?:방)?으로 돌아왔습니다\. 이어서 질문해 주세요\./);
+});
+
+test('answers show a growing and shrinking typing indicator for a length-based 1 to 4 second window', () => {
+  assert.match(chat, /답변을 입력 중입니다<span class="ar-chat__typing" aria-hidden="true">\.\.\.<\/span>/);
+  assert.match(chat, /const answerDelay=text=>Math\.min\(4000,Math\.max\(1000,1000\+String\(text\|\|''\)\.trim\(\)\.length\*8\)\)/);
+  assert.match(chat, /const waitForAnswer=async\(text,startedAt\)=>/);
+  assert.match(chat, /const typingStartedAt=Date\.now\(\)/);
+  assert.match(chat, /await waitForAnswer\(text,typingStartedAt\)/);
+  assert.match(chat, /await showAnswer\(answerText\)/);
+  assert.match(css, /\.ar-chat__typing\{[^}]*width:1ch[^}]*overflow:hidden[^}]*animation:ar-typing-ellipsis 1\.2s steps\(2,end\) infinite/);
+  assert.match(css, /@keyframes ar-typing-ellipsis\{0%,100%\{width:1ch\}50%\{width:3ch\}\}/);
+  assert.doesNotMatch(css, /@keyframes ar-typing-dot/);
 });
 
 test('chat applies current contract and policy guardrails', () => {
@@ -241,9 +253,9 @@ test('widget uses low-friction consultation copy and a compact professional laun
   assert.match(css, /linear-gradient\(135deg,#0b1d3a 0%,#155eef 100%\)/);
   assert.match(css, /\.ar-ai-orb--launcher\{width:26px;height:26px/);
   assert.match(css, /@keyframes ar-orb-spin/);
-  assert.match(css, /@keyframes ar-typing-dot/);
+  assert.match(css, /@keyframes ar-typing-ellipsis/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
-  assert.match(css, /\.ar-ai-orb,.ar-ai-orb i,.ar-chat__status i,.ar-chat__typing i\{animation:none\}/);
+  assert.match(css, /\.ar-ai-orb,.ar-ai-orb i,.ar-chat__status i,.ar-chat__typing\{animation:none\}/);
   assert.match(css, /@media\(hover:hover\)/);
   assert.match(css, /\.ar-page-hidden \.ar-ai-orb/);
   assert.doesNotMatch(css, /filter:drop-shadow/);
