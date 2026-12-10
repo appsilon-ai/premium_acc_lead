@@ -7,9 +7,9 @@ const html = await readFile(new URL('../lp/meta/index.html', import.meta.url), '
 test('Meta landing keeps one clear proposition and one semantic H1', () => {
   assert.equal((html.match(/<h1>/g) || []).length, 1);
   assert.equal((html.match(/class="hero-line"/g) || []).length, 2);
-  assert.match(html, /class="hero-rate">5% <i>\+<\/i> 최대 10%/);
   assert.doesNotMatch(html, /기존 캠페인과 데이터의 이전 가능 범위를 먼저 점검합니다/);
-  assert.match(html, /해외 결제 수수료는 줄이고[\s\S]*계약 조건별 리워드를 확인하세요/);
+  assert.match(html, /해외 카드결제 수수료는 줄이고[\s\S]*매체 리워드도 신청하세요/);
+  assert.doesNotMatch(html, /hero-rate|hero-proof-note/);
   assert.doesNotMatch(html, /logo-lockup appsilon/);
   assert.doesNotMatch(html, /내 지원금 확인|내 돈 찾으러 가기/);
 });
@@ -119,7 +119,9 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /name="twitter:title" content="Meta인보이스계정 업그레이드 리워드 및 광고비 절감 솔루션 \| 조건 충족 시 최대 8% 절감·보너스리워드 최대 10%"/);
   assert.match(html, /name="twitter:description" content="조건 충족 시 광고비 최대 8% 절감과 보너스리워드 최대 10% 적용 가능 여부를 무료로 진단하세요\. 별도 프로모션 기준이며 계약상 Meta 리워드 0\.5%~2\.7%와 별개입니다\."/);
-  assert.match(html, /최대 8% 절감·보너스리워드 최대 10%는 별도 프로모션의 조건 충족 시 적용 가능 범위이며, 계약상 Meta 리워드 0\.5%~2\.7%와 별개입니다\./);
+  assert.match(html, /<h1><span class="hero-line">해외 카드결제 수수료는 줄이고<\/span><span class="hero-line">매체 리워드도 신청하세요\.<\/span><\/h1>/);
+  assert.doesNotMatch(html, /<p class="hero-proof-note">/);
+  assert.doesNotMatch(html, /최대 8% 절감·보너스리워드 최대 10%는 별도 프로모션의 조건 충족 시 적용 가능 범위이며, 계약상 Meta 리워드 0\.5%~2\.7%와 별개입니다\. 실제 적용은 매체·계정·실적 구간과 계약 조건을 확인합니다\./);
   assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
   assert.match(html, /rel="manifest" href="\/lp\/meta\/assets\/site\.webmanifest"/);
 
