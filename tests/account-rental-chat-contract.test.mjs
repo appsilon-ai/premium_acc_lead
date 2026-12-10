@@ -115,7 +115,8 @@ test('chat applies current contract and policy guardrails', () => {
   assert.match(api, /동일한 절감률, 빠른 심사 또는 우선 노출을 보장하지 않는다/);
   assert.match(api, /현재 기본 운영 절차상 후불 결제는 매월 실제 사용액을 기준으로 익월 5일 이내 세금계산서를 발행/);
   assert.match(api, /선불 결제는 충전 요청 시점에 세금계산서를 발행/);
-  assert.match(api, /Meta·Google·TikTok 외 대부분 매체는 고객이 직접 카드 결제하거나 인보이스 결제를 선택/);
+  assert.match(api, /TikTok은 고객이 사용하던 광고계정과 결제수단을 그대로 유지하면서 캐시백만 적용하는 방식도 가능/);
+  assert.match(api, /국내 매체는 해외 카드 결제 비용 절감이 아니라 대행사 캐시백 조건을 안내/);
   assert.match(api, /특정 고객사·브랜드의 광고 목적에 맞는 전용 계정/);
   assert.match(api, /계약 조건과 매체 정책 범위에서 계약기간 동안 다른 고객과 공유하지 않는 해당 고객사 전용으로 사용하도록 보장/);
   assert.match(api, /계정 소유권이 아니라 제한적 이용권이 해당 고객사에 부여/);
@@ -130,7 +131,15 @@ test('chat applies current contract and policy guardrails', () => {
   assert.match(api, /고객이 Meta 리워드·캐시백의 금액·비율·혜택을 물으면 최저 하한 수치는 고객 답변에 노출하지 않는다/);
   assert.match(api, /조건 충족 시 최대 8%의 프로모션 리워드/);
   assert.match(api, /최대 2\.7%까지 실제 지급·적립되는 실적 캐시백/);
-  assert.match(api, /결제 비용 기준 5% 이상 절감 효과를 기대/);
+  assert.match(api, /결제 비용 기준 총?\s*5% 이상의? 절감 효과를 기대/);
+  assert.match(api, /신용카드 결제 비용 절감은 해외 매체의 해외 카드 결제에만 해당/);
+  assert.match(api, /국내 매체는 대행사 계약과 유효 광고 실적에 따른 캐시백 혜택/);
+  assert.match(api, /TikTok은 고객이 사용하던 광고계정과 결제수단을 그대로 유지/);
+  assert.match(api, /Visa·Mastercard·American Express·UnionPay/);
+  assert.match(api, /국제 카드 브랜드 수수료, 카드사의 해외 결제 이용 수수료, 환전 비용/);
+  assert.match(api, /원화 결제는 통상 두 차례, USD 결제는 통상 한 차례/);
+  assert.match(api, /DCC가 적용되면 약 5%~8%/);
+  assert.match(api, /총 5% 이상의 절감 효과/);
   assert.match(api, /캐시백은 전체 광고비 절감 효과 중 한 항목일 뿐 총 절감 효과와 같은 뜻이 아니/);
   assert.match(api, /각 수치는 단순 합산하거나 보장하지 않으며/);
   assert.match(api, /revealsHiddenRewardFloor/);
@@ -150,7 +159,8 @@ test('public FAQs lead with observed CPM outcomes and explain payment evidence t
     assert.match(html, /동일한 절감률이나 빠른 심사를 보장하지 않습니다/);
     assert.match(html, /현재 기본 운영 절차상 후불 결제는 매월 실제 사용액을 기준으로 익월 5일 이내 세금계산서를 발행/);
     assert.match(html, /선불 결제는 충전 요청 시점에 세금계산서를 발행/);
-    assert.match(html, /Meta·Google·TikTok 외 대부분 매체는 고객이 직접 카드 결제하거나 인보이스 결제를 선택/);
+    assert.match(html, /TikTok은 사용하던 광고계정과 결제수단을 그대로 유지하면서 캐시백만 적용하는 방식도 가능/);
+    assert.match(html, /국내 매체는 해외 카드 결제 비용 절감이 아니라 대행사 캐시백 조건을 안내/);
     assert.match(html, /계약상 고정 발행일을 보장하는 문구가 아니며/);
     assert.match(html, /최종 증빙 기준은 계약·거래 실질·실제 정산 내역을 우선/);
     assert.match(html, /특정 고객사·브랜드의 광고 목적에 맞는 전용 계정/);
