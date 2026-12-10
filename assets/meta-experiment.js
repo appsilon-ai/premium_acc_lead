@@ -65,7 +65,7 @@
     const heroTitle=document.querySelector('.hero h1');
     if(heroTitle){
       heroTitle.textContent=isBonus
-        ?'해외매체 광고비에 숨겨진 카드수수료 5.7% 더 내고 쓰실건가요?'
+        ?'해외매체 광고비에 숨겨진 해외결제 비용, 최대 약 5.7% 더 내고 쓰실건가요?'
         :'Meta 광고비를 카드로 내면, 예시 기준 매달 약 5.7%가 더 나갑니다.';
       const subtitle=heroTitle.nextElementSibling?.classList.contains('hero-subtitle')
         ? heroTitle.nextElementSibling
