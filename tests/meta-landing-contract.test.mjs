@@ -546,6 +546,9 @@ test('Meta A/B pages share approved improvements while keeping the bonus page co
   assert.match(experimentJs, /const experimentId='meta_bonus_v1'/);
   assert.match(experimentJs, /const cookieName='meta_lp_variant_v1'/);
   assert.match(experimentJs, /crypto\.getRandomValues/);
+  assert.match(experimentJs, /let newlyAssigned=false/);
+  assert.match(experimentJs, /newlyAssigned=true/);
+  assert.match(experimentJs, /if\(newlyAssigned\|\|location\.pathname/);
   assert.match(experimentJs, /location\.replace/);
   assert.match(experimentJs, /\['popular','domestic','overseas'\]/);
   assert.match(experimentJs, /push\('lp_experiment_assignment'/);

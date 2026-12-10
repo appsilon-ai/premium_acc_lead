@@ -80,7 +80,8 @@
     lead_intake_unavailable:'상담 접수가 완료되지 않았습니다. 아래 상담 폼을 이용해 주세요.',
     preview_used:'첫 무료 답변을 이미 확인했습니다. 이름과 전화번호를 입력하면 상담을 이어갈 수 있습니다.',
     ai_unavailable:'AI 답변 연결이 지연되고 있습니다. 이름과 전화번호를 남기면 상담사가 안내드립니다.',
-    internal_error:'AI 답변 연결이 지연되고 있습니다. 이름과 전화번호를 남기면 상담사가 안내드립니다.'
+    internal_error:'AI 답변 연결이 지연되고 있습니다. 이름과 전화번호를 남기면 상담사가 안내드립니다.',
+    invalid_question:'질문을 두 글자 이상 입력해 주세요. 상담을 원하면 이름과 전화번호를 남겨 주세요.'
   }[code]||'연결이 잠시 지연되고 있습니다. 잠시 후 다시 시도해 주세요.');
   gate.addEventListener('submit',async event=>{
     event.preventDefault();
