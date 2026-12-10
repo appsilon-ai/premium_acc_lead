@@ -51,11 +51,14 @@
   const scrollToLatest=()=>{body.scrollTop=body.scrollHeight};
   const add=text=>{const message=document.createElement('div');message.className='ar-chat__message';message.textContent=text;body.append(message);scrollToLatest();return message};
   const addUserMessage=text=>{const message=add(text);message.classList.add('ar-chat__message--user');return message};
+  const answerDelay=text=>Math.min(4000,Math.max(1000,1000+String(text||'').trim().length*8));
+  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const waitForAnswer=async(text,startedAt)=>{const remaining=answerDelay(text)-(Date.now()-startedAt);if(remaining>0)await pause(remaining)};
   const addThinking=()=>{
     const message=document.createElement('div');
     message.className='ar-chat__message ar-chat__message--thinking';
     body.setAttribute('aria-busy','true');
-    message.innerHTML='<span class="ar-ai-orb ar-ai-orb--thinking" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>AI가 필요한 답을 찾고 있어요<span class="ar-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span></span>';
+    message.innerHTML='<span class="ar-ai-orb ar-ai-orb--thinking" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>답변을 입력 중입니다<span class="ar-chat__typing" aria-hidden="true">...</span></span>';
     body.append(message);scrollToLatest();return message;
   };
   const resolveThinking=(message,text)=>{body.setAttribute('aria-busy','false');message.className='ar-chat__message';message.textContent=text;scrollToLatest()};
@@ -106,9 +109,12 @@
     input.value='';
     const userMessage=addUserMessage(question);
     const thinking=addThinking();
+    const typingStartedAt=Date.now();
+    const showAnswer=async text=>{await waitForAnswer(text,typingStartedAt);resolveThinking(thinking,text)};
     try{
       const result=await api({action:'ask',question,history});
-      resolveThinking(thinking,result.answer||'정확한 확인을 위해 상담사가 안내드리겠습니다.');
+      const answerText=result.answer||'정확한 확인을 위해 상담사가 안내드리겠습니다.';
+      await showAnswer(answerText);
       if(result.questionForHistory&&result.questionSignature&&result.answerSignature){history.push({role:'user',content:result.questionForHistory,signature:result.questionSignature},{role:'assistant',content:result.answer||'',signature:result.answerSignature});if(history.length>6)history.splice(0,history.length-6)}
       track('ai_chat_answered',intent);
       if(result.handoff&&!result.limitReached&&!handoffNoticeShown){handoffNoticeShown=true;add('고객별 확인이 필요한 내용은 이미 접수된 연락처로 상담사가 안내드리겠습니다.')}
@@ -117,10 +123,10 @@
       if(error.status===401){
         thinking.remove();userMessage.remove();body.setAttribute('aria-busy','false');
         history.splice(0);started=false;handoffOnly=false;showGate();gateError.textContent='세션이 만료됐습니다. 연락처를 다시 확인해 주세요.';
-      }else if(error.code==='consultation_paused'){resolveThinking(thinking,'온라인 답변이 잠시 중단됐습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
-      else if(error.code==='question_in_progress')resolveThinking(thinking,'다른 창에서 답변을 준비 중입니다. 답변이 끝난 뒤 다시 질문해 주세요.');
-      else if(error.code==='question_rate_limited'){resolveThinking(thinking,'온라인 답변 재시도 한도에 도달했습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
-      else resolveThinking(thinking,'지금은 AI 답변 연결이 지연되고 있습니다. 질문 수는 차감되지 않았습니다. 잠시 후 다시 질문해 주세요.');
+      }else if(error.code==='consultation_paused'){await showAnswer('온라인 답변이 잠시 중단됐습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
+      else if(error.code==='question_in_progress')await showAnswer('다른 창에서 답변을 준비 중입니다. 답변이 끝난 뒤 다시 질문해 주세요.');
+      else if(error.code==='question_rate_limited'){await showAnswer('온라인 답변 재시도 한도에 도달했습니다. 이미 접수된 연락처로 상담사가 안내드리겠습니다.');enableHandoff()}
+      else await showAnswer('지금은 AI 답변 연결이 지연되고 있습니다. 질문 수는 차감되지 않았습니다. 잠시 후 다시 질문해 주세요.');
       track('ai_chat_unavailable',error.code||'unknown');
     }finally{setBusy(false)}
   };
