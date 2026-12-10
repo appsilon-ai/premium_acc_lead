@@ -105,7 +105,15 @@ test('chat applies current contract and policy guardrails', () => {
   assert.match(api, /매체가 실제 지급한 리워드 중 고객사에 귀속되는 금액은 유효 광고 실적을 기준으로 산정/);
   assert.match(api, /광고 크레딧 또는 현금 형태로 고객사 광고계정이나 지정 계좌에 지급/);
   assert.match(api, /리워드 정산에 관한 일반 질문에는 위 내용을 3문장 이내로 설명/);
-  assert.match(api, /CURATED_ANSWERS\.get\(question\)/);
+  assert.match(api, /고객이 Meta 리워드·캐시백의 금액·비율·혜택을 물으면 최저 하한 수치는 고객 답변에 노출하지 않는다/);
+  assert.match(api, /조건 충족 시 최대 8%의 프로모션 리워드/);
+  assert.match(api, /최대 2\.7%까지 실제 지급·적립되는 실적 캐시백/);
+  assert.match(api, /결제 비용 기준 5% 이상 절감 효과를 기대/);
+  assert.match(api, /캐시백은 전체 광고비 절감 효과 중 한 항목일 뿐 총 절감 효과와 같은 뜻이 아니/);
+  assert.match(api, /각 수치는 단순 합산하거나 보장하지 않으며/);
+  assert.match(api, /revealsHiddenRewardFloor/);
+  assert.doesNotMatch(api, /Meta 0\.5%~2\.7%|계약상 Meta 리워드 범위 0\.5%/);
+  assert.match(api, /curatedAnswerFor\(question\)/);
 });
 
 test('public FAQs lead with observed CPM outcomes and explain payment evidence timing', () => {

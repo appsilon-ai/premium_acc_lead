@@ -306,6 +306,159 @@ test('curated Meta minimum question limits the threshold to Meta only', async ()
   assert.equal(state.aiCalls, callsBefore);
 });
 
+test('Meta reward and cashback questions distinguish three benefit mechanisms', async () => {
+  state.aiMode = 'normal';
+  state.aiText = null;
+  const approvedAnswer = 'Meta 광고비 혜택은 세 가지로 구분됩니다. ① 프로모션 리워드는 별도 프로모션 조건을 충족한 경우 최대 8%까지 적용될 수 있습니다. ② 실적 캐시백은 계약·실적 구간에 따라 최대 2.7%까지 실제 지급·적립됩니다. ③ 이와 별도로, 해외 카드 결제 등을 파트너 인보이스 구조로 전환하면 결제 비용 기준 5% 이상 절감 효과를 기대할 수 있습니다. 캐시백은 전체 광고비 절감 효과 중 한 항목일 뿐 총 절감 효과와 같은 뜻이 아니며, 각 수치는 단순 합산되거나 보장되지 않고 실제 적용은 결제 방식·통화·계정·유효 광고 실적·프로모션·계약 조건에 따라 달라집니다.';
+  const questions = [
+    'Meta 리워드 금액은 얼마인가요?',
+    '메타 리워드 비율이 어떻게 되나요?',
+    'Meta에서 받을 수 있는 혜택 범위를 알려주세요.',
+    '페이스북 리워드율은 몇 퍼센트인가요?',
+    '인스타그램 보너스 최대 비율은?',
+    'Meta 캐시백 요율은?',
+    '메타 리워드 몇프로?',
+    'Meta 리워드 비율은 몇 프로인가요?',
+    'Meta 리워드 얼마예요?',
+    'Meta 캐시백 얼마나 받아요?',
+    '메타 캐시백률은?',
+    'Meta 캐시백 최대 몇%까지 받을 수 있나요?',
+    'Meta 캐시백 받을 수 있는 금액은?',
+    '메타 광고 리워드 비율',
+    'Meta 리워드랑 캐시백 비율',
+    'Meta 광고비 절감률은?',
+    '메타 리워드율 알려줘',
+    '메타 리워드 얼마 줘요?',
+    '메타 리워드 얼마나 돼?',
+    '메타 캐시백 비율이 궁금해요',
+    '페북 캐시백 몇프로 주나요',
+    '메타 리워드 최대 몇퍼?',
+    '메타 광고비 절감 효과는?',
+    'Meta 광고 혜택이 어떻게 되나요?',
+    'Meta 리워드 총 몇 %',
+    '메타 캐시백과 절감 효과 합치면 몇 %?',
+  ];
+  const callsBefore = state.aiCalls;
+
+  for (const question of questions) {
+    state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+    const result = await invoke({ action: 'ask', question, history: [] });
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.body.answer, approvedAnswer, question);
+    assert.doesNotMatch(result.body.answer, /0\.5%/);
+    assert.match(result.body.answer, /실제 지급·적립/);
+    assert.match(result.body.answer, /전체 광고비 절감 효과 중 한 항목/);
+  }
+
+  assert.equal(state.aiCalls, callsBefore);
+});
+
+test('Meta reward rate matching does not steal settlement, eligibility, comparison, or guarantee questions', async () => {
+  state.aiMode = 'normal';
+  const cases = [
+    ['Meta 리워드 지급 주기가 어떻게 되나요?', 'Meta 리워드는 해외 매체 기준으로 분기 단위 정산됩니다.'],
+    ['Meta 리워드는 어떻게 받나요?', '실제 지급액은 광고 크레딧 또는 현금 형태로 지급됩니다.'],
+    ['Meta 월 광고비 얼마부터 혜택 받을 수 있나요?', 'Meta는 월 평균 광고비 1,500만 원 이상인 고객사만 지원합니다.'],
+    ['Meta 리워드 2.7% 보장되나요?', '특정 리워드 비율은 보장되지 않습니다.'],
+    ['Meta랑 TikTok 리워드 비율 비교', '매체별 리워드는 서로 다른 계약 조건을 확인해야 합니다.'],
+    ['Meta 보너스리워드 10%는 어떻게 받나요?', '별도 프로그램 적용 여부는 상담을 통해 확인해야 합니다.'],
+    ['메타데이터 절감 방법이 어떻게 되나요?', '광고계정 이용 조건과 관련된 질문을 남겨 주세요.'],
+    ['Meta 리워드 받는 데 얼마나 걸려요?', 'Meta 리워드는 해외 매체 기준으로 분기 단위 정산됩니다.'],
+    ['Meta 리워드 얼마 만에 들어와요?', '정산 시기는 유효 광고 실적 확정과 실제 수령 시점에 따라 달라집니다.'],
+    ['Meta랑 네이버 리워드 비율 비교', '매체별 리워드는 서로 다른 계약 조건을 확인해야 합니다.'],
+    ['Meta vs 카카오 리워드 비율', '매체별 리워드는 서로 다른 계약 조건을 확인해야 합니다.'],
+    ['Meta 리워드율 TikTok보다 높아요?', '매체별 리워드는 서로 다른 계약 조건을 확인해야 합니다.'],
+    ['Meta 리워드 입금까지 얼마나 돼요?', '정산 시기는 유효 광고 실적 확정과 실제 수령 시점에 따라 달라집니다.'],
+    ['Meta 리워드 최대 몇 개월 후에 나와요?', '정산 시기는 유효 광고 실적 확정과 실제 수령 시점에 따라 달라집니다.'],
+    ['Meta 혜택 받으려면 광고비 얼마 이상이어야 하나요?', 'Meta는 월 평균 광고비 1,500만 원 이상인 고객사만 지원합니다.'],
+    ['Meta와 구글 리워드 비율 차이는?', '매체별 리워드는 서로 다른 계약 조건을 확인해야 합니다.'],
+    ['Meta 리워드 비율 X랑 비교', '매체별 리워드는 서로 다른 계약 조건을 확인해야 합니다.'],
+    ['Meta 리워드 비율 누구한테 적용돼요?', '적용 계정과 실적 구간은 계약 조건을 확인해야 합니다.'],
+    ['Meta 최대 비율 적용 요건은?', '적용 계정과 실적 구간은 계약 조건을 확인해야 합니다.'],
+    ['메타 리워드 비율은 누진인가요?', '리워드 구간율은 정산기간 전체 실적에 비누진 단일 적용됩니다.'],
+    ['Meta 리워드 요율에 VAT 포함되나요?', '리워드 산정 기준에서는 VAT가 제외됩니다.'],
+    ['Meta 리워드 비율 계산법 알려주세요.', '유효 광고 실적과 계약 구간을 확인해야 합니다.'],
+    ['Meta 리워드 금액 예시로 1억 쓰면 얼마예요?', '개별 계산은 계약 구간과 유효 광고 실적 확인이 필요합니다.'],
+    ['Meta 리워드 비율 구간 기준 광고비는?', '실적 구간과 적용 계정은 계약 별표를 확인해야 합니다.'],
+    ['Meta 리워드 비율 협상 가능한가요?', '리워드 조건은 개별 계약 내용을 확인해야 합니다.'],
+    ['Meta 리워드 비율 계약서 별표 몇 번이에요?', '리워드 범위와 적용 계정은 계약 별표 2·3에서 확인합니다.'],
+    ['메타 리워드 비율 계약서에 명시되나요?', '리워드 조건은 개별 계약 내용을 확인해야 합니다.'],
+    ['Meta 리워드 비율 계약 갱신 때 조정돼요?', '리워드 조건은 개별 계약 내용을 확인해야 합니다.'],
+    ['메타 리워드 비율 얼마나 되나요? 몇 년 계약해야 해요?', '리워드 조건은 개별 계약 내용을 확인해야 합니다.'],
+    ['Meta 리워드 비율 서명 전 집행분도요?', '계약 체결 전 집행분은 종전 조건으로 정산됩니다.'],
+    ['Meta 리워드 비율 v1.9 기준인가요?', '적용 계약 버전과 별표를 확인해야 합니다.'],
+    ['메타 리워드 금액 월 5천만원 쓰면 얼마?', '개별 계산은 계약 구간과 유효 광고 실적 확인이 필요합니다.'],
+    ['메타 리워드 금액 오천만원이면?', '개별 계산은 계약 구간과 유효 광고 실적 확인이 필요합니다.'],
+  ];
+  const callsBefore = state.aiCalls;
+
+  for (const [question, aiText] of cases) {
+    state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+    state.aiText = aiText;
+    const result = await invoke({ action: 'ask', question, history: [] });
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.body.answer, aiText);
+  }
+
+  assert.equal(state.aiCalls, callsBefore + cases.length);
+  state.aiText = null;
+});
+
+test('Meta reward answers never expose the 0.5% floor even if the model generates it', async () => {
+  state.aiMode = 'normal';
+  state.aiText = 'Meta의 계약상 리워드 범위는 0.5%~2.7%이며 분기 단위로 정산됩니다.';
+  state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+
+  const result = await invoke({ action: 'ask', question: 'Meta 리워드 정산 비율은 어떻게 되나요?', history: [] });
+
+  assert.equal(result.statusCode, 200);
+  assert.doesNotMatch(result.body.answer, /0[.,]5\s*%/);
+  assert.match(result.body.answer, /최대 8%/);
+  assert.match(result.body.answer, /최대 2\.7%/);
+  assert.match(result.body.answer, /5% 이상 절감/);
+
+  const floorVariants = [
+    ['매체별 리워드 범위를 알려주세요.', 'Meta 계약상 리워드는 0.5 퍼센트부터 적용됩니다.'],
+    ['그럼 최소는요?', 'Meta 계약상 리워드는 0,5프로부터 적용됩니다.'],
+    ['그 캐시백의 최소 비율은요?', 'Meta 계약상 리워드는 0.5%부터 적용됩니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5~2.7%입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.50％부터 적용됩니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5 percent부터 적용됩니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5～2.7%입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5와 2.7% 사이입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5 내지 2.7%입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5 to 2.7%입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 .5%부터 적용됩니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 ０.５％부터 적용됩니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 영점오 퍼센트부터 적용됩니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0·5프로부터 적용됩니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5-2.7%입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5–2.7%입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5에서 2.7% 사이입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5 이상 2.7% 이하입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 최저 0.5, 최대 2.7%입니다.'],
+    ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5퍼부터 적용됩니다.'],
+  ];
+  for (const [question, aiText] of floorVariants) {
+    state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+    state.aiText = aiText;
+    const variant = await invoke({ action: 'ask', question, history: [] });
+    assert.doesNotMatch(variant.body.answer, /(?<![\d.,])0[.,]50*(?!\d)/);
+    assert.match(variant.body.answer, /최대 2\.7%/);
+  }
+
+  state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+  state.aiText = '별도 프로그램은 조건 충족 시 최대 10.5%입니다.';
+  const tenPointFive = await invoke({ action: 'ask', question: '별도 프로그램 비율은요?', history: [] });
+  assert.equal(tenPointFive.body.answer, state.aiText);
+
+  state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
+  state.aiText = '정산까지는 평균 0.5개월이 걸릴 수 있습니다.';
+  const unrelatedHalf = await invoke({ action: 'ask', question: '정산은 얼마나 걸리나요?', history: [] });
+  assert.equal(unrelatedHalf.body.answer, state.aiText);
+  state.aiText = null;
+});
+
 test('start rejects malformed contacts before creating a session', async () => {
   const malformedPhone = await invoke({
     action: 'start',
