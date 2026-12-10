@@ -49,6 +49,9 @@ test('Meta experiment redirects both new arms once and fails open when cookies a
   const blocked = runExperimentEntry({ persistCookie: false, randomValue: 1 });
   assert.equal(blocked.replaced, '');
   assert.equal(blocked.experiment.variant, 'none');
+  const blockedBonusEntry = runExperimentEntry({ path: '/lp/metabonus', persistCookie: false, randomValue: 1 });
+  assert.equal(blockedBonusEntry.replaced, '');
+  assert.equal(blockedBonusEntry.experiment.variant, 'none');
 });
 
 test('Meta landing keeps one clear proposition and one semantic H1', () => {

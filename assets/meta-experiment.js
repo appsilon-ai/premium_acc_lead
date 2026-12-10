@@ -22,10 +22,12 @@
       if(readCookie(cookieName)===assigned)newlyAssigned=true;
       else{assigned='';enrolled=false}
     }
-    const target=assigned==='bonus'?'/lp/metabonus':'/lp/meta';
-    if(newlyAssigned||location.pathname.replace(/\/+$/,'')!==target){
-      location.replace(target+location.search+location.hash);
-      return;
+    if(enrolled){
+      const target=assigned==='bonus'?'/lp/metabonus':'/lp/meta';
+      if(newlyAssigned||location.pathname.replace(/\/+$/,'')!==target){
+        location.replace(target+location.search+location.hash);
+        return;
+      }
     }
   }
 
