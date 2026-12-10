@@ -26,7 +26,7 @@
 .ar-chat__body{display:flex;flex-direction:column;overflow:auto;padding:16px;background:#f5f8fd}
 .ar-chat__message{position:relative;max-width:92%;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #dde5f1;font-size:14px;line-height:1.6;white-space:pre-line;word-break:keep-all}
 .ar-chat__message--thinking{display:flex;align-items:center;gap:10px;color:#274264;font-weight:750}.ar-ai-orb--thinking{width:24px;height:24px;animation-duration:1.65s}.ar-ai-orb--thinking i{width:3px;height:7px;background:linear-gradient(180deg,#155eef 0%,#60a5fa 100%)}
-.ar-chat__typing{display:inline-block;width:1ch;margin-left:3px;overflow:hidden;color:#155eef;vertical-align:baseline;white-space:nowrap;animation:ar-typing-ellipsis 1.2s steps(2,end) infinite}
+.ar-chat__typing{display:inline-block;width:1ch;margin-left:3px;overflow:hidden;color:#155eef;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;vertical-align:baseline;white-space:nowrap;animation:ar-typing-ellipsis 1.2s steps(2,end) infinite}
 .ar-chat__message--user{align-self:flex-end;max-width:82%;margin-left:auto;margin-right:8px;border-color:#155eef;border-radius:16px 4px 16px 16px;background:#155eef;color:#fff}
 .ar-chat__message--user::after{content:"";position:absolute;top:-1px;right:-8px;width:10px;height:15px;background:#155eef;clip-path:polygon(0 0,100% 0,0 100%)}
 .ar-chat__quick{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:2px 0 10px}
