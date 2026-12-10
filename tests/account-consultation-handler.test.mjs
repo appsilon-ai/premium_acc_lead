@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { promises as dns } from 'node:dns';
 
 const sessionId = '11111111-1111-4111-8111-111111111111';
 const secret = 'handler-test-secret';
@@ -26,10 +25,12 @@ const state = {
   leadMode: 'normal',
   leadCalls: 0,
   startCalls: 0,
-  mxValid: true,
+  previewUsage: { out_allowed: true, out_status: 'allowed' },
+  previewCalls: 0,
+  previewDeletes: 0,
+  lastLeadBody: null,
   resumeSession: { status: 'active', question_count: 3, expires_at: new Date(Date.now() + 3600000).toISOString() },
 };
-dns.resolveMx = async () => state.mxValid ? [{ exchange: 'mail.example-company.com', priority: 10 }] : [];
 
 const jsonResponse = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -40,6 +41,14 @@ globalThis.fetch = async (url, options = {}) => {
   const target = String(url);
   if (target.endsWith('/rest/v1/rpc/consume_account_consultation_question')) {
     return jsonResponse([state.usage]);
+  }
+  if (target.endsWith('/rest/v1/rpc/consume_account_consultation_preview')) {
+    state.previewCalls += 1;
+    return jsonResponse([state.previewUsage]);
+  }
+  if (target.includes('/rest/v1/account_consultation_previews?') && options.method === 'DELETE') {
+    state.previewDeletes += 1;
+    return jsonResponse(null);
   }
   if (target.endsWith('/rest/v1/rpc/finalize_account_consultation_question')) {
     state.finalized += 1;
@@ -62,6 +71,7 @@ globalThis.fetch = async (url, options = {}) => {
   }
   if (target === 'https://studio.test/lead') {
     state.leadCalls += 1;
+    state.lastLeadBody = JSON.parse(options.body);
     if (state.leadMode === 'failure') return jsonResponse({ ok: false }, 503);
     return jsonResponse({ ok: true, id: 'lead-test-1' });
   }
@@ -539,6 +549,36 @@ test('generated customer answers remove unsupported markdown emphasis markers', 
   state.aiText = null;
 });
 
+test('preview answers exactly one question before contact without creating a lead or session', async () => {
+  state.previewUsage = { out_allowed: true, out_status: 'allowed' };
+  const leadsBefore = state.leadCalls;
+  const startsBefore = state.startCalls;
+  const preview = await invoke({ action: 'preview', question: '리워드는 어떻게 정산하나요?' }, { withCookie: false });
+  assert.equal(preview.statusCode, 200);
+  assert.equal(preview.body.requiresContact, true);
+  assert.match(preview.body.answer, /국내 매체.*월 단위/);
+  assert.match(preview.headers.get('Set-Cookie'), /ar_chat_preview=/);
+  assert.equal(state.leadCalls, leadsBefore);
+  assert.equal(state.startCalls, startsBefore);
+
+  state.previewUsage = { out_allowed: false, out_status: 'preview_used' };
+  const repeated = await invoke({ action: 'preview', question: '후불 조건은 무엇인가요?' }, { withCookie: false });
+  assert.equal(repeated.statusCode, 429);
+  assert.equal(repeated.body.error, 'preview_used');
+  state.previewUsage = { out_allowed: true, out_status: 'allowed' };
+});
+
+test('preview refunds its usage record when the AI gateway is unavailable', async () => {
+  state.previewUsage = { out_allowed: true, out_status: 'allowed' };
+  state.aiMode = 'network-failure';
+  const deletesBefore = state.previewDeletes;
+  const result = await invoke({ action: 'preview', question: '우리 회사에 맞는 계정 구조를 알려주세요.' }, { withCookie: false });
+  assert.equal(result.statusCode, 503);
+  assert.equal(result.body.error, 'ai_unavailable');
+  assert.equal(state.previewDeletes, deletesBefore + 1);
+  state.aiMode = 'normal';
+});
+
 test('start rejects malformed contacts before creating a session', async () => {
   const malformedPhone = await invoke({
     action: 'start',
@@ -550,15 +590,14 @@ test('start rejects malformed contacts before creating a session', async () => {
   assert.equal(malformedPhone.statusCode, 400);
   assert.equal(malformedPhone.body.error, 'invalid_contact');
 
-  const freeEmail = await invoke({
+  const missingConsent = await invoke({
     action: 'start',
     name: '홍길동',
     phone: '010-1234-5678',
-    email: 'person@gmail.com',
-    consent: true,
+    consent: false,
   });
-  assert.equal(freeEmail.statusCode, 400);
-  assert.equal(freeEmail.body.error, 'company_email_required');
+  assert.equal(missingConsent.statusCode, 400);
+  assert.equal(missingConsent.body.error, 'consent_required');
 });
 
 test('lead failure issues a resumable cookie and retry completes intake', async () => {
@@ -602,20 +641,18 @@ test('exact contact re-entry resumes the existing chat without resubmitting the 
   assert.match(resumed.headers.get('Set-Cookie'), new RegExp(`ar_chat_session=${sessionId}\\.`));
 });
 
-test('invalid MX is rejected before it consumes a database session slot', async () => {
-  const startsBefore = state.startCalls;
-  state.mxValid = false;
-  const rejected = await invoke({
+test('start accepts name and phone without requiring an email address', async () => {
+  state.startUsage = { out_session_id: sessionId, out_question_count: 0, out_status: 'lead_pending', out_lead_id: null, out_created: true };
+  state.leadMode = 'normal';
+  const accepted = await invoke({
     action: 'start',
     name: '홍길동',
     phone: '010-1234-5678',
-    email: 'person@example-company.com',
     consent: true,
   }, { withCookie: false });
-  state.mxValid = true;
-  assert.equal(rejected.statusCode, 400);
-  assert.equal(rejected.body.error, 'company_email_unverified');
-  assert.equal(state.startCalls, startsBefore);
+  assert.equal(accepted.statusCode, 200);
+  assert.equal(state.lastLeadBody.email, null);
+  assert.equal(state.lastLeadBody.company, 'AI 상담 문의');
 });
 
 test('active sessions never resend or downgrade an already accepted lead', async () => {

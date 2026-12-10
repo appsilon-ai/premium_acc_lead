@@ -11,6 +11,7 @@ import {
 
 const root = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const meta = await readFile(new URL('../lp/meta/index.html', import.meta.url), 'utf8');
+const metabonus = await readFile(new URL('../lp/metabonus/index.html', import.meta.url), 'utf8');
 const chat = await readFile(new URL('../assets/account-rental-chat.js', import.meta.url), 'utf8');
 const css = await readFile(new URL('../assets/account-rental-chat.css', import.meta.url), 'utf8');
 const api = await readFile(new URL('../api/account-consultation.js', import.meta.url), 'utf8');
@@ -19,9 +20,10 @@ const packageJson = await readFile(new URL('../package.json', import.meta.url), 
 const vercelIgnore = await readFile(new URL('../.vercelignore', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../supabase/migrations/20261209050000_account_consultation_sessions.sql', import.meta.url), 'utf8');
 const recoveryMigration = await readFile(new URL('../supabase/migrations/20261209183000_account_consultation_contact_resume.sql', import.meta.url), 'utf8');
+const previewMigration = await readFile(new URL('../supabase/migrations/20261210190000_account_consultation_preview.sql', import.meta.url), 'utf8');
 
-test('both public surfaces load the shared AI consultation widget', () => {
-  for (const html of [root, meta]) {
+test('all public surfaces load the shared AI consultation widget', () => {
+  for (const html of [root, meta, metabonus]) {
     assert.match(html, /\/assets\/account-rental-chat\.css/);
     assert.match(html, /\/assets\/account-rental-chat\.js/);
     assert.match(html, /후불은 사전 서면 승인과 월 예산의 150% 이상 SGI 보증보험/);
@@ -30,12 +32,16 @@ test('both public surfaces load the shared AI consultation widget', () => {
   }
 });
 
-test('chat requires verified contact fields and keeps analytics free of customer input', () => {
+test('chat answers one question before asking only for name and phone', () => {
   assert.match(chat, /name="name"/);
   assert.match(chat, /name="phone"/);
-  assert.match(chat, /name="email"/);
+  assert.doesNotMatch(chat, /name="email"/);
   assert.match(chat, /name="consent"/);
-  assert.match(chat, /회사 도메인 이메일/);
+  assert.match(chat, /첫 질문은 연락처 없이 바로 답변/);
+  assert.match(chat, /action:'preview'/);
+  assert.match(chat, /previewUsed=true/);
+  assert.match(chat, /ai_chat_gate_shown/);
+  assert.match(chat, /이름과 전화번호만 입력/);
   assert.match(chat, /\/api\/account-consultation/);
   assert.doesNotMatch(chat, /localStorage|sessionStorage|indexedDB/);
   assert.doesNotMatch(chat, /query_text|question_text|message_text|input_value/);
@@ -60,7 +66,7 @@ test('chat reuses verified contact details without locking the lead form and res
   assert.match(chat, /field\.value=contact\[key\]/);
   assert.match(chat, /field\.setAttribute\('data-clarity-mask','true'\)/);
   assert.match(chat, /field\.setAttribute\('data-hj-suppress',''\)/);
-  assert.match(chat, /prefillLeadForms\(\{name:'',phone:'',email:''\}\)/);
+  assert.match(chat, /prefillLeadForms\(\{name:'',phone:''\}\)/);
   assert.doesNotMatch(chat, /dispatchEvent\(new Event\('(?:input|change)'/);
   assert.doesNotMatch(chat, /readOnly|disabled=true[^\n]*(?:name|phone|email)/);
   assert.match(chat, /action:'resume'/);
@@ -73,8 +79,8 @@ test('chat reuses verified contact details without locking the lead form and res
   assert.match(api, /if \(body\.action === 'resume'\)/);
   assert.match(chat, /기존 상담방으로 돌아왔습니다/);
   assert.match(api, /resumed: row\.out_created === false/);
-  assert.match(recoveryMigration, /return query select v_row\.id, v_row\.question_count::integer, v_row\.status, v_row\.lead_id, false/);
-  assert.doesNotMatch(recoveryMigration, /'contact_in_use'::text/);
+  assert.match(previewMigration, /p_existing_session_id is distinct from v_row\.id/);
+  assert.match(previewMigration, /'contact_in_use'::text/);
 });
 
 test('suggested questions stay compact instead of rendering as oversized pills', () => {
@@ -262,9 +268,10 @@ test('server enforces eight questions, signed sessions, rate limits, and zero-re
   assert.match(api, /store: false/);
   assert.match(api, /zeroDataRetention: true/);
   assert.match(api, /x-vercel-oidc-token/);
-  assert.match(api, /FREE_EMAIL_DOMAINS/);
-  assert.match(api, /DISPOSABLE_EMAIL_DOMAINS/);
-  assert.match(api, /resolveMx/);
+  assert.match(api, /consume_account_consultation_preview/);
+  assert.match(api, /ar_chat_preview=/);
+  assert.match(api, /email: email \|\| null/);
+  assert.doesNotMatch(api, /FREE_EMAIL_DOMAINS|DISPOSABLE_EMAIL_DOMAINS|resolveMx/);
   assert.match(api, /abuseIpBucket/);
   assert.match(api, /상담사를 통해 안내받아 주세요/);
   assert.match(api, /CONSULTATION_AI_ENABLED === 'false'/);
@@ -292,6 +299,12 @@ test('database question quota is atomic and inaccessible to public roles', () =>
   assert.match(migration, /grant execute on function public\.consume_account_consultation_question\(uuid\)\s+to service_role/);
   assert.match(migration, /finalize_account_consultation_question/);
   assert.match(migration, /refund_account_consultation_question/);
+  assert.match(previewMigration, /create table if not exists public\.account_consultation_previews/);
+  assert.match(previewMigration, /enable row level security/);
+  assert.match(previewMigration, /v_ip_count >= 20 or v_global_count >= 500/);
+  assert.match(previewMigration, /'preview_used'::text/);
+  const previewTable = previewMigration.match(/create table if not exists public\.account_consultation_previews \([\s\S]*?\n\);/)?.[0] || '';
+  assert.doesNotMatch(previewTable, /question|answer|content/);
 });
 
 test('ninth question triggers handoff while transient AI failures refund quota', () => {
@@ -314,6 +327,15 @@ test('lead intake failures remain resumable and never claim a nonexistent submis
   assert.doesNotMatch(api, /!session\.lead_id \|\| session\.status/);
 });
 
+test('preview failures still expose the low-friction contact gate without claiming an existing lead', () => {
+  assert.match(chat, /if\(!started\)\{\s*previewUsed=true;thinking\.remove\(\)/);
+  assert.match(chat, /\['rate_limited','consultation_paused','ai_unavailable','internal_error','request_failed'\]/);
+  assert.match(chat, /AI 답변 연결이 지연되고 있습니다\. 이름과 전화번호를 남기면 상담사가 안내드립니다\./);
+  assert.match(chat, /invalid_question:'질문을 두 글자 이상 입력해 주세요\./);
+  assert.match(chat, /온라인 답변이 잠시 중단됐습니다\. 아래 상담 폼으로 접수해 주세요\./);
+  assert.doesNotMatch(chat, /온라인 답변이 잠시 중단됐습니다\. 이미 접수된 연락처/);
+});
+
 test('all browser history is accepted only with a server signature', () => {
   assert.match(api, /validContentSignature\(sessionId, role, content, item\?\.signature\)/);
   assert.match(chat, /signature:result\.questionSignature/);
@@ -328,9 +350,9 @@ test('widget is usable at 390px without undersized controls', () => {
 });
 
 test('widget uses low-friction consultation copy and a compact professional launcher', () => {
-  assert.match(chat, /궁금한 내용을 미리 확인하고 상담을 진행해 보세요/);
-  assert.match(chat, /<strong>채팅 상담 신청<\/strong>/);
-  assert.match(chat, /<button type="submit">입장<\/button>/);
+  assert.match(chat, /가장 궁금한 내용 하나를 먼저 물어보세요/);
+  assert.match(chat, /<strong>답변을 더 이어가시겠어요\?<\/strong>/);
+  assert.match(chat, /<button type="submit">상담 이어가기<\/button>/);
   assert.doesNotMatch(chat, /자연스러운 질문에 최신 계약 기준으로 답해요/);
   assert.doesNotMatch(chat, /상담을 시작하기 전에 연락처를 확인할게요/);
   assert.doesNotMatch(chat, /상담 시작하기/);

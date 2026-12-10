@@ -23,6 +23,8 @@
 .ar-chat__gate-handoff{display:flex;min-height:48px;align-items:center;justify-content:center;border:1px solid #155eef;border-radius:12px;color:#155eef;font-weight:800;text-decoration:none}.ar-chat__gate-handoff[hidden]{display:none}
 .ar-chat button:disabled,.ar-chat input:disabled{cursor:not-allowed;opacity:.58}
 .ar-chat__conversation{min-height:0;display:flex;flex:1;flex-direction:column}
+.ar-chat__conversation.is-gated .ar-chat__body{max-height:210px;flex:none}
+.ar-chat__conversation>.ar-chat__gate{min-height:0;flex:1}
 .ar-chat__body{display:flex;flex-direction:column;overflow:auto;padding:16px;background:#f5f8fd}
 .ar-chat__message{position:relative;max-width:92%;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #dde5f1;font-size:14px;line-height:1.6;white-space:pre-line;word-break:keep-all}
 .ar-chat__message--thinking{display:flex;align-items:center;gap:10px;color:#274264;font-weight:750}.ar-ai-orb--thinking{width:24px;height:24px;animation-duration:1.65s}.ar-ai-orb--thinking i{width:3px;height:7px;background:linear-gradient(180deg,#155eef 0%,#60a5fa 100%)}
@@ -33,6 +35,7 @@
 .ar-chat__quick button{max-width:100%;min-height:44px;padding:6px 11px;border:1px solid #b8c5d8;border-radius:11px;background:#fff;color:#17345f;font-size:12px;font-weight:700;line-height:1.4;text-align:left;overflow-wrap:anywhere;word-break:keep-all;cursor:pointer}
 .ar-chat__quick button:focus-visible{outline-offset:2px}
 .ar-chat__form{display:flex;gap:8px;padding:12px;border-top:1px solid #dde5f1;background:#fff}
+.ar-chat__form[hidden],.ar-chat__handoff[hidden],.ar-chat__quick[hidden]{display:none}
 .ar-chat__form input{min-width:0;min-height:48px;flex:1;padding:0 13px;border:1px solid #aebdd2;border-radius:12px;font:inherit}
 .ar-chat__form button,.ar-chat__handoff{min-height:48px;border:0;border-radius:12px;background:#155eef;color:#fff;font-weight:800;cursor:pointer}
 .ar-chat__form button{padding:0 15px}.ar-chat__handoff{display:flex;align-items:center;justify-content:center;margin:0 12px 12px;padding:0 16px;text-decoration:none}
