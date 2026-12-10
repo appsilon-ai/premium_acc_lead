@@ -1,11 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 
 const html = await readFile(new URL('../lp/meta/index.html', import.meta.url), 'utf8');
 const bonusHtml = await readFile(new URL('../lp/metabonus/index.html', import.meta.url), 'utf8');
 const experimentJs = await readFile(new URL('../assets/meta-experiment.js', import.meta.url), 'utf8');
 const experimentCss = await readFile(new URL('../assets/meta-experiment.css', import.meta.url), 'utf8');
+
+function runExperimentEntry({ path = '/lp/meta', cookie = '', persistCookie = true, randomValue = 1 } = {}) {
+  let storedCookie = cookie;
+  let replaced = '';
+  const context = {
+    location: {
+      pathname: path,
+      search: '?experiment=meta_bonus_v1&utm_source=qa',
+      hash: '#apply',
+      replace(value) { replaced = value; },
+    },
+    URLSearchParams,
+    Uint32Array,
+    crypto: { getRandomValues(array) { array[0] = randomValue; return array; } },
+    window: {},
+    document: {
+      get cookie() { return storedCookie; },
+      set cookie(value) { if (persistCookie) storedCookie = value.split(';')[0]; },
+      documentElement: { classList: { add() {} } },
+      addEventListener() {},
+    },
+  };
+  vm.runInNewContext(experimentJs, context);
+  return { replaced, storedCookie, experiment: context.window.metaLandingExperiment };
+}
+
+test('Meta experiment redirects both new arms once and fails open when cookies are blocked', () => {
+  const bonusFirst = runExperimentEntry({ randomValue: 1 });
+  assert.equal(bonusFirst.replaced, '/lp/metabonus?experiment=meta_bonus_v1&utm_source=qa#apply');
+  const bonusSettled = runExperimentEntry({ path: '/lp/metabonus', cookie: bonusFirst.storedCookie, randomValue: 1 });
+  assert.equal(bonusSettled.replaced, '');
+  assert.equal(bonusSettled.experiment.variant, 'bonus');
+
+  const controlFirst = runExperimentEntry({ randomValue: 2 });
+  assert.equal(controlFirst.replaced, '/lp/meta?experiment=meta_bonus_v1&utm_source=qa#apply');
+  const controlSettled = runExperimentEntry({ cookie: controlFirst.storedCookie, randomValue: 2 });
+  assert.equal(controlSettled.replaced, '');
+  assert.equal(controlSettled.experiment.variant, 'control');
+
+  const blocked = runExperimentEntry({ persistCookie: false, randomValue: 1 });
+  assert.equal(blocked.replaced, '');
+  assert.equal(blocked.experiment.variant, 'none');
+});
 
 test('Meta landing keeps one clear proposition and one semantic H1', () => {
   assert.equal((html.match(/<h1>/g) || []).length, 1);
@@ -548,6 +592,8 @@ test('Meta A/B pages share approved improvements while keeping the bonus page co
   assert.match(experimentJs, /crypto\.getRandomValues/);
   assert.match(experimentJs, /let newlyAssigned=false/);
   assert.match(experimentJs, /newlyAssigned=true/);
+  assert.match(experimentJs, /readCookie\(cookieName\)===assigned/);
+  assert.match(experimentJs, /else\{assigned='';enrolled=false\}/);
   assert.match(experimentJs, /if\(newlyAssigned\|\|location\.pathname/);
   assert.match(experimentJs, /location\.replace/);
   assert.match(experimentJs, /\['popular','domestic','overseas'\]/);

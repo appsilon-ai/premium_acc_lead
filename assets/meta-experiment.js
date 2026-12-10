@@ -12,14 +12,15 @@
   };
   let assigned=readCookie(cookieName);
   let newlyAssigned=false;
-  const enrolled=experimentActive||['control','bonus'].includes(assigned);
+  let enrolled=experimentActive||['control','bonus'].includes(assigned);
   if(enrolled){
     if(!['control','bonus'].includes(assigned)){
       const random=new Uint32Array(1);
       crypto.getRandomValues(random);
       assigned=random[0]%2===0?'control':'bonus';
       document.cookie=`${cookieName}=${assigned}; Path=/; Max-Age=2592000; SameSite=Lax; Secure`;
-      newlyAssigned=true;
+      if(readCookie(cookieName)===assigned)newlyAssigned=true;
+      else{assigned='';enrolled=false}
     }
     const target=assigned==='bonus'?'/lp/metabonus':'/lp/meta';
     if(newlyAssigned||location.pathname.replace(/\/+$/,'')!==target){
