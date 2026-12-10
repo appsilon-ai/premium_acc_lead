@@ -64,12 +64,17 @@
     if(heroPretitle)heroPretitle.remove();
     const heroTitle=document.querySelector('.hero h1');
     if(heroTitle){
-      heroTitle.textContent='Meta 광고비를 카드로 내면, 예시 기준 매달 약 5.7%가 더 나갑니다.';
+      heroTitle.textContent=isBonus
+        ?'해외매체 광고비에 숨겨진 카드수수료 5.7% 더 내고 쓰실건가요?'
+        :'Meta 광고비를 카드로 내면, 예시 기준 매달 약 5.7%가 더 나갑니다.';
       const subtitle=heroTitle.nextElementSibling?.classList.contains('hero-subtitle')
         ? heroTitle.nextElementSibling
         : document.createElement('p');
       if(!subtitle.classList.contains('hero-subtitle'))subtitle.className='hero-subtitle';
-      subtitle.textContent='인보이스 계정으로 바꾸면 해외 결제 비용을 줄이고, 매체별 리워드도 받을 수 있어요.';
+      subtitle.textContent=isBonus
+        ?'못 챙긴 보너스도 신청하세요'
+        :'인보이스 계정으로 바꾸면 해외 결제 비용을 줄이고, 매체별 리워드도 받을 수 있어요.';
+      subtitle.classList.toggle('hero-subtitle-underline',isBonus);
       if(!subtitle.isConnected)heroTitle.after(subtitle);
     }
     const heroCalculatorButton=document.getElementById('cta-hero-calculator');
@@ -101,8 +106,6 @@
       disclaimer.after(details);
     }
 
-    const moneyRain=document.getElementById('money-rain-receipt');
-    if(moneyRain)moneyRain.remove();
     const receiptTitle=document.querySelector('.receipt-stage-head h2');
     if(receiptTitle)receiptTitle.innerHTML='해외매체 광고비 카드결제 =<br><em>돈 새는 구멍</em>';
 
