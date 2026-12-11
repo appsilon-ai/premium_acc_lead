@@ -808,6 +808,7 @@ test('Meta A/B pages share approved improvements and show the requested comparis
   assert.match(experimentCss, /\.receipt-stage-head h2\{font-size:clamp\(18px,5\.7vw,22px\)!important;line-height:1\.3!important;white-space:normal\}/);
   for (const page of [html, bonusHtml]) {
     assert.match(page, /\.snap-section:not\(\.hero\),\.snap-section:not\(\.hero\):not\(\.apply\),#calculator\.receipt-stage,#media-benefits\.media-unified,\.testimonial-section,#structure,#apply,#faq\{padding-block:24px\}/);
+    assert.match(page, /@media\(min-width:901px\)\{\.snap-section:not\(\.hero\),#calculator\.receipt-stage,#media-benefits\.media-unified,\.testimonial-section,#structure,#apply\{padding-block:28px\}\.hero\{padding-block:40px\}\.section-head\{margin-bottom:24px\}\.receipt-stage-head\{margin-bottom:18px\}#faq\{padding-block:24px 16px\}\.contact-mail\{margin-bottom:32px\}\}/);
     assert.match(page, /#structure \.comparison\{width:calc\(100% \+ 16px\);margin-inline:-8px;border-radius:18px\}/);
     assert.match(page, /#structure \.comparison-head,#structure \.comparison-row\{grid-template-columns:1fr 1\.05fr 1\.05fr\}/);
     assert.match(page, /#structure \.comparison-head>\*,#structure \.comparison-row>\*\{padding:12px 4px;font-size:clamp\(11px,3\.15vw,12px\);letter-spacing:-\.045em\}/);
