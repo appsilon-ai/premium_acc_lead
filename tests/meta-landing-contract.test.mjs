@@ -376,6 +376,8 @@ test('Meta receipt rows and DCC simulation reconcile to their disclosed totals o
     assert.equal(dccCost, 8000000);
     assert.equal(dccApprovedAmount + dccCost, dccTotal);
     assert.equal(dccTotal, 108000000);
+    assert.match(dcc, /<div class="receipt-partner-gap"><span>파트너 인보이스 결제<\/span><strong>DCC 사용료 0원<\/strong><\/div>/);
+    assert.doesNotMatch(dcc, /DCC 미적용/);
     assert.ok(page.includes(disclosure));
   }
 });
@@ -393,6 +395,11 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
     assert.match(section, /<h3>광고비용 개선<\/h3><div class="testimonial-badges"><span>인보이스<\/span><span>최적화<\/span><\/div>/);
     assert.match(section, /<h3>장기 보너스 전문 지원<\/h3><div class="testimonial-badges"><span>인보이스<\/span><span>리워드<\/span><\/div>/);
     assert.equal((section.match(/class="testimonial-badges"/g) || []).length, 3);
+    assert.equal((section.match(/class="testimonial-avatar"/g) || []).length, 3);
+    assert.equal((section.match(/alt="" width="44" height="44" loading="lazy" decoding="async"/g) || []).length, 3);
+    assert.match(section, /src="\/lp\/meta\/assets\/testimonial-avatar-webtoon-v1\.png"/);
+    assert.match(section, /src="\/lp\/meta\/assets\/testimonial-avatar-entertainment-v1\.png"/);
+    assert.match(section, /src="\/lp\/meta\/assets\/testimonial-avatar-agency-v1\.png"/);
     assert.match(section, /해외카드로만 광고비를 결제할 때는 매달 빠져나가는 수수료가 부담이었어요\./);
     assert.match(section, /인보이스로 바꾼 뒤 결제 부대비용이 월 약 6% 줄어서/);
     assert.match(section, /같은 고민이 있는 지인들에게도 추천하고 있습니다\./);
@@ -413,6 +420,17 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
   assert.match(experimentCss, /@media\(max-width:760px\)\{\.testimonial-grid\{grid-template-columns:1fr/);
   assert.match(experimentCss, /\.testimonial-badges span\{[^}]*border-radius:999px/);
   assert.match(experimentCss, /\.testimonial-card blockquote\{[^}]*font-weight:400/);
+  assert.match(experimentCss, /\.testimonial-avatar\{width:44px;height:44px;flex:0 0 44px;[^}]*border-radius:50%;[^}]*object-fit:cover/);
+});
+
+test('Customer testimonial avatars are valid transparent PNG files', async () => {
+  const assets = ['webtoon', 'entertainment', 'agency'];
+  const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  for (const asset of assets) {
+    const file = await readFile(new URL(`../lp/meta/assets/testimonial-avatar-${asset}-v1.png`, import.meta.url));
+    assert.deepEqual(file.subarray(0, 8), pngSignature, `invalid testimonial avatar PNG for ${asset}`);
+    assert.equal(file[25], 6, `testimonial avatar must retain RGBA transparency for ${asset}`);
+  }
 });
 
 test('Meta landing renders the complete media list with image assets', () => {
@@ -691,8 +709,8 @@ test('Meta landing uses the contract-aligned Meta reward example and compact mob
 
 test('Meta A/B pages share approved improvements and show the requested comparison', () => {
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-4/);
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-4/);
+    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-5/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-5/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시/);
