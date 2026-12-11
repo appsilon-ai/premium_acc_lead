@@ -659,6 +659,9 @@ test('Meta A/B pages share approved improvements and show the requested comparis
   }
   assert.doesNotMatch(experimentJs, /moneyRain\.remove\(\)/);
   assert.match(experimentCss, /\.receipt-stage-head h2\{font-size:clamp\(18px,5\.7vw,22px\)!important;line-height:1\.3!important;white-space:normal\}/);
+  for (const page of [html, bonusHtml]) {
+    assert.match(page, /comparison-head>\*,\.comparison-row>\*\{padding-inline:3px;font-size:clamp\(10px,2\.4vw,11px\)/);
+  }
 
   assert.match(bonusHtml, /name="robots" content="noindex,follow"/);
   assert.match(bonusHtml, /rel="canonical" href="https:\/\/partneragency\.net\/lp\/meta"/);
