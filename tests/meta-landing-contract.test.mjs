@@ -380,23 +380,33 @@ test('Meta receipt rows and DCC simulation reconcile to their disclosed totals o
   }
 });
 
-test('Meta A/B pages show the same evidence-qualified invoice-account testimonials', () => {
+test('Meta A/B pages show the same customer-story hierarchy and proof statement', () => {
   const testimonialSections = [html, bonusHtml].map(page => page.match(/<section class="snap-section testimonial-section" id="testimonials"[\s\S]*?<\/section>/)?.[0] || '');
   assert.equal(testimonialSections[0], testimonialSections[1]);
   for (const section of testimonialSections) {
     assert.equal((section.match(/class="testimonial-card"/g) || []).length, 3);
-    assert.match(section, /인보이스 계정, 고객사는 이렇게 체감했습니다/);
+    assert.match(section, /class="testimonial-grid" role="list" aria-label="고객사 사용기"/);
+    assert.equal((section.match(/role="listitem"/g) || []).length, 3);
+    assert.match(section, /<div class="section-head"><h2>고객사 사용기<\/h2><\/div>/);
+    assert.doesNotMatch(section, /인보이스 계정, 고객사는 이렇게 체감했습니다|결제 비용 절감부터 운영 효율, 장기 지원까지 실제 이용 고객의 경험입니다/);
+    assert.match(section, /<h3>결제 비용 절감<\/h3><div class="testimonial-badges"><span>대행<\/span><span>인보이스<\/span><\/div>/);
+    assert.match(section, /<h3>광고비용 개선<\/h3><div class="testimonial-badges"><span>인보이스<\/span><span>최적화<\/span><\/div>/);
+    assert.match(section, /<h3>장기 보너스 전문 지원<\/h3><div class="testimonial-badges"><span>인보이스<\/span><span>리워드<\/span><\/div>/);
+    assert.equal((section.match(/class="testimonial-badges"/g) || []).length, 3);
     assert.match(section, /인보이스 전환 후 결제 부대비용을 월 약 6% 줄였습니다\. 업계 지인에게도 추천하고 있어요\./);
     assert.match(section, /CPM이 이전 카드 계정 대비 약 12% 낮아졌습니다\. 계정뿐 아니라 소재·입찰·측정·결제 구조를 함께 정비한 결과/);
     assert.match(section, /벌써 3년째 이용 중입니다\. Meta 운영 경험이 있는 담당자의 지원/);
     assert.match(section, /L웹툰 회사[\s\S]*J 마케팅팀장/);
     assert.match(section, /P엔터테인먼트 회사[\s\S]*M 대표/);
     assert.match(section, /S광고대행사[\s\S]*J 대표/);
-    assert.match(section, /고객별 결과는 업종·예산·집행 시기·운영 조건에 따라 달라질 수 있습니다\./);
+    assert.match(section, /당사 광고대행 고객사 인보이스 전환율 <strong>100%<\/strong>/);
+    assert.doesNotMatch(section, /고객별 결과는 업종·예산·집행 시기·운영 조건에 따라 달라질 수 있습니다\./);
     assert.doesNotMatch(section, /업계 제인|계정 신뢰도 티어/);
   }
   assert.match(experimentCss, /\.testimonial-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(experimentCss, /@media\(max-width:760px\)\{\.testimonial-grid\{grid-template-columns:1fr/);
+  assert.match(experimentCss, /\.testimonial-badges span\{[^}]*border-radius:999px/);
+  assert.match(experimentCss, /\.testimonial-card blockquote\{[^}]*font-weight:400/);
 });
 
 test('Meta landing renders the complete media list with image assets', () => {
@@ -676,7 +686,7 @@ test('Meta landing uses the contract-aligned Meta reward example and compact mob
 test('Meta A/B pages share approved improvements and show the requested comparison', () => {
   for (const page of [html, bonusHtml]) {
     assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-4/);
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-3/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-4/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시/);
