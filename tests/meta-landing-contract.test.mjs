@@ -521,26 +521,26 @@ test('Meta landing uses one unified reference-style media connection card system
   const descriptions = [...benefitSection.matchAll(/<div class="media-connection-copy"><strong>.*?<\/strong><span>(.*?)<\/span><\/div>/g)].map(match => match[1]);
   assert.equal(descriptions.length, 21);
   const expectedDescriptions = new Map([
-    ['Meta', '해외 결제 수수료 절감 5% · 보너스 3%'],
-    ['Google Ads', '해외 결제 수수료 절감 5% · 보너스 2%'],
-    ['TikTok', '해외 결제 수수료 절감 5% · 리워드 최대 9%'],
+    ['Meta', '5% 이상 절감 · 리워드 최대 2.7%'],
+    ['Google Ads', '5% 이상 절감 · 보너스 조건부'],
+    ['TikTok', '5% 이상 절감 · 리워드 5.5~9.5%'],
     ['NAVER', '매체 보너스 최대 15%'],
     ['Kakao', '매체 보너스 최대 15%'],
     ['Toss Ads', '매체 리베이트 월 최대 17%'],
     ['당근', '매체 보너스 최대 12%'],
-    ['X (구 Twitter)', '수수료 0원 · 보너스 4~7%'],
-    ['LinkedIn Ads', '수수료 0원 · 프로모션 적용 가능'],
-    ['Pinterest', '수수료 0원 · 보너스 4~7%'],
-    ['Snapchat Ads', '수수료 0원 · 프로모션 적용 가능'],
-    ['YouTube', '수수료 0원 · 프로모션 적용 가능'],
+    ['X (구 Twitter)', '5% 이상 절감 · 보너스 조건부'],
+    ['LinkedIn Ads', '5% 이상 절감 · 프로모션 조건부'],
+    ['Pinterest', '5% 이상 절감 · 보너스 조건부'],
+    ['Snapchat Ads', '5% 이상 절감 · 프로모션 조건부'],
+    ['YouTube', '5% 이상 절감 · 프로모션 조건부'],
     ['LINE Ads', '인보이스 정산·광고 리워드, 대행사 보너스 제외'],
-    ['Amazon Ads', '수수료 0원 · 프로모션 적용 가능'],
-    ['Reddit Ads', '수수료 0원 · 프로모션 적용 가능'],
-    ['Apple Search Ads', '수수료 0원 · 프로모션 적용 가능'],
-    ['Yahoo DSP', '수수료 0원 · 프로모션 적용 가능'],
+    ['Amazon Ads', '5% 이상 절감 · 프로모션 조건부'],
+    ['Reddit Ads', '5% 이상 절감 · 프로모션 조건부'],
+    ['Apple Search Ads', '5% 이상 절감 · 프로모션 조건부'],
+    ['Yahoo DSP', '5% 이상 절감 · 프로모션 조건부'],
     ['KT TOWNBOARD', '매체 할인 최대 14%'],
     ['포커스미디어', '매체 할인 최대 14%'],
-    ['Unity Ads', '해외 결제 수수료 절감 5% · 보너스 3%'],
+    ['Unity Ads', '5% 이상 절감 · 보너스 조건부'],
     ['MEDIAMEET', '매체 할인 최대 14%'],
   ]);
   for (const page of [html, bonusHtml]) {
@@ -558,6 +558,7 @@ test('Meta landing uses one unified reference-style media connection card system
   assert.match(benefitSection, /<span>국내매체<\/span><strong>최대 17% 캐시백 · 보너스 최대 50%<\/strong><small>매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시<\/small>/);
   assert.doesNotMatch(benefitSection, /해외카드 결제 수수료 0원 \+ 리워드는 계약 시기 및 조건에 따라 달라집니다\.|LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다\./);
   assert.doesNotMatch(descriptions.join('\n'), /국내 [123]위|계약 별표 2·3 확인/);
+  assert.doesNotMatch(descriptions.join('\n'), /보너스 2%|보너스 3%|보너스 4~7%|리워드 최대 9%(?!\.)/);
 });
 
 test('Meta landing keeps contract-aligned platform reward ranges and avoids unsupported promises', () => {
