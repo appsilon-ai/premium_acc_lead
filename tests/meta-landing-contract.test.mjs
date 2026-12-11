@@ -531,12 +531,13 @@ test('Meta landing uses one unified reference-style media connection card system
     '신규 계정과 프로모션 적용 가능 여부 안내',
     '계정 연결과 보너스 적용 가능 여부 안내',
     '계정 연결과 프로모션 적용 가능 여부 안내',
+    '인보이스 정산·광고 리워드, 대행사 보너스 제외',
     '아파트 생활 동선에 맞춘 집행 조건 상담',
   ]) {
     assert.ok(descriptions.includes(description), `missing customer-friendly media description ${description}`);
   }
-  assert.match(benefitSection, /<strong>카드 결제 비용 약 5\.7% 절감 \+ 추가 리워드<\/strong>/);
-  assert.match(benefitSection, /해외카드 결제 수수료 0원 \+ 리워드는 계약 시기 및 조건에 따라 달라집니다\./);
+  assert.match(benefitSection, /<span>해외매체 공통 혜택<\/span><strong>카드 결제 비용 5% 이상 절감 \+ 광고 리워드 \+ 대행사 보너스<\/strong>/);
+  assert.match(benefitSection, /LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다\./);
   assert.doesNotMatch(descriptions.join('\n'), /해외 결제 수수료 절감 5%|보너스 [0-9]|리워드 최대 [0-9]|리베이트 월 최대 [0-9]|수수료 0원|할인 최대 [0-9]|국내 [123]위/);
 });
 
@@ -675,7 +676,8 @@ test('Meta A/B pages share approved improvements and show the requested comparis
     assert.match(page, /광고비 보너스와 절감액을 확인하세요/);
     assert.match(page, /가장 많이 묻는 질문 TOP 6/);
     assert.match(page, /원화결제\(DCC\)가 적용될 때 비용이 늘어나는 시뮬레이션입니다\. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
-    assert.match(page, /<strong>카드 결제 비용 약 5\.7% 절감 \+ 추가 리워드<\/strong>/);
+    assert.match(page, /<span>해외매체 공통 혜택<\/span><strong>카드 결제 비용 5% 이상 절감 \+ 광고 리워드 \+ 대행사 보너스<\/strong>/);
+    assert.match(page, /인보이스 정산·광고 리워드, 대행사 보너스 제외/);
     assert.doesNotMatch(page, /계약 별표 2·3 확인|실제 고객사 Meta 광고비 카드결제내역을 분석한 예시입니다/);
   }
   assert.doesNotMatch(experimentJs, /moneyRain\.remove\(\)/);
