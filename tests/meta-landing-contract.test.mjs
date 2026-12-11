@@ -486,7 +486,7 @@ test('Meta landing uses one unified reference-style media connection card system
   assert.equal((benefitSection.match(/>선택<\/button>/g) || []).length, 21);
   assert.equal((benefitSection.match(/class="channel-benefit-card"/g) || []).length, 0);
   assert.equal((benefitSection.match(/class="media-logo(?: has-wordmark)?"/g) || []).length, 0);
-  for (const copy of ['주요 매체 모두OK, 결합 보너스 혜택', '인보이스 계정 발급', '인보이스로 변경 가능', '간단 승인으로 이용 가능', '신규계정 발급', '연결 가능']) {
+  for (const copy of ['카드결제→인보이스 손쉽게 변경', '인보이스 계정 발급', '인보이스로 변경 가능', '간단 승인으로 이용 가능', '신규계정 발급', '연결 가능']) {
     assert.ok(benefitSection.includes(copy), `missing benefit copy ${copy}`);
   }
   for (const duplicatedCopy of ['Meta 인보이스', 'Google Ads 인보이스', 'TikTok 인보이스', 'NAVER 간단', 'Kakao 간단', 'Toss Ads 간단', 'X(구 Twitter) 신규', 'LinkedIn 신규', 'Unity Ads 연결']) {
@@ -536,8 +536,10 @@ test('Meta landing uses one unified reference-style media connection card system
   ]) {
     assert.ok(descriptions.includes(description), `missing customer-friendly media description ${description}`);
   }
-  assert.match(benefitSection, /<span>해외매체 공통 혜택<\/span><strong>카드 결제 비용 5% 이상 절감 \+ 광고 리워드 \+ 대행사 보너스<\/strong>/);
-  assert.match(benefitSection, /LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다\./);
+  assert.match(benefitSection, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
+  assert.match(benefitSection, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 공식 리워드, 대행사 보너스 지원<\/strong><\/article>/);
+  assert.match(benefitSection, /<span>국내매체<\/span><strong>최대 17% 캐시백 · 보너스 최대 50%<\/strong><small>매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용 시<\/small>/);
+  assert.doesNotMatch(benefitSection, /해외카드 결제 수수료 0원 \+ 리워드는 계약 시기 및 조건에 따라 달라집니다\.|LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다\./);
   assert.doesNotMatch(descriptions.join('\n'), /해외 결제 수수료 절감 5%|보너스 [0-9]|리워드 최대 [0-9]|리베이트 월 최대 [0-9]|수수료 0원|할인 최대 [0-9]|국내 [123]위/);
 });
 
@@ -653,7 +655,7 @@ test('Meta A/B pages share approved improvements and show the requested comparis
     assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-3/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
-    assert.match(page, /서로 다른 조건별 혜택/);
+    assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용 시/);
     assert.match(page, /<b>99%<\/b><span>3년\+ 재계약 신청률<\/span>/);
     assert.match(page, /const duration=1600/);
     assert.equal((page.match(/>선택<\/button>/g) || []).length, 21);
@@ -676,7 +678,9 @@ test('Meta A/B pages share approved improvements and show the requested comparis
     assert.match(page, /광고비 보너스와 절감액을 확인하세요/);
     assert.match(page, /가장 많이 묻는 질문 TOP 6/);
     assert.match(page, /원화결제\(DCC\)가 적용될 때 비용이 늘어나는 시뮬레이션입니다\. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
-    assert.match(page, /<span>해외매체 공통 혜택<\/span><strong>카드 결제 비용 5% 이상 절감 \+ 광고 리워드 \+ 대행사 보너스<\/strong>/);
+    assert.match(page, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
+    assert.match(page, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 공식 리워드, 대행사 보너스 지원<\/strong><\/article>/);
+    assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용 시/);
     assert.match(page, /인보이스 정산·광고 리워드, 대행사 보너스 제외/);
     assert.doesNotMatch(page, /계약 별표 2·3 확인|실제 고객사 Meta 광고비 카드결제내역을 분석한 예시입니다/);
   }
