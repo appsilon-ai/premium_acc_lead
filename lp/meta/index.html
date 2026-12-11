@@ -327,7 +327,17 @@
     .budget-support-note[hidden]{display:none}
     #structure .section-head h2{font-size:clamp(24px,2.6vw,32px);line-height:1.25;white-space:normal}
     .comparison-head>*,.comparison-row>*{white-space:nowrap}
-    @media(max-width:640px){#structure .section-head h2{font-size:22px}.comparison-head>*,.comparison-row>*{padding-inline:3px;font-size:clamp(10px,2.4vw,11px);letter-spacing:-.055em}}
+    @media(max-width:640px){
+      .snap-section:not(.hero),.snap-section:not(.hero):not(.apply),#calculator.receipt-stage,#media-benefits.media-unified,.testimonial-section,#structure,#apply,#faq{padding-block:24px}
+      .section-head{margin-bottom:16px}
+      #structure .section-head{margin-bottom:16px}
+      #structure .section-head h2{font-size:22px}
+      #structure .comparison{width:calc(100% + 16px);margin-inline:-8px;border-radius:18px}
+      #structure .comparison-head,#structure .comparison-row{grid-template-columns:1fr 1.05fr 1.05fr}
+      #structure .comparison-head>*,#structure .comparison-row>*{padding:12px 4px;font-size:clamp(11px,3.15vw,12px);letter-spacing:-.045em}
+      #structure .comparison-row>span{font-size:12px}
+    }
+    @media(max-width:340px){#structure .comparison-head>*,#structure .comparison-row>*{padding-inline:3px;font-size:10.75px}}
   </style>
   <link rel="stylesheet" href="/assets/account-rental-chat.css">
 </head>
