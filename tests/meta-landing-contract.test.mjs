@@ -533,7 +533,7 @@ test('Meta landing uses one unified reference-style media connection card system
     ['Pinterest', '5% 이상 절감 · 보너스 조건부'],
     ['Snapchat Ads', '5% 이상 절감 · 프로모션 조건부'],
     ['YouTube', '5% 이상 절감 · 프로모션 조건부'],
-    ['LINE Ads', '인보이스 정산·광고 리워드, 대행사 보너스 제외'],
+    ['LINE Ads', '계정 사용료 약 5%'],
     ['Amazon Ads', '5% 이상 절감 · 프로모션 조건부'],
     ['Reddit Ads', '5% 이상 절감 · 프로모션 조건부'],
     ['Apple Search Ads', '5% 이상 절감 · 프로모션 조건부'],
@@ -705,7 +705,8 @@ test('Meta A/B pages share approved improvements and show the requested comparis
     assert.match(page, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
     assert.match(page, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 공식 리워드, 대행사 보너스 지원<\/strong><\/article>/);
     assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시/);
-    assert.match(page, /인보이스 정산·광고 리워드, 대행사 보너스 제외/);
+    assert.match(page, /계정 사용료 약 5%/);
+    assert.doesNotMatch(page, /인보이스 정산·광고 리워드, 대행사 보너스 제외/);
     assert.doesNotMatch(page, /계약 별표 2·3 확인|실제 고객사 Meta 광고비 카드결제내역을 분석한 예시입니다/);
   }
   assert.doesNotMatch(experimentJs, /moneyRain\.remove\(\)/);
