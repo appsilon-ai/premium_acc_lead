@@ -206,8 +206,8 @@ test('Domestic elevator display media cards avoid unsupported market-rank claims
     for (const [media, description] of expectedDescriptions) {
       const card = cards.find(candidate => candidate.includes(`data-media="${media}"`)) || '';
       assert.match(card, new RegExp(`<strong>${description}<\/strong>`), `missing customer-facing description for ${media}`);
-      assert.match(card, /<span>아파트 생활 동선에 맞춘 집행 조건 상담<\/span>/);
-      assert.doesNotMatch(card, /국내 [123]위|최대 [0-9]+%|엘레베이터/);
+      assert.match(card, /<span>매체 할인 최대 14%<\/span>/);
+      assert.doesNotMatch(card, /국내 [123]위|엘레베이터/);
     }
   }
 });
@@ -520,27 +520,44 @@ test('Meta landing uses one unified reference-style media connection card system
   assert.doesNotMatch(benefitSection, /계약 별표 2·3 확인/);
   const descriptions = [...benefitSection.matchAll(/<div class="media-connection-copy"><strong>.*?<\/strong><span>(.*?)<\/span><\/div>/g)].map(match => match[1]);
   assert.equal(descriptions.length, 21);
-  for (const description of descriptions) {
-    assert.doesNotMatch(description, /[0-9%]|계약 별표 2·3 확인/, `numeric or generic promise remains: ${description}`);
-  }
-  for (const description of [
-    '해외 카드 결제 대신 인보이스 정산 가능',
-    '인보이스 정산과 리워드 적용 가능 여부 안내',
-    '계정 조건에 맞는 보너스 적용 가능 여부 안내',
-    '계정 조건에 맞는 리베이트 적용 가능 여부 안내',
-    '신규 계정과 프로모션 적용 가능 여부 안내',
-    '계정 연결과 보너스 적용 가능 여부 안내',
-    '계정 연결과 프로모션 적용 가능 여부 안내',
-    '인보이스 정산·광고 리워드, 대행사 보너스 제외',
-    '아파트 생활 동선에 맞춘 집행 조건 상담',
-  ]) {
-    assert.ok(descriptions.includes(description), `missing customer-friendly media description ${description}`);
+  const expectedDescriptions = new Map([
+    ['Meta', '해외 결제 수수료 절감 5% · 보너스 3%'],
+    ['Google Ads', '해외 결제 수수료 절감 5% · 보너스 2%'],
+    ['TikTok', '해외 결제 수수료 절감 5% · 리워드 최대 9%'],
+    ['NAVER', '매체 보너스 최대 15%'],
+    ['Kakao', '매체 보너스 최대 15%'],
+    ['Toss Ads', '매체 리베이트 월 최대 17%'],
+    ['당근', '매체 보너스 최대 12%'],
+    ['X (구 Twitter)', '수수료 0원 · 보너스 4~7%'],
+    ['LinkedIn Ads', '수수료 0원 · 프로모션 적용 가능'],
+    ['Pinterest', '수수료 0원 · 보너스 4~7%'],
+    ['Snapchat Ads', '수수료 0원 · 프로모션 적용 가능'],
+    ['YouTube', '수수료 0원 · 프로모션 적용 가능'],
+    ['LINE Ads', '인보이스 정산·광고 리워드, 대행사 보너스 제외'],
+    ['Amazon Ads', '수수료 0원 · 프로모션 적용 가능'],
+    ['Reddit Ads', '수수료 0원 · 프로모션 적용 가능'],
+    ['Apple Search Ads', '수수료 0원 · 프로모션 적용 가능'],
+    ['Yahoo DSP', '수수료 0원 · 프로모션 적용 가능'],
+    ['KT TOWNBOARD', '매체 할인 최대 14%'],
+    ['포커스미디어', '매체 할인 최대 14%'],
+    ['Unity Ads', '해외 결제 수수료 절감 5% · 보너스 3%'],
+    ['MEDIAMEET', '매체 할인 최대 14%'],
+  ]);
+  for (const page of [html, bonusHtml]) {
+    const section = page.match(/<section class="snap-section section-soft media-unified" id="media-benefits"[\s\S]*?<\/section>/)?.[0] || '';
+    const cards = [...section.matchAll(/<article class="media-connection-card"[^>]*>[\s\S]*?<\/article>/g)].map(match => match[0]);
+    assert.equal(cards.length, expectedDescriptions.size);
+    for (const [media, description] of expectedDescriptions) {
+      const card = cards.find(candidate => candidate.includes(`data-media="${media}"`)) || '';
+      assert.match(card, new RegExp(`<span>${description.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\\/span>`), `wrong benefit description for ${media}`);
+    }
+    assert.doesNotMatch(section, /해외 카드 결제 대신 인보이스 정산 가능|계정 조건에 맞는|적용 가능 여부 안내|집행 조건 상담/);
   }
   assert.match(benefitSection, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
   assert.match(benefitSection, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 공식 리워드, 대행사 보너스 지원<\/strong><\/article>/);
   assert.match(benefitSection, /<span>국내매체<\/span><strong>최대 17% 캐시백 · 보너스 최대 50%<\/strong><small>매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시<\/small>/);
   assert.doesNotMatch(benefitSection, /해외카드 결제 수수료 0원 \+ 리워드는 계약 시기 및 조건에 따라 달라집니다\.|LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다\./);
-  assert.doesNotMatch(descriptions.join('\n'), /해외 결제 수수료 절감 5%|보너스 [0-9]|리워드 최대 [0-9]|리베이트 월 최대 [0-9]|수수료 0원|할인 최대 [0-9]|국내 [123]위/);
+  assert.doesNotMatch(descriptions.join('\n'), /국내 [123]위|계약 별표 2·3 확인/);
 });
 
 test('Meta landing keeps contract-aligned platform reward ranges and avoids unsupported promises', () => {
