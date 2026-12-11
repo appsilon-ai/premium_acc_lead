@@ -4,7 +4,10 @@ import { readFile } from 'node:fs/promises';
 for (const page of ['meta', 'metabonus']) {
   test(`${page} overseas summary uses approved copy`, async () => {
     const html = await readFile(new URL(`../lp/${page}/index.html`, import.meta.url), 'utf8');
-    assert.ok(html.includes('<strong>카드 결제 비용 약 5.7% 절감 + 추가 리워드</strong><small>해외카드 결제 수수료 0원 + 리워드는 계약 시기 및 조건에 따라 달라집니다.</small>'));
+    assert.ok(html.includes('<span>해외매체 공통 혜택</span><strong>① 카드수수료 5.7~8.0% → 0%<br>② 공식 리워드, 대행사 보너스 지원</strong></article>'));
+    assert.ok(!html.includes('해외카드 결제 수수료 0원 + 리워드는 계약 시기 및 조건에 따라 달라집니다.'));
+    assert.ok(!html.includes('LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다.'));
+    assert.ok(html.includes('<img src="../../logos/media-cutout-v1/line.png" alt="LINE Ads Platform"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>인보이스 정산·광고 리워드, 대행사 보너스 제외</span>'));
     assert.ok(!html.includes('카드 결제 비용 약 5.7% 절감 예시 + 매체별 리워드'));
   });
 }
