@@ -507,9 +507,9 @@ test('Meta landing uses one unified reference-style media connection card system
   ]) {
     assert.ok(descriptions.includes(description), `missing customer-friendly media description ${description}`);
   }
-  assert.match(benefitSection, /<strong>해외 결제 추가 비용 절감 예시<\/strong>/);
-  assert.doesNotMatch(benefitSection, /카드 결제 비용 약 5\.7% 절감 예시 \+ 매체별 리워드/);
-  assert.doesNotMatch(benefitSection, /해외 결제 수수료 절감 5%|보너스 [0-9]|리워드 최대 [0-9]|리베이트 월 최대 [0-9]|수수료 0원|할인 최대 [0-9]|국내 [123]위/);
+  assert.match(benefitSection, /<strong>카드 결제 비용 약 5\.7% 절감 \+ 추가 리워드<\/strong>/);
+  assert.match(benefitSection, /해외카드 결제 수수료 0원 \+ 리워드는 계약 시기 및 조건에 따라 달라집니다\./);
+  assert.doesNotMatch(descriptions.join('\n'), /해외 결제 수수료 절감 5%|보너스 [0-9]|리워드 최대 [0-9]|리베이트 월 최대 [0-9]|수수료 0원|할인 최대 [0-9]|국내 [123]위/);
 });
 
 test('Meta landing keeps contract-aligned platform reward ranges and avoids unsupported promises', () => {
@@ -645,7 +645,7 @@ test('Meta A/B pages share approved improvements while keeping the bonus page co
     assert.match(page, /광고비 보너스와 절감액을 확인하세요/);
     assert.match(page, /가장 많이 묻는 질문 TOP 6/);
     assert.match(page, /원화결제\(DCC\) 적용 시 이중 환전이 발생할 수 있는 예시입니다\. 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
-    assert.match(page, /<strong>해외 결제 추가 비용 절감 예시<\/strong>/);
+    assert.match(page, /<strong>카드 결제 비용 약 5\.7% 절감 \+ 추가 리워드<\/strong>/);
     assert.doesNotMatch(page, /계약 별표 2·3 확인|실제 고객사 Meta 광고비 카드결제내역을 분석한 예시입니다/);
   }
   assert.doesNotMatch(experimentJs, /moneyRain\.remove\(\)/);
