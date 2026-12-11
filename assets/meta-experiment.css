@@ -27,7 +27,7 @@
 .testimonial-metric{color:#0b1220;font-size:15px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
 .testimonial-card blockquote{flex:1;margin:18px 0 20px;color:#334155;font-size:15px;font-weight:400;line-height:1.75;letter-spacing:-.012em;word-break:keep-all}
 .testimonial-card figcaption{display:flex;align-items:center;gap:8px;color:#556174;font-size:12px}
-.testimonial-avatar{width:44px;height:44px;flex:0 0 44px;border:1px solid #d3e0f0;border-radius:50%;background:#e8f1fb;box-shadow:0 8px 18px -14px rgba(9,31,68,.8);object-fit:cover;object-position:center}
+.testimonial-avatar{width:44px;height:44px;flex:0 0 44px;border:1px solid #d3e0f0;border-radius:50%;background:transparent;box-shadow:0 8px 18px -14px rgba(9,31,68,.8);object-fit:cover;object-position:center}
 .testimonial-company{color:#263449;font-size:13px;font-weight:600}
 .testimonial-card figcaption span::before{content:"·";margin-right:8px;color:#9aa8ba}
 .testimonial-card figcaption .testimonial-company::before{content:none}

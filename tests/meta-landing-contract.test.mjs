@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { inflateSync } from 'node:zlib';
 import vm from 'node:vm';
 
 const html = await readFile(new URL('../lp/meta/index.html', import.meta.url), 'utf8');
@@ -397,9 +398,9 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
     assert.equal((section.match(/class="testimonial-badges"/g) || []).length, 3);
     assert.equal((section.match(/class="testimonial-avatar"/g) || []).length, 3);
     assert.equal((section.match(/alt="" width="44" height="44" loading="lazy" decoding="async"/g) || []).length, 3);
-    assert.match(section, /src="\/lp\/meta\/assets\/testimonial-avatar-webtoon-v1\.png"/);
-    assert.match(section, /src="\/lp\/meta\/assets\/testimonial-avatar-entertainment-v1\.png"/);
-    assert.match(section, /src="\/lp\/meta\/assets\/testimonial-avatar-agency-v1\.png"/);
+    assert.match(section, /src="\/lp\/meta\/assets\/testimonial-avatar-webtoon-v2\.png"/);
+    assert.match(section, /src="\/lp\/meta\/assets\/testimonial-avatar-entertainment-v2\.png"/);
+    assert.match(section, /src="\/lp\/meta\/assets\/testimonial-avatar-agency-v2\.png"/);
     assert.match(section, /해외카드로만 광고비를 결제할 때는 매달 빠져나가는 수수료가 부담이었어요\./);
     assert.match(section, /인보이스로 바꾼 뒤 결제 부대비용이 월 약 6% 줄어서/);
     assert.match(section, /같은 고민이 있는 지인들에게도 추천하고 있습니다\./);
@@ -420,16 +421,76 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
   assert.match(experimentCss, /@media\(max-width:760px\)\{\.testimonial-grid\{grid-template-columns:1fr/);
   assert.match(experimentCss, /\.testimonial-badges span\{[^}]*border-radius:999px/);
   assert.match(experimentCss, /\.testimonial-card blockquote\{[^}]*font-weight:400/);
-  assert.match(experimentCss, /\.testimonial-avatar\{width:44px;height:44px;flex:0 0 44px;[^}]*border-radius:50%;[^}]*object-fit:cover/);
+  assert.match(experimentCss, /\.testimonial-avatar\{width:44px;height:44px;flex:0 0 44px;[^}]*border-radius:50%;background:transparent;[^}]*object-fit:cover/);
 });
 
-test('Customer testimonial avatars are valid transparent PNG files', async () => {
+function decodeRgbaPng(file) {
+  const width = file.readUInt32BE(16);
+  const height = file.readUInt32BE(20);
+  const chunks = [];
+  for (let offset = 8; offset < file.length;) {
+    const length = file.readUInt32BE(offset);
+    const type = file.toString('ascii', offset + 4, offset + 8);
+    if (type === 'IDAT') chunks.push(file.subarray(offset + 8, offset + 8 + length));
+    offset += length + 12;
+  }
+  const filtered = inflateSync(Buffer.concat(chunks));
+  const bytesPerPixel = 4;
+  const stride = width * bytesPerPixel;
+  const pixels = Buffer.alloc(stride * height);
+  let sourceOffset = 0;
+  const paeth = (left, up, upperLeft) => {
+    const prediction = left + up - upperLeft;
+    const leftDistance = Math.abs(prediction - left);
+    const upDistance = Math.abs(prediction - up);
+    const upperLeftDistance = Math.abs(prediction - upperLeft);
+    if (leftDistance <= upDistance && leftDistance <= upperLeftDistance) return left;
+    return upDistance <= upperLeftDistance ? up : upperLeft;
+  };
+  for (let y = 0; y < height; y += 1) {
+    const filter = filtered[sourceOffset];
+    sourceOffset += 1;
+    for (let x = 0; x < stride; x += 1) {
+      const raw = filtered[sourceOffset];
+      sourceOffset += 1;
+      const left = x >= bytesPerPixel ? pixels[(y * stride) + x - bytesPerPixel] : 0;
+      const up = y > 0 ? pixels[((y - 1) * stride) + x] : 0;
+      const upperLeft = y > 0 && x >= bytesPerPixel
+        ? pixels[((y - 1) * stride) + x - bytesPerPixel]
+        : 0;
+      const predictor = filter === 0 ? 0
+        : filter === 1 ? left
+          : filter === 2 ? up
+            : filter === 3 ? Math.floor((left + up) / 2)
+              : filter === 4 ? paeth(left, up, upperLeft)
+                : -1;
+      assert.notEqual(predictor, -1, `unsupported PNG filter ${filter}`);
+      pixels[(y * stride) + x] = (raw + predictor) & 0xff;
+    }
+  }
+  return { width, height, pixels, stride };
+}
+
+test('Customer testimonial avatars are normalized transparent PNG files', async () => {
   const assets = ['webtoon', 'entertainment', 'agency'];
   const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   for (const asset of assets) {
-    const file = await readFile(new URL(`../lp/meta/assets/testimonial-avatar-${asset}-v1.png`, import.meta.url));
+    const file = await readFile(new URL(`../lp/meta/assets/testimonial-avatar-${asset}-v2.png`, import.meta.url));
     assert.deepEqual(file.subarray(0, 8), pngSignature, `invalid testimonial avatar PNG for ${asset}`);
     assert.equal(file[25], 6, `testimonial avatar must retain RGBA transparency for ${asset}`);
+    const { width, height, pixels, stride } = decodeRgbaPng(file);
+    assert.equal(width, 256, `testimonial avatar width must be normalized for ${asset}`);
+    assert.equal(height, 256, `testimonial avatar height must be normalized for ${asset}`);
+    const alpha = [];
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) alpha.push(pixels[(y * stride) + (x * 4) + 3]);
+    }
+    assert.equal(Math.min(...alpha), 0, `testimonial avatar must include a transparent cutout for ${asset}`);
+    assert.equal(Math.max(...alpha), 255, `testimonial avatar must retain an opaque character for ${asset}`);
+    assert.ok(
+      Array.from({ length: width }, (_, x) => pixels[(x * 4) + 3]).every((value) => value === 0),
+      `testimonial avatar top edge must be fully transparent for ${asset}`,
+    );
   }
 });
 
@@ -710,7 +771,7 @@ test('Meta landing uses the contract-aligned Meta reward example and compact mob
 test('Meta A/B pages share approved improvements and show the requested comparison', () => {
   for (const page of [html, bonusHtml]) {
     assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-5/);
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-5/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-6/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시/);
