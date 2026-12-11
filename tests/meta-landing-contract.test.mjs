@@ -160,16 +160,16 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /property="og:locale" content="ko_KR"/);
   assert.match(html, /property="og:site_name" content="APPSILON OFFICIAL ADS"/);
   assert.match(html, /<title>Meta 광고비 카드 결제 비용·매체 리워드 무료 진단 \| APPSILON<\/title>/);
-  assert.match(html, /name="description" content="Meta 광고비 해외 카드 결제 비용 약 5\.7% 예시와 매체별 리워드 적용 가능성을 확인하고 무료 진단을 신청하세요\."/);
+  assert.match(html, /name="description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
   assert.match(html, /property="og:title" content="Meta 광고비 카드 결제 비용·매체 리워드 무료 진단 \| APPSILON"/);
-  assert.match(html, /property="og:description" content="Meta 광고비 해외 카드 결제 비용 약 5\.7% 예시와 매체별 리워드 적용 가능성을 확인하고 무료 진단을 신청하세요\."/);
+  assert.match(html, /property="og:description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
   assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
   assert.match(html, /property="og:image:alt" content="2027 매체비 절감과 보너스프로그램 2차 마감 안내"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /name="twitter:title" content="Meta 광고비 카드 결제 비용·매체 리워드 무료 진단 \| APPSILON"/);
-  assert.match(html, /name="twitter:description" content="Meta 광고비 해외 카드 결제 비용 약 5\.7% 예시와 매체별 리워드 적용 가능성을 확인하고 무료 진단을 신청하세요\."/);
+  assert.match(html, /name="twitter:description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
   assert.match(html, /<h1>Meta, Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비됩니다\.<\/h1>/);
   assert.doesNotMatch(html, /<p class="hero-proof-note">/);
   assert.doesNotMatch(html, /최대 8% 절감·보너스리워드 최대 10%는 별도 프로모션의 조건 충족 시 적용 가능 범위이며, 계약상 Meta 리워드 0\.5%~2\.7%와 별개입니다\. 실제 적용은 매체·계정·실적 구간과 계약 조건을 확인합니다\./);
@@ -538,7 +538,7 @@ test('Meta landing uses one unified reference-style media connection card system
   }
   assert.match(benefitSection, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
   assert.match(benefitSection, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 공식 리워드, 대행사 보너스 지원<\/strong><\/article>/);
-  assert.match(benefitSection, /<span>국내매체<\/span><strong>최대 17% 캐시백 · 보너스 최대 50%<\/strong><small>매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용 시<\/small>/);
+  assert.match(benefitSection, /<span>국내매체<\/span><strong>최대 17% 캐시백 · 보너스 최대 50%<\/strong><small>매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시<\/small>/);
   assert.doesNotMatch(benefitSection, /해외카드 결제 수수료 0원 \+ 리워드는 계약 시기 및 조건에 따라 달라집니다\.|LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다\./);
   assert.doesNotMatch(descriptions.join('\n'), /해외 결제 수수료 절감 5%|보너스 [0-9]|리워드 최대 [0-9]|리베이트 월 최대 [0-9]|수수료 0원|할인 최대 [0-9]|국내 [123]위/);
 });
@@ -655,7 +655,7 @@ test('Meta A/B pages share approved improvements and show the requested comparis
     assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-3/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
-    assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용 시/);
+    assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시/);
     assert.match(page, /<b>99%<\/b><span>3년\+ 재계약 신청률<\/span>/);
     assert.match(page, /const duration=1600/);
     assert.equal((page.match(/>선택<\/button>/g) || []).length, 21);
@@ -680,7 +680,7 @@ test('Meta A/B pages share approved improvements and show the requested comparis
     assert.match(page, /원화결제\(DCC\)가 적용될 때 비용이 늘어나는 시뮬레이션입니다\. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
     assert.match(page, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
     assert.match(page, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 공식 리워드, 대행사 보너스 지원<\/strong><\/article>/);
-    assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용 시/);
+    assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시/);
     assert.match(page, /인보이스 정산·광고 리워드, 대행사 보너스 제외/);
     assert.doesNotMatch(page, /계약 별표 2·3 확인|실제 고객사 Meta 광고비 카드결제내역을 분석한 예시입니다/);
   }
@@ -701,6 +701,9 @@ test('Meta A/B pages share approved improvements and show the requested comparis
   assert.match(html, /실험 배정: '\+\(window\.metaLandingExperiment\?\.variant\|\|'none'\)/);
   assert.match(bonusHtml, /실험 배정: '\+\(window\.metaLandingExperiment\?\.variant\|\|'none'\)/);
   assert.match(experimentJs, /const experimentId='meta_bonus_v1'/);
+  assert.match(experimentJs, /:'Meta, Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비됩니다\.'/);
+  assert.doesNotMatch(experimentJs, /Meta 광고비를 카드로 내면, 예시 기준 매달 약 5\.7%가 더 나갑니다/);
+  assert.equal((html.match(/Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\./g) || []).length, 3);
   assert.match(experimentJs, /const cookieName='meta_lp_variant_v1'/);
   assert.match(experimentJs, /crypto\.getRandomValues/);
   assert.match(experimentJs, /let newlyAssigned=false/);
