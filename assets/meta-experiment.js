@@ -55,17 +55,12 @@
       const section=document.getElementById(id);
       if(section){section.hidden=true;section.setAttribute('aria-hidden','true')}
     });
-    if(isBonus){
-      const structure=document.getElementById('structure');
-      if(structure){structure.hidden=true;structure.setAttribute('aria-hidden','true')}
-    }
-
     const heroPretitle=document.querySelector('.hero-pretitle');
     if(heroPretitle)heroPretitle.remove();
     const heroTitle=document.querySelector('.hero h1');
     if(heroTitle){
       heroTitle.textContent=isBonus
-        ?'해외매체 광고비에 숨겨진 해외결제 비용, 최대 약 5.7% 더 내고 쓰실건가요?'
+        ?'해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요?'
         :'Meta 광고비를 카드로 내면, 예시 기준 매달 약 5.7%가 더 나갑니다.';
       const subtitle=heroTitle.nextElementSibling?.classList.contains('hero-subtitle')
         ? heroTitle.nextElementSibling

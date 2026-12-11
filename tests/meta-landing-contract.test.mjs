@@ -316,9 +316,10 @@ test('Meta landing keeps a visual credit-card receipt example', () => {
   assert.match(html, /moneyObserver\.observe\(document\.getElementById\('calculator'\)\)/);
   assert.match(html, /Meta, Google 해외매체 광고비 결제내역/);
   assert.match(html, /해외매체 카드결제 = <em>5~8% 손실<\/em>/);
-  assert.match(html, /카드\/신용카드 광고비 해외결제 영수증 항목 발췌 예시/);
+  assert.match(html, /카드\/신용카드 광고비 해외결제 비용 구성 예시/);
   assert.match(html, /data-receipt-dcc/);
-  assert.match(html, /DCC 환율 가산·처리 비용 8%<\/span><strong>\+₩8,000,000/);
+  assert.match(html, /DCC 원화결제 비용 시뮬레이션/);
+  assert.match(html, /DCC 적용 가정 8%<\/span><strong>\+₩8,000,000/);
   assert.match(html, /₩108,000,000/);
   assert.match(html, /최종 청구 금액/);
   assert.match(html, /해외 광고비 카드 이용 명세/);
@@ -331,7 +332,7 @@ test('Meta landing keeps a visual credit-card receipt example', () => {
   }
   assert.match(html, /\.receipt-stage \.receipt\{[^}]*-webkit-mask:radial-gradient/);
   assert.match(html, /파트너 계정 대비 월 추가 비용/);
-  assert.match(html, /원화결제\(DCC\) 적용 시 이중 환전이 발생할 수 있는 예시입니다\. 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
+  assert.match(html, /원화결제\(DCC\)가 적용될 때 비용이 늘어나는 시뮬레이션입니다\. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
   assert.doesNotMatch(html, /카드 결제 추가 비용<\/span><strong>월 ₩5,400,000/);
   assert.doesNotMatch(html, /월 ₩5,400,000|연간 ₩64,800,000/);
   assert.match(html, /\.receipt-network-logos img,\.receipt-network-logos img\[alt="American Express"\]\{[^}]*height:20px[^}]*background:transparent[^}]*mix-blend-mode:normal/);
@@ -356,8 +357,8 @@ test('Meta landing keeps a visual credit-card receipt example', () => {
   assert.match(html, /\.receipt-row\.total\{padding:14px 16px\}/);
 });
 
-test('Meta receipt rows reconcile to the disclosed example total on both A/B pages', () => {
-  const disclosure = '원화결제(DCC) 적용 시 이중 환전이 발생할 수 있는 예시입니다. 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다.';
+test('Meta receipt rows and DCC simulation reconcile to their disclosed totals on both A/B pages', () => {
+  const disclosure = '원화결제(DCC)가 적용될 때 비용이 늘어나는 시뮬레이션입니다. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다.';
   for (const page of [html, bonusHtml]) {
     const receipt = page.match(/<article class="receipt" data-receipt-example[\s\S]*?<\/article>/)?.[0] || '';
     const lossRows = [...receipt.matchAll(/<div class="receipt-row loss">[\s\S]*?data-countup="([0-9]+)"/g)].map(match => Number(match[1]));
@@ -367,6 +368,14 @@ test('Meta receipt rows reconcile to the disclosed example total on both A/B pag
     const totalAmount = Number(receipt.match(/class="receipt-row total"[\s\S]*?data-countup="([0-9]+)"/)?.[1]);
     assert.equal(approvedAmount + 5400000, totalAmount);
     assert.equal(totalAmount, 105400000);
+    const dcc = page.match(/<article class="receipt receipt-dcc" data-receipt-dcc[\s\S]*?<\/article>/)?.[0] || '';
+    const dccApprovedAmount = Number(dcc.match(/해외매체 광고비 승인 금액<\/span><strong>₩([0-9,]+)/)?.[1].replaceAll(',', ''));
+    const dccCost = Number(dcc.match(/DCC 적용 가정 8%<\/span><strong>\+₩([0-9,]+)/)?.[1].replaceAll(',', ''));
+    const dccTotal = Number(dcc.match(/class="receipt-row total"[\s\S]*?<strong>₩([0-9,]+)/)?.[1].replaceAll(',', ''));
+    assert.equal(dccApprovedAmount, 100000000);
+    assert.equal(dccCost, 8000000);
+    assert.equal(dccApprovedAmount + dccCost, dccTotal);
+    assert.equal(dccTotal, 108000000);
     assert.ok(page.includes(disclosure));
   }
 });
@@ -618,10 +627,10 @@ test('Meta landing uses the contract-aligned Meta reward example and compact mob
   assert.match(html, /snap-section:not\(\.hero\):not\(\.apply\)\{min-height:auto/);
 });
 
-test('Meta A/B pages share approved improvements while keeping the bonus page compact', () => {
+test('Meta A/B pages share approved improvements and show the requested comparison', () => {
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-1/);
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-1/);
+    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-2/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-2/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /서로 다른 조건별 혜택/);
@@ -631,20 +640,20 @@ test('Meta A/B pages share approved improvements while keeping the bonus page co
   }
 
   assert.match(html, /Meta 광고비를 카드로 내면, 예시 기준 매달 약 5\.7%가 더 나갑니다/);
-  assert.match(bonusHtml, /해외매체 광고비에 숨겨진 해외결제 비용, 최대 약 5\.7% 더 내고 쓰실건가요\?/);
+  assert.match(bonusHtml, /해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요\?/);
   assert.match(bonusHtml, /<p class="hero-subtitle hero-subtitle-underline">못 챙긴 보너스도 신청하세요<\/p>/);
-  assert.match(experimentJs, /\?'해외매체 광고비에 숨겨진 해외결제 비용, 최대 약 5\.7% 더 내고 쓰실건가요\?'/);
+  assert.match(experimentJs, /\?'해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요\?'/);
   assert.match(experimentJs, /\?'못 챙긴 보너스도 신청하세요'/);
   assert.match(experimentCss, /\.hero-subtitle-underline\{[^}]*text-decoration:underline[^}]*text-underline-offset:6px/);
   for (const page of [html, bonusHtml]) {
     assert.match(page, /<div class="money-rain" id="money-rain-receipt" aria-hidden="true"><\/div>/);
     assert.match(page, /해외매체 카드결제 = <em>5~8% 손실<\/em>/);
     assert.match(page, /data-receipt-dcc/);
-    assert.match(page, /DCC 환율 가산·처리 비용 8%/);
+    assert.match(page, /DCC 적용 가정 8%/);
     assert.match(page, /카드계정 vs 대행사인보이스/);
     assert.match(page, /광고비 보너스와 절감액을 확인하세요/);
     assert.match(page, /가장 많이 묻는 질문 TOP 6/);
-    assert.match(page, /원화결제\(DCC\) 적용 시 이중 환전이 발생할 수 있는 예시입니다\. 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
+    assert.match(page, /원화결제\(DCC\)가 적용될 때 비용이 늘어나는 시뮬레이션입니다\. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
     assert.match(page, /<strong>카드 결제 비용 약 5\.7% 절감 \+ 추가 리워드<\/strong>/);
     assert.doesNotMatch(page, /계약 별표 2·3 확인|실제 고객사 Meta 광고비 카드결제내역을 분석한 예시입니다/);
   }
@@ -675,9 +684,9 @@ test('Meta A/B pages share approved improvements while keeping the bonus page co
   assert.match(experimentJs, /push\('lp_scroll_depth'/);
   assert.match(experimentJs, /push\('lp_engaged_time'/);
   assert.match(experimentJs, /push\('lp_calculator_interaction'/);
-  assert.match(experimentJs, /if\(isBonus\)[\s\S]*?getElementById\('structure'\)/);
+  assert.doesNotMatch(experimentJs, /getElementById\('structure'\)[\s\S]*?structure\.hidden=true/);
   assert.match(experimentJs, /\[3,5,7,8,10,11\]/);
-  assert.match(experimentCss, /html\.meta-bonus #structure\[hidden\]/);
+  assert.doesNotMatch(experimentCss, /meta-bonus #structure\[hidden\]/);
   assert.match(experimentCss, /\.faq details\[hidden\]/);
 
   const mediaLogoSources = page => [...page.matchAll(/<div class="media-connection-logo"><img src="([^"]+)"/g)].map(match => match[1]);

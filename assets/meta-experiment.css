@@ -1,4 +1,4 @@
-#media[hidden],#case[hidden],html.meta-bonus #structure[hidden],.faq details[hidden]{display:none!important}
+#media[hidden],#case[hidden],.faq details[hidden]{display:none!important}
 #structure .payment-flow,#structure .benefit-grid{display:none!important}
 .hero-subtitle{max-width:620px;margin:0;color:#c9d6e9;font-size:17px;line-height:1.7;word-break:keep-all}
 .hero-subtitle-underline{display:inline-block;width:fit-content;text-decoration:underline;text-decoration-color:#69a7ff;text-decoration-thickness:2px;text-underline-offset:6px}
