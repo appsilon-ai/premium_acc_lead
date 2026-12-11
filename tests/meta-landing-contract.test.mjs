@@ -651,6 +651,8 @@ test('Meta A/B pages share approved improvements and show the requested comparis
     assert.match(page, /data-receipt-dcc/);
     assert.match(page, /DCC 적용 가정 8%/);
     assert.match(page, /카드계정 vs 대행사인보이스/);
+    assert.match(page, /<div class="bad">5~8% 발생<\/div>/);
+    assert.doesNotMatch(page, /4~7%대 발생/);
     assert.match(page, /광고비 보너스와 절감액을 확인하세요/);
     assert.match(page, /가장 많이 묻는 질문 TOP 6/);
     assert.match(page, /원화결제\(DCC\)가 적용될 때 비용이 늘어나는 시뮬레이션입니다\. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
