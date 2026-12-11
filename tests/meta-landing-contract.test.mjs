@@ -248,7 +248,7 @@ test('Partner invoice payment stability lists prepaid and conditional postpaid o
 });
 
 test('Meta landing uses natural scrolling, calm reveal motion, and a right-edge vertical progress line', () => {
-  assert.equal((html.match(/class="snap-section/g) || []).length, 8);
+  assert.equal((html.match(/class="snap-section/g) || []).length, 9);
   assert.match(html, /class="page-progress"/);
   assert.match(html, /\.page-progress\{position:fixed;[^}]*inset:0 0 0 auto;[^}]*width:3px;[^}]*height:100dvh/);
   assert.match(html, /\.page-progress>span\{[^}]*transform:scaleY\(0\);[^}]*transform-origin:top/);
@@ -378,6 +378,25 @@ test('Meta receipt rows and DCC simulation reconcile to their disclosed totals o
     assert.equal(dccTotal, 108000000);
     assert.ok(page.includes(disclosure));
   }
+});
+
+test('Meta A/B pages show the same evidence-qualified invoice-account testimonials', () => {
+  const testimonialSections = [html, bonusHtml].map(page => page.match(/<section class="snap-section testimonial-section" id="testimonials"[\s\S]*?<\/section>/)?.[0] || '');
+  assert.equal(testimonialSections[0], testimonialSections[1]);
+  for (const section of testimonialSections) {
+    assert.equal((section.match(/class="testimonial-card"/g) || []).length, 3);
+    assert.match(section, /인보이스 계정, 고객사는 이렇게 체감했습니다/);
+    assert.match(section, /인보이스 전환 후 결제 부대비용을 월 약 6% 줄였습니다\. 업계 지인에게도 추천하고 있어요\./);
+    assert.match(section, /CPM이 이전 카드 계정 대비 약 12% 낮아졌습니다\. 계정뿐 아니라 소재·입찰·측정·결제 구조를 함께 정비한 결과/);
+    assert.match(section, /벌써 3년째 이용 중입니다\. Meta 운영 경험이 있는 담당자의 지원/);
+    assert.match(section, /L웹툰 회사[\s\S]*J 마케팅팀장/);
+    assert.match(section, /P엔터테인먼트 회사[\s\S]*M 대표/);
+    assert.match(section, /S광고대행사[\s\S]*J 대표/);
+    assert.match(section, /고객별 결과는 업종·예산·집행 시기·운영 조건에 따라 달라질 수 있습니다\./);
+    assert.doesNotMatch(section, /업계 제인|계정 신뢰도 티어/);
+  }
+  assert.match(experimentCss, /\.testimonial-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(experimentCss, /@media\(max-width:760px\)\{\.testimonial-grid\{grid-template-columns:1fr/);
 });
 
 test('Meta landing renders the complete media list with image assets', () => {
@@ -629,8 +648,8 @@ test('Meta landing uses the contract-aligned Meta reward example and compact mob
 
 test('Meta A/B pages share approved improvements and show the requested comparison', () => {
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-2/);
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-2/);
+    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-3/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-3/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /서로 다른 조건별 혜택/);
