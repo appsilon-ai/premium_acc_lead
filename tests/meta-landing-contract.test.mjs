@@ -524,10 +524,10 @@ test('Meta landing uses one unified reference-style media connection card system
     ['Meta', '5% 이상 절감 · 리워드 최대 2.7%'],
     ['Google Ads', '5% 이상 절감 · 보너스 조건부'],
     ['TikTok', '5% 이상 절감 · 리워드 5.5~9.5%'],
-    ['NAVER', '매체 보너스 최대 15%'],
-    ['Kakao', '매체 보너스 최대 15%'],
+    ['NAVER', '매체 보너스 최대 14.25%'],
+    ['Kakao', '매체 보너스 최대 14.25%'],
     ['Toss Ads', '매체 리베이트 월 최대 17%'],
-    ['당근', '매체 보너스 최대 12%'],
+    ['당근', '매체 보너스 최대 13%'],
     ['X (구 Twitter)', '5% 이상 절감 · 보너스 조건부'],
     ['LinkedIn Ads', '5% 이상 절감 · 프로모션 조건부'],
     ['Pinterest', '5% 이상 절감 · 보너스 조건부'],
@@ -558,7 +558,7 @@ test('Meta landing uses one unified reference-style media connection card system
   assert.match(benefitSection, /<span>국내매체<\/span><strong>최대 17% 캐시백 · 보너스 최대 50%<\/strong><small>매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시<\/small>/);
   assert.doesNotMatch(benefitSection, /해외카드 결제 수수료 0원 \+ 리워드는 계약 시기 및 조건에 따라 달라집니다\.|LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다\./);
   assert.doesNotMatch(descriptions.join('\n'), /국내 [123]위|계약 별표 2·3 확인/);
-  assert.doesNotMatch(descriptions.join('\n'), /보너스 2%|보너스 3%|보너스 4~7%|리워드 최대 9%(?!\.)/);
+  assert.doesNotMatch(descriptions.join('\n'), /보너스 2%|보너스 3%|보너스 4~7%|리워드 최대 9%(?!\.)|매체 보너스 최대 15%|매체 보너스 최대 12%/);
 });
 
 test('Meta landing keeps contract-aligned platform reward ranges and avoids unsupported promises', () => {
