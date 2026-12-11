@@ -665,6 +665,12 @@ test('Meta landing uses the contract-aligned Meta reward example and compact mob
   assert.doesNotMatch(html, /시뮬레이션 예시이며 수수료 절감액은 보수적 5% 기준/);
   assert.match(html, /html\{scroll-snap-type:none/);
   assert.match(html, /snap-section:not\(\.hero\):not\(\.apply\)\{min-height:auto/);
+  assert.match(html, /<div class="hero-savings-lower">[\s\S]*?<div class="quick-budgets"[\s\S]*?<div class="hero-savings-result"/);
+  assert.match(html, /\.hero-savings-lower\{display:contents\}/);
+  assert.match(html, /@media\(max-width:640px\)\{\.hero-savings-lower\{[^}]*display:grid[^}]*grid-template-columns:minmax\([^}]+minmax\(0,[^}]+\}/);
+  assert.match(html, /\.hero-savings-lower \.quick-budgets\{[^}]*grid-template-columns:1fr[^}]*margin-top:0/);
+  assert.match(html, /\.hero-savings-lower \.hero-savings-result\{[^}]*margin-top:0/);
+  assert.match(html, /\.hero-savings-lower \.chip\{min-height:44px/);
 });
 
 test('Meta A/B pages share approved improvements and show the requested comparison', () => {
