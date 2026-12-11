@@ -8,7 +8,7 @@
 .result-conditions{margin-top:8px;color:#bed3f2;font-size:11px}
 .result-conditions summary{cursor:pointer;font-weight:800}
 .result-conditions p{margin:7px 0 0;line-height:1.5}
-.comparison-row>*{word-break:keep-all}
+.comparison-row>*{word-break:keep-all;white-space:nowrap}
 .proof span,.result-disclaimer{font-size:max(12px,1em)}
 .footer-meta .contact-mail{margin-top:18px;padding-top:18px;border-top:1px solid #dce4ef}
 .media-benefit-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px}
@@ -23,5 +23,5 @@ html.meta-bonus .bonus-form-field{display:grid;align-content:start;gap:6px;min-w
 html.meta-bonus .bonus-form-field:last-child:nth-child(odd){grid-column:1/-1}
 html.meta-bonus .bonus-field-label{font-size:13px;font-weight:850;line-height:1.35;letter-spacing:-.01em}
 html.meta-bonus .bonus-form-field .consent-note,html.meta-bonus .bonus-form-field .submit,html.meta-bonus .bonus-form-field .form-note{grid-column:1/-1}
-@media(max-width:640px){.media-benefit-summary{grid-template-columns:1fr;gap:8px}.media-benefit-summary article{padding:14px 15px}.media-benefit-summary strong{font-size:15px}.hero-cta-row{display:none}.hero-subtitle{font-size:15px}.hero-savings-total{align-items:flex-start;flex-direction:column}.hero-savings-total strong{font-size:clamp(27px,9vw,42px)}.receipt-stage-head h2{font-size:clamp(18px,5.7vw,22px)!important;line-height:1.3!important;white-space:nowrap}.receipt-stage-head h2 em{white-space:nowrap}}
+@media(max-width:640px){.media-benefit-summary{grid-template-columns:1fr;gap:8px}.media-benefit-summary article{padding:14px 15px}.media-benefit-summary strong{font-size:15px}.hero-cta-row{display:none}.hero-subtitle{font-size:15px}.hero-savings-total{align-items:flex-start;flex-direction:column}.hero-savings-total strong{font-size:clamp(27px,9vw,42px)}.receipt-stage-head h2{font-size:clamp(18px,5.7vw,22px)!important;line-height:1.3!important;white-space:normal}.receipt-stage-head h2 em{white-space:nowrap}}
 @media(max-width:640px){html.meta-bonus .bonus-form-step{min-height:510px}html.meta-bonus .bonus-form-fields{grid-template-columns:1fr;gap:10px}html.meta-bonus .bonus-form-field:last-child:nth-child(odd){grid-column:auto}html.meta-bonus .bonus-field-label{font-size:12px}}

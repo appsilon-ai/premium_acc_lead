@@ -94,7 +94,7 @@
     const rewardLabel=document.querySelector('.hero-savings-result>div:first-child+div span');
     if(rewardLabel)rewardLabel.textContent='Meta 리워드 (연, 2.7% 최상위 구간 가정)';
     const totalLabel=document.querySelector('.hero-savings-total>span');
-    if(totalLabel)totalLabel.innerHTML='연간 예상 혜택 최대 <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치</small>';
+    if(totalLabel)totalLabel.innerHTML='절감액+보너스 (연간) <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치</small>';
     const disclaimer=document.querySelector('.result-disclaimer');
     if(disclaimer){
       const original=disclaimer.textContent;
@@ -102,12 +102,11 @@
       details.className='result-conditions';
       details.innerHTML='<summary>조건 자세히</summary><p></p>';
       details.querySelector('p').textContent=original;
-      disclaimer.textContent='이용료·세팅비·VAT 차감 전 예시입니다. 정확한 금액은 무료 진단에서 알려 드립니다.';
-      disclaimer.after(details);
+      disclaimer.replaceWith(details);
     }
 
     const receiptTitle=document.querySelector('.receipt-stage-head h2');
-    if(receiptTitle)receiptTitle.innerHTML='해외매체 광고비 카드결제 =<br><em>돈 새는 구멍</em>';
+    if(receiptTitle)receiptTitle.innerHTML='해외매체 카드결제 = <em>5~8% 손실</em>';
 
     const mediaTabs=document.querySelector('.media-catalog-tabs');
     if(mediaTabs){
@@ -118,15 +117,17 @@
     }
 
     const structureHead=document.querySelector('#structure .section-head');
-    if(structureHead)structureHead.innerHTML='<h2>카드 결제 vs 파트너 인보이스</h2><p>해외 카드 결제 비용과 운영 조건을 한 표에서 비교하세요.</p>';
+    if(structureHead)structureHead.innerHTML='<h2>카드계정 vs 대행사인보이스</h2><p>해외 카드 결제 비용과 운영 조건을 한 표에서 비교하세요.</p>';
 
     const applyPoints=document.querySelector('.apply-points');
     if(applyPoints)applyPoints.innerHTML='<span class="apply-point">연간 절감 가능액</span><span class="apply-point">받을 수 있는 리워드</span><span class="apply-point">평일 24시간 안에 연락</span>';
     const diagnosisSummary=document.querySelector('.diagnosis-summary');
     if(diagnosisSummary)diagnosisSummary.remove();
 
+    const faqTitle=document.querySelector('.faq-intro h2');
+    if(faqTitle)faqTitle.textContent='가장 많이 묻는 질문 TOP 6';
     const faqIntro=document.querySelector('.faq-intro p');
-    if(faqIntro)faqIntro.textContent='실제 상담에서 반복된 핵심 6개 질문을 최신 계약 기준으로 정리했습니다.';
+    if(faqIntro)faqIntro.remove();
     const faqItems=[...document.querySelectorAll('.faq details')];
     const conciseFaqAnswers={
       0:'아니요, 계정을 팔거나 넘기는 구조는 아닙니다. 계약 기간 동안 고객사만 쓰는 전용 계정을 발급해 드리고, 소유권은 APPSILON 또는 매체에 있습니다. 계약이 끝나면 옮길 수 있는 데이터는 이관하거나 내보낼 수 있도록 도와드려요.',
