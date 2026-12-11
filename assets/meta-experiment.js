@@ -61,7 +61,7 @@
     if(heroTitle){
       heroTitle.textContent=isBonus
         ?'해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요?'
-        :'Meta 광고비를 카드로 내면, 예시 기준 매달 약 5.7%가 더 나갑니다.';
+        :'Meta, Google 해외매체 카드결제 수수료로 최소 5.4%가 낭비됩니다.';
       const subtitle=heroTitle.nextElementSibling?.classList.contains('hero-subtitle')
         ? heroTitle.nextElementSibling
         : document.createElement('p');
