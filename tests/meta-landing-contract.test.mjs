@@ -393,15 +393,21 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
     assert.match(section, /<h3>광고비용 개선<\/h3><div class="testimonial-badges"><span>인보이스<\/span><span>최적화<\/span><\/div>/);
     assert.match(section, /<h3>장기 보너스 전문 지원<\/h3><div class="testimonial-badges"><span>인보이스<\/span><span>리워드<\/span><\/div>/);
     assert.equal((section.match(/class="testimonial-badges"/g) || []).length, 3);
-    assert.match(section, /인보이스 전환 후 결제 부대비용을 월 약 6% 줄였습니다\. 업계 지인에게도 추천하고 있어요\./);
-    assert.match(section, /CPM이 이전 카드 계정 대비 약 12% 낮아졌습니다\. 계정뿐 아니라 소재·입찰·측정·결제 구조를 함께 정비한 결과/);
-    assert.match(section, /벌써 3년째 이용 중입니다\. Meta 운영 경험이 있는 담당자의 지원/);
+    assert.match(section, /해외카드로만 광고비를 결제할 때는 매달 빠져나가는 수수료가 부담이었어요\./);
+    assert.match(section, /인보이스로 바꾼 뒤 결제 부대비용이 월 약 6% 줄어서/);
+    assert.match(section, /같은 고민이 있는 지인들에게도 추천하고 있습니다\./);
+    assert.match(section, /class="testimonial-metric">월 1,500만 원\+ 절감<\/span>/);
+    assert.match(section, /매월 광고비를 3억 원 이상 집행하는데/);
+    assert.match(section, /해외카드 결제로 나가던 비용을 매달 1,500만 원 이상 아끼고 있어요\./);
+    assert.match(section, /CPM이 이전 카드 계정 대비 약 12% 낮아졌습니다\./);
+    assert.match(section, /3년째 이용하면서 가장 만족한 점은 필요할 때 Meta 운영 경험이 있는 담당자에게 도움을 받을 수 있다는 거예요\./);
+    assert.match(section, /조건에 맞는 리워드까지 함께 챙길 수 있어 저희 고객사에도 계속 권하고 있습니다\./);
     assert.match(section, /L웹툰 회사[\s\S]*J 마케팅팀장/);
     assert.match(section, /P엔터테인먼트 회사[\s\S]*M 대표/);
     assert.match(section, /S광고대행사[\s\S]*J 대표/);
     assert.match(section, /당사 광고대행 고객사 인보이스 전환율 <strong>100%<\/strong>/);
     assert.doesNotMatch(section, /고객별 결과는 업종·예산·집행 시기·운영 조건에 따라 달라질 수 있습니다\./);
-    assert.doesNotMatch(section, /업계 제인|계정 신뢰도 티어/);
+    assert.doesNotMatch(section, /선택지가 없어 해외카드로만 결제했는데|CPM 약 12% 개선<\/span>|전환 2개월 후 CPM이|벌써 3년째 이용 중입니다|조건에 맞는 보너스까지 함께 받을 수 있어 당사 고객사에도 권장|업계 제인|계정 신뢰도 티어/);
   }
   assert.match(experimentCss, /\.testimonial-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(experimentCss, /@media\(max-width:760px\)\{\.testimonial-grid\{grid-template-columns:1fr/);
