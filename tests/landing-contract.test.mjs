@@ -81,6 +81,51 @@ test('four-step process uses WAI-ARIA tabs and intrinsic image dimensions', () =
   assert.match(homeStoryCss, /html\{scroll-behavior:auto\}/);
 });
 
+test('renewal compresses repeated explanations into accessible tab interfaces', () => {
+  for (const selector of ['.card-statement-wrap', '.fee-flow-explainer', '.other-cards-warning']) {
+    assert.ok(homeStoryJs.includes(`section.querySelector('${selector}')`), `missing fee panel ${selector}`);
+  }
+  for (const label of ['실제 청구 내역', '수수료 발생 단계', '카드사별 차이']) {
+    assert.ok(homeStoryJs.includes(label), `missing fee tab ${label}`);
+  }
+  assert.match(homeStoryJs, /tablist\.setAttribute\('role', 'tablist'\)/);
+  assert.match(homeStoryJs, /panels\[tabIndex\]\.hidden = !selected/);
+  assert.match(homeStoryJs, /setupSolutionTabs\(\)/);
+  assert.match(homeStoryJs, /setupReceiptDisclosure\(\)/);
+  assert.match(homeStoryJs, /details\.hidden = true/);
+  assert.match(homeStoryJs, /button\.setAttribute\('aria-controls', details\.id\)/);
+  assert.match(homeStoryCss, /#fee-truth \[data-fee-panel\]\[hidden\]\{display:none!important\}/);
+  assert.match(homeStoryCss, /#how \.sfb\[data-solution-panel\]\[hidden\]\{display:none!important\}/);
+  assert.ok(homeStoryCss.includes('.media-detail:target{scroll-margin-top:calc(var(--home-story-top) + 76px)}'));
+  assert.match(homeStoryCss, /#fee-truth \[data-fee-panel\][\s\S]*?#how \.sfb\[data-solution-panel\][\s\S]*?animation:none!important/);
+});
+
+test('benefits and supported media use reusable keyboard-friendly horizontal sliders', () => {
+  for (const selector of ['.meta-benefit-grid', '.media-logos-grid', '.media-detail-grid']) {
+    assert.ok(homeStoryJs.includes(`document.querySelector('${selector}')`), `missing slider ${selector}`);
+  }
+  assert.match(homeStoryJs, /track\.scrollTo\(\{ left: Math\.max\(0, item\.offsetLeft - firstOffset\), behavior: reduceMotion \? 'auto' : 'smooth' \}\)/);
+  assert.match(homeStoryJs, /track\.tabIndex = 0/);
+  assert.match(homeStoryJs, /item\.matches\('a,button'\)/);
+  assert.match(homeStoryJs, /item\.setAttribute\('aria-roledescription', '슬라이드'\)/);
+  assert.match(homeStoryJs, /function getStops\(\)/);
+  assert.match(homeStoryJs, /event\.key !== 'ArrowLeft' && event\.key !== 'ArrowRight'/);
+  assert.match(homeStoryJs, /mediaSlider\.items\.findIndex/);
+  assert.match(homeStoryCss, /scroll-snap-type:x mandatory/);
+  assert.match(homeStoryCss, /\.renew-slider-button:focus-visible/);
+});
+
+test('long comparison is progressive disclosure and conversion markup is explicit', () => {
+  assert.match(homeStoryJs, /button\.className = 'compare-disclosure'/);
+  assert.match(homeStoryJs, /button\.setAttribute\('aria-expanded', 'false'\)/);
+  assert.match(homeStoryJs, /section\.classList\.toggle\('is-expanded'\)/);
+  assert.match(homeStoryCss, /\.home-story-enhanced \.compare:not\(\.is-expanded\) \.cmp-wrap/);
+  assert.match(html, /<form class="lead" id="lead-form" data-form-type="consultation"/);
+  assert.match(html, /id="cta-hero"[^>]*data-cta-position="hero_apply"/);
+  assert.match(html, /id="cta-sticky-mobile"[^>]*data-cta-position="sticky_mobile"/);
+  assert.match(html, /const locationName = el\.dataset\.ctaPosition \|\|/);
+});
+
 test('trust footer exposes verified operator and working policy destinations', () => {
   for (const copy of ['앱실론코퍼레이션(주)', '810-81-01685', '2021-서울강남-04074', '평일 09:00–18:00', '서울 강남구 역삼로 136길, 6층 (신명빌딩)']) {
     assert.ok(html.includes(copy), `missing verified footer copy: ${copy}`);
