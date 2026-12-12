@@ -91,8 +91,12 @@ test('renewal compresses repeated explanations into accessible tab interfaces', 
   assert.match(homeStoryJs, /tablist\.setAttribute\('role', 'tablist'\)/);
   assert.match(homeStoryJs, /panels\[tabIndex\]\.hidden = !selected/);
   assert.match(homeStoryJs, /setupSolutionTabs\(\)/);
+  assert.match(homeStoryJs, /setupReceiptDisclosure\(\)/);
+  assert.match(homeStoryJs, /details\.hidden = true/);
+  assert.match(homeStoryJs, /button\.setAttribute\('aria-controls', details\.id\)/);
   assert.match(homeStoryCss, /#fee-truth \[data-fee-panel\]\[hidden\]\{display:none!important\}/);
   assert.match(homeStoryCss, /#how \.sfb\[data-solution-panel\]\[hidden\]\{display:none!important\}/);
+  assert.match(homeStoryCss, /#fee-truth \[data-fee-panel\][\s\S]*?#how \.sfb\[data-solution-panel\][\s\S]*?animation:none!important/);
 });
 
 test('benefits and supported media use reusable keyboard-friendly horizontal sliders', () => {
@@ -101,6 +105,9 @@ test('benefits and supported media use reusable keyboard-friendly horizontal sli
   }
   assert.match(homeStoryJs, /track\.scrollTo\(\{ left: Math\.max\(0, item\.offsetLeft - firstOffset\), behavior: reduceMotion \? 'auto' : 'smooth' \}\)/);
   assert.match(homeStoryJs, /track\.tabIndex = 0/);
+  assert.match(homeStoryJs, /item\.matches\('a,button'\)/);
+  assert.match(homeStoryJs, /item\.setAttribute\('aria-roledescription', '슬라이드'\)/);
+  assert.match(homeStoryJs, /function getStops\(\)/);
   assert.match(homeStoryJs, /event\.key !== 'ArrowLeft' && event\.key !== 'ArrowRight'/);
   assert.match(homeStoryJs, /mediaSlider\.items\.findIndex/);
   assert.match(homeStoryCss, /scroll-snap-type:x mandatory/);
@@ -113,8 +120,9 @@ test('long comparison is progressive disclosure and conversion markup is explici
   assert.match(homeStoryJs, /section\.classList\.toggle\('is-expanded'\)/);
   assert.match(homeStoryCss, /\.home-story-enhanced \.compare:not\(\.is-expanded\) \.cmp-wrap/);
   assert.match(html, /<form class="lead" id="lead-form" data-form-type="consultation"/);
-  assert.match(html, /id="cta-hero"[^>]*data-cta-position="hero"/);
-  assert.match(html, /id="cta-sticky-mobile"[^>]*data-cta-position="sticky"/);
+  assert.match(html, /id="cta-hero"[^>]*data-cta-position="hero_apply"/);
+  assert.match(html, /id="cta-sticky-mobile"[^>]*data-cta-position="sticky_mobile"/);
+  assert.match(html, /const locationName = el\.dataset\.ctaPosition \|\|/);
 });
 
 test('trust footer exposes verified operator and working policy destinations', () => {

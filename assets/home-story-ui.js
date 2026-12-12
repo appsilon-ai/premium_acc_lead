@@ -172,8 +172,10 @@
     previous.textContent = '←';
     var status = document.createElement('span');
     status.className = 'renew-slider-status';
-    status.setAttribute('aria-live', 'polite');
-    status.setAttribute('aria-atomic', 'true');
+    var announcer = document.createElement('span');
+    announcer.className = 'renew-slider-announcer';
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.setAttribute('aria-atomic', 'true');
     var next = document.createElement('button');
     next.className = 'renew-slider-button';
     next.type = 'button';
@@ -181,18 +183,35 @@
     next.textContent = '→';
     controls.appendChild(previous);
     controls.appendChild(status);
+    controls.appendChild(announcer);
     controls.appendChild(next);
     track.insertAdjacentElement('afterend', controls);
 
     var index = 0;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    items.forEach(function (item, itemIndex) {
+      var position = (itemIndex + 1) + ' / ' + items.length;
+      var ownName = item.getAttribute('aria-label') || item.dataset.name;
+      if (!ownName) {
+        var namedElement = item.querySelector('h2,h3,h4,strong,b,img[alt]');
+        ownName = namedElement && (namedElement.getAttribute('alt') || namedElement.textContent.trim());
+      }
+      if (item.matches('a,button')) {
+        item.setAttribute('aria-label', (ownName || label) + ' · ' + position);
+      } else {
+        item.setAttribute('role', 'group');
+        item.setAttribute('aria-roledescription', '슬라이드');
+        item.setAttribute('aria-label', (ownName || label) + ' · ' + position);
+      }
+    });
+
     function updateStatus(announce) {
       status.textContent = (index + 1) + ' / ' + items.length;
-      items.forEach(function (item, itemIndex) {
-        item.setAttribute('aria-label', label + ' ' + (itemIndex + 1) + ' / ' + items.length);
-      });
-      if (announce) emit(eventName, { item_index: index + 1, direction: announce });
+      if (announce) {
+        announcer.textContent = label + ' ' + (index + 1) + ' / ' + items.length;
+        emit(eventName, { item_index: index + 1, direction: announce });
+      }
     }
 
     function goTo(nextIndex, source) {
@@ -203,12 +222,39 @@
       updateStatus(source);
     }
 
-    previous.addEventListener('click', function () { goTo(index - 1, 'previous'); });
-    next.addEventListener('click', function () { goTo(index + 1, 'next'); });
+    function getStops() {
+      var firstOffset = items[0].offsetLeft;
+      var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      return items.reduce(function (stops, item, itemIndex) {
+        var left = Math.min(maxScroll, Math.max(0, item.offsetLeft - firstOffset));
+        if (!stops.length || Math.abs(stops[stops.length - 1].left - left) > 2) {
+          stops.push({ itemIndex: itemIndex, left: left });
+        }
+        return stops;
+      }, []);
+    }
+
+    function goBy(direction, source) {
+      var stops = getStops();
+      var currentStop = 0;
+      var closestDistance = Infinity;
+      stops.forEach(function (stop, stopIndex) {
+        var distance = Math.abs(track.scrollLeft - stop.left);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          currentStop = stopIndex;
+        }
+      });
+      var nextStop = (currentStop + direction + stops.length) % stops.length;
+      goTo(stops[nextStop].itemIndex, source);
+    }
+
+    previous.addEventListener('click', function () { goBy(-1, 'previous'); });
+    next.addEventListener('click', function () { goBy(1, 'next'); });
     track.addEventListener('keydown', function (event) {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
-      goTo(index + (event.key === 'ArrowRight' ? 1 : -1), 'keyboard');
+      goBy(event.key === 'ArrowRight' ? 1 : -1, 'keyboard');
     });
     var ticking = false;
     track.addEventListener('scroll', function () {
@@ -239,14 +285,11 @@
     if (!mediaSlider) return;
     var logoLinks = Array.prototype.slice.call(document.querySelectorAll('.media-logo-tile[href^="#m-"]'));
     logoLinks.forEach(function (link) {
-      link.addEventListener('click', function (event) {
+      link.addEventListener('click', function () {
         var targetId = link.getAttribute('href').slice(1);
         var targetIndex = mediaSlider.items.findIndex(function (item) { return item.id === targetId; });
         if (targetIndex < 0) return;
-        event.preventDefault();
         mediaSlider.goTo(targetIndex, 'logo');
-        mediaSlider.items[targetIndex].setAttribute('tabindex', '-1');
-        mediaSlider.items[targetIndex].focus({ preventScroll: true });
       });
     });
   }
@@ -350,9 +393,14 @@
     tabs.forEach(function (tab, index) {
       tab.addEventListener('click', function () { activate(index, false, true); });
       tab.addEventListener('keydown', function (event) {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        var nextIndex = null;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') nextIndex = 0;
+        if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex === null) return;
         event.preventDefault();
-        activate((index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length, true, true);
+        activate(nextIndex, true, true);
       });
     });
     activate(0, false, false);
@@ -373,6 +421,33 @@
       button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
       button.querySelector('strong').textContent = expanded ? '상세 비교 접기' : '일반 계정과 파트너 계정, 8개 항목 비교';
       emit('home_compare_toggle', { expanded: expanded });
+    });
+  }
+
+  function setupReceiptDisclosure() {
+    var receipt = document.getElementById('receipt');
+    if (!receipt) return;
+    var rows = Array.prototype.slice.call(receipt.querySelectorAll('.receipt-row.fee,.receipt-row.subtotal'));
+    var input = receipt.querySelector('.receipt-row.input');
+    if (!rows.length || !input) return;
+    var details = document.createElement('div');
+    details.id = 'receipt-cost-details';
+    details.className = 'receipt-cost-details';
+    rows[0].insertAdjacentElement('beforebegin', details);
+    rows.forEach(function (row) { details.appendChild(row); });
+    details.hidden = true;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'receipt-cost-toggle';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', details.id);
+    button.innerHTML = '<span>추가 결제 비용 4개 항목 보기</span><b aria-hidden="true">+</b>';
+    input.insertAdjacentElement('afterend', button);
+    button.addEventListener('click', function () {
+      var expanded = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      button.querySelector('span').textContent = expanded ? '추가 결제 비용 항목 접기' : '추가 결제 비용 4개 항목 보기';
+      details.hidden = !expanded;
     });
   }
 
@@ -401,6 +476,7 @@
     setupContentSliders();
     setupFeeTabs();
     setupSolutionTabs();
+    setupReceiptDisclosure();
     setupCompareDisclosure();
     setupScrollReveal();
   }

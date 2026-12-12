@@ -126,7 +126,7 @@ html,body{overflow-x:clip}
 .hero-mega-tagline{max-width:620px;margin-top:22px;font-size:clamp(28px,3vw,43px);line-height:1.12;letter-spacing:-.045em;word-break:keep-all}
 .hero-mega-sub{max-width:650px;margin-top:18px;color:#bac8dc;font-size:15px;line-height:1.75}
 .hero-media-marquee{position:relative;max-width:610px;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.hero-media-marquee::after{content:"지원 매체가 끊김 없이 이어집니다";position:absolute;right:0;top:-28px;color:#8ea5c7;font-size:11px;font-weight:700;letter-spacing:.04em}
+.hero-media-marquee::after{content:"";position:absolute;right:0;top:-20px;width:68px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#4e8fff)}
 .calc{border:1px solid rgba(255,255,255,.5);border-radius:26px;box-shadow:0 34px 90px rgba(0,0,0,.32);transform:translateZ(0);transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s cubic-bezier(.16,1,.3,1)}
 .calc:hover{transform:translateY(-8px);box-shadow:0 42px 100px rgba(0,0,0,.4)}
 .calc-tabs{padding:6px;background:#f1f5fa;border-radius:16px}
@@ -142,8 +142,13 @@ html,body{overflow-x:clip}
 .loss-viz .receipt{max-width:880px;margin:34px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:24px;overflow:hidden}
 .loss-viz .receipt h4{grid-column:1/-1;margin:0;padding:20px 24px;background:#f3f6fb}
 .loss-viz .receipt-row{min-height:74px;margin:0!important;padding:18px 24px!important;border-radius:0!important}
-.loss-viz .receipt-row.fee,.loss-viz .receipt-row.subtotal{display:none}
 .loss-viz .receipt-row.input{grid-column:1/-1;border-right:0}
+.receipt-cost-details{display:contents}
+.receipt-cost-details[hidden]{display:none!important}
+.receipt-cost-toggle{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:12px 24px;border:0;border-block:1px solid #dbe4f1;background:#f8faff;color:#17325c;font:inherit;font-size:14px;font-weight:780;cursor:pointer}
+.receipt-cost-toggle b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#17325c;color:#fff;font-size:19px;transition:transform .2s ease}
+.receipt-cost-toggle[aria-expanded="true"] b{transform:rotate(45deg)}
+.receipt-cost-toggle:focus-visible{outline:3px solid #7ca7ff;outline-offset:-3px}
 .loss-viz .receipt-row.miss{grid-column:1/-1}
 .loss-viz .receipt-row.total{grid-column:1/-1}
 .loss-viz .receipt-summary{margin-top:22px!important;font-size:16px!important}
@@ -151,7 +156,7 @@ html,body{overflow-x:clip}
 
 .home-story-nav{top:var(--home-story-top);box-shadow:none;border-block:1px solid rgba(13,44,94,.08)}
 .home-story-nav__inner{padding-block:10px}
-.home-story-nav__strip{justify-content:center}
+.home-story-nav__strip{justify-content:safe center}
 
 .meta-benefits{padding:94px 0 86px!important;background:#fff!important;overflow:hidden}
 .meta-benefits .section-head{max-width:720px;margin:0 auto 34px;text-align:center}
@@ -168,6 +173,7 @@ html,body{overflow-x:clip}
 .renew-slider-button:hover{transform:translateY(-2px);background:var(--renew-ink);color:#fff}
 .renew-slider-button:focus-visible{outline:3px solid rgba(35,108,255,.3);outline-offset:3px}
 .renew-slider-status{min-width:74px;color:var(--renew-muted);font-size:13px;font-weight:760;text-align:center;font-variant-numeric:tabular-nums}
+.renew-slider-announcer{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 #fee-truth{padding:104px 0!important;background:#0a1930!important}
 #fee-truth .section-head{max-width:920px;margin:0 auto 36px;text-align:center}
@@ -309,7 +315,7 @@ html,body{overflow-x:clip}
 
 @media(prefers-reduced-motion:reduce){
   .dark-zone .hero::before,.dark-zone .hero::after{animation:none}
-  .calc,.meta-benefit-card,.renew-slider-button,.fee-story-tab,.solution-story-tab,.compare-disclosure b,.home-reveal{transition:none!important;animation:none!important}
+  .calc,.meta-benefit-card,.renew-slider-button,.fee-story-tab,.solution-story-tab,.receipt-cost-toggle b,.compare-disclosure b,.home-reveal,#fee-truth [data-fee-panel],#how .sfb[data-solution-panel],.compare.is-expanded .cmp-wrap,.compare.is-expanded .compare-cards{transition:none!important;animation:none!important}
   .home-reveal{opacity:1;transform:none}
   .meta-benefit-grid,.media-logos-grid,.media-detail-grid{scroll-behavior:auto}
 }
