@@ -8,6 +8,8 @@ const html = await readFile(new URL('../lp/meta/index.html', import.meta.url), '
 const bonusHtml = await readFile(new URL('../lp/metabonus/index.html', import.meta.url), 'utf8');
 const experimentJs = await readFile(new URL('../assets/meta-experiment.js', import.meta.url), 'utf8');
 const experimentCss = await readFile(new URL('../assets/meta-experiment.css', import.meta.url), 'utf8');
+const storyUiJs = await readFile(new URL('../assets/meta-story-ui.js', import.meta.url), 'utf8');
+const storyUiCss = await readFile(new URL('../assets/meta-story-ui.css', import.meta.url), 'utf8');
 
 function runExperimentEntry({ path = '/lp/meta', cookie = '', persistCookie = true, randomValue = 1 } = {}) {
   let storedCookie = cookie;
@@ -249,7 +251,7 @@ test('Partner invoice payment stability lists prepaid and conditional postpaid o
 });
 
 test('Meta landing uses natural scrolling, calm reveal motion, and a right-edge vertical progress line', () => {
-  assert.equal((html.match(/class="snap-section/g) || []).length, 9);
+  assert.equal((html.match(/class="snap-section/g) || []).length, 10);
   assert.match(html, /class="page-progress"/);
   assert.match(html, /\.page-progress\{position:fixed;[^}]*inset:0 0 0 auto;[^}]*width:3px;[^}]*height:100dvh/);
   assert.match(html, /\.page-progress>span\{[^}]*transform:scaleY\(0\);[^}]*transform-origin:top/);
@@ -292,10 +294,10 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
     assert.ok(html.includes(`/lp/meta/assets/${asset}`), `missing payment-flow cutout ${asset}`);
   }
   assert.match(html, /@keyframes flowMove/);
-  for (const cta of ['cta-hero-structure', 'cta-sticky-diagnosis']) {
+  for (const cta of ['cta-hero-structure', 'cta-process-diagnosis', 'cta-sticky-diagnosis']) {
     assert.match(html, new RegExp(`id="${cta}"`));
   }
-  assert.equal((html.match(/data-cta-position=/g) || []).length, 2);
+  assert.equal((html.match(/data-cta-position=/g) || []).length, 4);
   assert.match(heroSection, /class="hero-appsilon-logo" src="\.\.\/\.\.\/logos\/appsilon-white-wordmark-v1\.png" alt="APPSILON"/);
   assert.doesNotMatch(heroSection, /Meta 공식 파트너 광고계정 무료 진단|class="eyebrow"/);
   for (const label of ['3,000만 원', '5,000만 원', '1억 원', '3억 원']) assert.ok(heroSection.includes(label), `missing quick budget label ${label}`);
@@ -388,7 +390,7 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
   assert.equal(testimonialSections[0], testimonialSections[1]);
   for (const section of testimonialSections) {
     assert.equal((section.match(/class="testimonial-card"/g) || []).length, 3);
-    assert.match(section, /class="testimonial-grid" role="list" aria-label="고객사 사용기"/);
+    assert.match(section, /class="testimonial-grid" role="list"[^>]*aria-label="고객사 사용기"/);
     assert.equal((section.match(/role="listitem"/g) || []).length, 3);
     assert.match(section, /<div class="section-head"><h2>고객사 사용기<\/h2><\/div>/);
     assert.doesNotMatch(section, /인보이스 계정, 고객사는 이렇게 체감했습니다|결제 비용 절감부터 운영 효율, 장기 지원까지 실제 이용 고객의 경험입니다/);
@@ -692,8 +694,13 @@ test('Meta landing persists requested media budgets and carries them into the le
   assert.match(html, /class="media-selection-submit" href="#apply"/);
 });
 
-test('Meta landing removes the top navigation and closes with the APPSILON logo', () => {
-  assert.doesNotMatch(html, /<nav\b|cta-header-diagnosis/);
+test('Meta landing uses one sticky in-page story navigation and closes with the APPSILON logo', () => {
+  assert.match(html, /<nav class="story-scroll-nav" aria-label="페이지 주요 내용">/);
+  for (const target of ['#calculator', '#testimonials', '#media-benefits', '#service-process', '#apply', '#faq']) {
+    assert.match(html, new RegExp(`href="${target}"`));
+  }
+  assert.doesNotMatch(html, /cta-header-diagnosis/);
+  assert.match(storyUiCss, /\.story-scroll-nav\s*\{[^}]*position:\s*sticky/);
   assert.match(html, /:root\{--nav-h:0px/);
   assert.match(html, /class="footer-corporation-logo" src="\.\.\/\.\.\/logos\/appsilon\.png"/);
   assert.match(html, /body\{padding-bottom:0\}/);
@@ -905,7 +912,37 @@ test('Meta landing applies the reviewed mobile readability and evidence contract
   assert.match(html, /\.apply-point\{[^}]*font-size:16px/);
   assert.match(html, /\.contact-mail\{margin-bottom:88px\}/);
   assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.contact-mail\{margin-bottom:64px\}/);
-  assert.equal((html.match(/무료 광고비 절감 진단/g) || []).length, 3);
+  assert.equal((html.match(/무료 광고비 절감 진단/g) || []).length, 4);
+});
+
+test('Meta A/B pages load the Codeit-inspired story UI with an accessible slider and four-step tab flow', () => {
+  for (const page of [html, bonusHtml]) {
+    const processSection = page.match(/<section class="snap-section process-section" id="service-process"[\s\S]*?<\/section>/)?.[0] || '';
+    const testimonialSection = page.match(/<section class="snap-section testimonial-section" id="testimonials"[\s\S]*?<\/section>/)?.[0] || '';
+    assert.match(page, /href="\/assets\/meta-story-ui\.css\?v=20261212-1"/);
+    assert.match(page, /src="\/assets\/meta-story-ui\.js\?v=20261212-1"/);
+    assert.equal((page.match(/class="story-scroll-link"/g) || []).length, 6);
+    assert.equal((processSection.match(/role="tab"/g) || []).length, 4);
+    assert.equal((processSection.match(/role="tabpanel"/g) || []).length, 4);
+    assert.equal((testimonialSection.match(/class="testimonial-slider-dot"/g) || []).length, 3);
+    assert.match(testimonialSection, /class="testimonial-slider" role="region"[^>]*aria-roledescription="carousel"/);
+    assert.doesNotMatch(testimonialSection, /class="testimonial-grid"[^>]*aria-live=/);
+    assert.equal((testimonialSection.match(/class="testimonial-visual"[^>]*><img[^>]*width="256" height="256"/g) || []).length, 3);
+    assert.match(testimonialSection, /aria-label="이전 고객사 결과"/);
+    assert.match(testimonialSection, /aria-label="다음 고객사 결과"/);
+    assert.match(page, /data-cta-position="story_nav" href="#apply">무료 진단/);
+    assert.match(page, /cta_location:link\.dataset\.ctaPosition\|\|/);
+  }
+  assert.match(storyUiJs, /IntersectionObserver/);
+  assert.match(storyUiJs, /centerInStrip/);
+  assert.match(storyUiJs, /strip\.scrollTo/);
+  assert.doesNotMatch(storyUiJs, /scrollIntoView/);
+  assert.match(storyUiJs, /touchstart/);
+  assert.match(storyUiJs, /Math\.abs\(distanceX\)>Math\.abs\(distanceY\)/);
+  assert.match(storyUiJs, /ArrowRight/);
+  assert.match(storyUiJs, /if\(source!=='init'\)/);
+  assert.match(storyUiCss, /@media\s*\(max-width:\s*760px\)/);
+  assert.match(storyUiCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
 
 test('Meta landing removes the slide-like section accent and floats the mobile CTA without a backdrop', () => {
