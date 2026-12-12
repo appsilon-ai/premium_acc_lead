@@ -100,6 +100,7 @@ test('benefits and supported media use reusable keyboard-friendly horizontal sli
     assert.ok(homeStoryJs.includes(`document.querySelector('${selector}')`), `missing slider ${selector}`);
   }
   assert.match(homeStoryJs, /track\.scrollTo\(\{ left: Math\.max\(0, item\.offsetLeft - firstOffset\), behavior: reduceMotion \? 'auto' : 'smooth' \}\)/);
+  assert.match(homeStoryJs, /track\.tabIndex = 0/);
   assert.match(homeStoryJs, /event\.key !== 'ArrowLeft' && event\.key !== 'ArrowRight'/);
   assert.match(homeStoryJs, /mediaSlider\.items\.findIndex/);
   assert.match(homeStoryCss, /scroll-snap-type:x mandatory/);

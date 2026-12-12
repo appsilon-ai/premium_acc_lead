@@ -161,6 +161,7 @@
     track.dataset.sliderReady = 'true';
     track.setAttribute('role', 'region');
     track.setAttribute('aria-label', label);
+    track.tabIndex = 0;
 
     var controls = document.createElement('div');
     controls.className = 'renew-slider-controls';
