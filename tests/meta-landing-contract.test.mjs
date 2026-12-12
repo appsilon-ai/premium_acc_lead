@@ -820,7 +820,7 @@ test('Meta landing uses the contract-aligned Meta reward example and compact mob
 test('Meta A/B pages share approved improvements and show the requested comparison', () => {
   for (const page of [html, bonusHtml]) {
     assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-5/);
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261211-6/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-1/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시/);
@@ -898,6 +898,12 @@ test('Meta A/B pages share approved improvements and show the requested comparis
 
   const mediaLogoSources = page => [...page.matchAll(/<div class="media-connection-logo"><img src="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(mediaLogoSources(bonusHtml), mediaLogoSources(html));
+});
+
+test('Meta bonus lead form follows its content height instead of reserving blank space', () => {
+  assert.match(experimentCss, /html\.meta-bonus \.bonus-form-step\{min-height:0;justify-content:flex-start\}/);
+  assert.match(experimentCss, /@media\(max-width:640px\)\{html\.meta-bonus \.bonus-form-step\{min-height:0\}/);
+  assert.doesNotMatch(experimentCss, /html\.meta-bonus \.bonus-form-step\{min-height:(?:420|510)px/);
 });
 
 test('Normalized media cutouts are valid transparent PNG files', async () => {
