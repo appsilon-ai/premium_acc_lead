@@ -124,10 +124,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     function resetLandingScroll(){
       if (internalAnchorClick) return;
-      if (location.hash && location.hash !== '#apply') return;
-      if (location.hash === '#apply') {
-        history.replaceState(null, '', location.pathname + location.search);
-      }
+      if (location.hash) return;
       window.scrollTo(0, 0);
     }
 
@@ -2626,6 +2623,7 @@ form.lead label .q-icon .ui-icon{display:block}
 }
 </style>
 <link rel="stylesheet" href="/assets/account-rental-chat.css">
+<link rel="stylesheet" href="/assets/home-story-ui.css">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -2917,6 +2915,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 </div>
 <!-- /DARK ZONE -->
+
+<nav class="home-story-nav" aria-label="페이지 주요 내용">
+  <div class="container home-story-nav__inner">
+    <div class="home-story-nav__strip">
+      <a class="home-story-nav__link is-active" href="#fee-truth" aria-current="location">비용 구조</a>
+      <a class="home-story-nav__link" href="#cases">고객 사례</a>
+      <a class="home-story-nav__link" href="#supported-media">지원 매체</a>
+      <a class="home-story-nav__link" href="#home-process">전환 과정</a>
+      <a class="home-story-nav__link" href="#apply" data-cta-experiment data-cta-position="story_nav"><span data-cta-copy>무료 진단 신청</span></a>
+      <a class="home-story-nav__link" href="#service-guide">FAQ</a>
+    </div>
+  </div>
+</nav>
 
 <!-- META BENEFITS — 01~06 순차 진입 카드 -->
 <section class="meta-benefits" id="meta-benefits">
@@ -3257,8 +3268,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
     </div>
 
-    <div class="cases cases-2col">
-      <article class="case">
+    <div class="home-result-carousel" role="region" aria-roledescription="carousel" aria-label="실제 고객사 절감 사례">
+      <div class="home-result-carousel__viewport">
+        <div class="cases cases-2col home-result-carousel__track" role="list">
+      <article class="case home-result-carousel__slide" role="listitem" aria-roledescription="slide" aria-label="1 / 2">
         <span class="tag">CASE A · 이커머스 (D2C) · 월 광고비 7억</span>
         <h4>매월 4,173만 원 회수 +<br>회계 자동화로 운영 효율화</h4>
         <div class="metrics">
@@ -3293,7 +3306,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <cite>— L사 마케팅 디렉터</cite>
         </blockquote>
       </article>
-      <article class="case">
+      <article class="case home-result-carousel__slide" role="listitem" aria-roledescription="slide" aria-label="2 / 2">
         <span class="tag">CASE B · 글로벌 진출 브랜드 · 월 광고비 3억</span>
         <h4>연 4.26억 혜택 +<br>TikTok 신규 진입 & ROAS 개선</h4>
         <div class="metrics">
@@ -3328,6 +3341,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <cite>— F사 브랜드 매니저</cite>
         </blockquote>
       </article>
+        </div>
+      </div>
+      <div class="home-result-carousel__controls">
+        <button class="home-result-carousel__arrow" type="button" data-carousel-prev aria-label="이전 고객 사례">←</button>
+        <div class="home-result-carousel__dots" role="group" aria-label="고객 사례 선택">
+          <button class="home-result-carousel__dot is-active" type="button" data-carousel-dot="0" aria-label="첫 번째 고객 사례" aria-pressed="true"></button>
+          <button class="home-result-carousel__dot" type="button" data-carousel-dot="1" aria-label="두 번째 고객 사례" aria-pressed="false"></button>
+        </div>
+        <p class="home-result-carousel__status" aria-live="polite" aria-atomic="true">사례 1 / 2</p>
+        <button class="home-result-carousel__arrow" type="button" data-carousel-next aria-label="다음 고객 사례">→</button>
+      </div>
     </div>
 
     <div class="review-disclaimer">
@@ -3338,7 +3362,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 <!-- MEDIA — Act 2 마무리, Act 3로의 진입 시그널 (옅은 블루, FAQ 시작과 매칭) -->
-<section style="background:linear-gradient(180deg, #ffffff 0%, #f6f9fd 50%, #ffffff 100%);color:var(--ink)">
+<section id="supported-media" style="background:linear-gradient(180deg, #ffffff 0%, #f6f9fd 50%, #ffffff 100%);color:var(--ink)">
   <div class="container">
     <div class="section-head">
       <h2>주요 글로벌·국내 매체 모두 지원</h2>
@@ -3492,6 +3516,67 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <b style="color:#7f1d1d"><svg class="ui-icon"><use href="#i-ui-warning"/></svg>대행만 가능 (+3~4% 할증)</b>: 대출 · 보험 · 의료/기기 · 건강기능식품 · 구직 · 부동산 분양 · 주류/담배 · 종교/정치
         </p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOME PROCESS — 메인 전용 단계별 전환 안내 -->
+<section class="home-process" id="home-process">
+  <div class="container">
+    <div class="home-process__head">
+      <span class="home-process__eyebrow">전환 전에 확인할 것</span>
+      <h2>광고는 멈추지 않고,<br />조건부터 차례대로 확인해</h2>
+      <p>현재 결제 구조와 매체 조건을 먼저 진단한 뒤, 가능한 범위에서 전환과 정산 방식을 확정합니다.</p>
+    </div>
+
+    <div class="home-process__tabs" role="tablist" aria-label="파트너 계정 전환 과정">
+      <button id="home-process-tab-1" class="home-process__tab" type="button" role="tab" aria-selected="true" aria-controls="home-process-panel-1" tabindex="0"><span>01</span>무료 진단</button>
+      <button id="home-process-tab-2" class="home-process__tab" type="button" role="tab" aria-selected="false" aria-controls="home-process-panel-2" tabindex="-1"><span>02</span>조건 확인</button>
+      <button id="home-process-tab-3" class="home-process__tab" type="button" role="tab" aria-selected="false" aria-controls="home-process-panel-3" tabindex="-1"><span>03</span>결제 전환</button>
+      <button id="home-process-tab-4" class="home-process__tab" type="button" role="tab" aria-selected="false" aria-controls="home-process-panel-4" tabindex="-1"><span>04</span>정산·운영</button>
+    </div>
+
+    <div class="home-process__panels">
+      <article id="home-process-panel-1" class="home-process__panel" role="tabpanel" aria-labelledby="home-process-tab-1" tabindex="0">
+        <div class="home-process__copy">
+          <span class="home-process__kicker">20초 입력, 조건은 사람이 확인</span>
+          <h3>현재 광고비와 결제 방식부터 진단해</h3>
+          <p>집행 매체, 월 예산, 카드·인보이스 결제 여부를 받아 수수료와 적용 가능한 계약 조건을 먼저 확인합니다.</p>
+          <ul><li>현재 결제 비용 구조 확인</li><li>지원 매체·업종 1차 확인</li><li>적용 가능 범위 개별 안내</li></ul>
+          <a id="cta-home-process-diagnosis" class="btn btn-lg home-process__cta" href="#apply" data-cta-experiment data-cta-position="middle"><span data-cta-copy>무료 진단 신청</span> →</a>
+        </div>
+        <figure class="home-process__visual"><img src="/lp/meta/assets/payment-card-live1-v1.png" width="512" height="512" loading="lazy" decoding="async" alt="카드 결제 구조를 확인하는 화면 예시" /></figure>
+      </article>
+
+      <article id="home-process-panel-2" class="home-process__panel" role="tabpanel" aria-labelledby="home-process-tab-2" tabindex="0" hidden>
+        <div class="home-process__copy">
+          <span class="home-process__kicker">매체·업종·예산별 검토</span>
+          <h3>혜택보다 먼저 적용 조건을 확인해</h3>
+          <p>지원 매체와 업종, 광고비 규모, 기존 계정 상태를 확인해 이용 가능 여부와 계약 범위를 구분합니다.</p>
+          <ul><li>매체별 최소 예산·정책 확인</li><li>제한·할증 업종 사전 고지</li><li>예상 혜택과 비용을 같은 기준으로 비교</li></ul>
+        </div>
+        <figure class="home-process__visual home-process__visual--portrait"><img src="/lp/meta/assets/benefit-data-live1-v1.png" width="1122" height="1402" loading="lazy" decoding="async" alt="매체별 조건과 예상 혜택을 비교하는 화면 예시" /></figure>
+      </article>
+
+      <article id="home-process-panel-3" class="home-process__panel" role="tabpanel" aria-labelledby="home-process-tab-3" tabindex="0" hidden>
+        <div class="home-process__copy">
+          <span class="home-process__kicker">가능한 범위부터 순서대로</span>
+          <h3>계정과 결제 전환 범위를 확정해</h3>
+          <p>기존 캠페인·소재·측정 구조를 확인한 뒤, 매체 정책과 계약 조건에 맞는 전환 순서와 충전 방식을 안내합니다.</p>
+          <ul><li>현재 운영 자산과 권한 확인</li><li>결제·충전 방식 확정</li><li>중단 위험을 줄인 전환 일정 수립</li></ul>
+        </div>
+        <figure class="home-process__visual"><img src="/lp/meta/assets/payment-invoice-live1-v1.png" width="512" height="512" loading="lazy" decoding="async" alt="파트너 인보이스 결제로 전환하는 화면 예시" /></figure>
+      </article>
+
+      <article id="home-process-panel-4" class="home-process__panel" role="tabpanel" aria-labelledby="home-process-tab-4" tabindex="0" hidden>
+        <div class="home-process__copy">
+          <span class="home-process__kicker">계약 범위 내 운영 지원</span>
+          <h3>정산과 운영 기준까지 문서로 맞춰</h3>
+          <p>충전, 정산, 세금계산서와 담당자 지원 범위를 계약 기준으로 확인하고 이후 운영 흐름을 맞춥니다.</p>
+          <ul><li>충전·정산 일정 확인</li><li>증빙·세금계산서 발행 기준 확인</li><li>계약 범위 내 담당자 지원</li></ul>
+        </div>
+        <figure class="home-process__visual"><img src="/lp/meta/assets/payment-operations-live1-v1.png" width="512" height="512" loading="lazy" decoding="async" alt="충전과 정산 운영 흐름을 관리하는 화면 예시" /></figure>
+      </article>
     </div>
   </div>
 </section>
@@ -3916,6 +4001,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <a href="#apply" class="btn btn-lg hero-cta-primary" data-cta-experiment><span data-cta-copy>무료 진단 신청</span> <svg class="phone-ic" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.27.36-.66.25-1.01-.37-1.12-.57-2.32-.57-3.57 0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></a>
 </div>
 
+  <script src="/assets/home-story-ui.js" defer></script>
   <script src="/assets/account-rental-chat.js" defer></script>
   <script>
   // 실제 확정 마감일이 입력된 경우에만 D-day를 노출한다. 빈 값/만료일은 자동 숨김.
@@ -4050,6 +4136,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.querySelectorAll('[data-cta-experiment]').forEach(function(el){
       el.addEventListener('click', function(){
         const locationName = el.closest('.sticky-mobile') ? 'sticky_mobile'
+          : el.closest('.home-story-nav') ? 'story_nav'
           : el.closest('.hero-ctas-new') ? 'hero_apply'
           : el.closest('.nav-cta') ? 'navigation'
           : el.closest('.deadline-strip') ? 'deadline_strip'
@@ -4440,7 +4527,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       // Sticky 모바일 CTA
       { selector: '.sticky-mobile a[href="#apply"]', location: 'sticky_mobile',  label: '무료 진단 신청 (모바일)' },
       // 폼 영역 내부 CTA들
-      { selector: 'a[href="#apply"]:not(.hero-ctas a):not(.sticky-mobile a)', location: 'in_page_apply', label: '본문 내 신청' },
+      { selector: '.home-story-nav a[href="#apply"]', location: 'story_nav', label: '고정 탭 무료 진단 신청' },
+      { selector: 'a[href="#apply"]:not(.hero-ctas a):not(.sticky-mobile a):not(.home-story-nav a)', location: 'in_page_apply', label: '본문 내 신청' },
       // 계산기로 이동
       { selector: 'a[href="#calc"]:not(.hero-ctas a)', location: 'in_page_calc', label: '본문 내 진단' },
     ];

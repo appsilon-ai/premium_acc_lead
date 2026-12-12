@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const homeStoryJs = await readFile(new URL('../assets/home-story-ui.js', import.meta.url), 'utf8');
+const homeStoryCss = await readFile(new URL('../assets/home-story-ui.css', import.meta.url), 'utf8');
 const leadApi = await readFile(new URL('../api/lead.js', import.meta.url), 'utf8');
 const leadStatusApi = await readFile(new URL('../api/lead-status.js', import.meta.url), 'utf8');
 const gtmConfig = JSON.parse(await readFile(new URL('../gtm-import.json', import.meta.url), 'utf8'));
@@ -28,6 +30,55 @@ test('media comparison cards keep the expected ordered contract', () => {
   assert.deepEqual(ids, ['m-meta', 'm-google', 'm-tiktok', 'm-pinterest', 'm-global', 'm-naver', 'm-toss', 'm-kakao', 'm-domestic']);
   assert.equal((html.match(/class="m-price-compare"/g) || []).length, 9);
   assert.equal((html.match(/class="m-price-row is-partner"/g) || []).length, 9);
+});
+
+test('Codeit-inspired navigation is scoped to the homepage and preserves native hash ownership', () => {
+  assert.equal((html.match(/href="\/assets\/home-story-ui\.css"/g) || []).length, 1);
+  assert.equal((html.match(/src="\/assets\/home-story-ui\.js"/g) || []).length, 1);
+  const storyNav = html.match(/<nav class="home-story-nav"[\s\S]*?<\/nav>/)?.[0] || '';
+  const links = [...storyNav.matchAll(/class="home-story-nav__link[^"\n]*" href="(#[^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(links, ['#fee-truth', '#cases', '#supported-media', '#home-process', '#apply', '#service-guide']);
+  assert.match(html, /<section id="supported-media"/);
+  assert.doesNotMatch(homeStoryJs, /scrollIntoView/);
+  assert.match(homeStoryJs, /strip\.scrollTo\(\{ left: Math\.max\(0, left\), behavior: smooth && !reduceMotion \? 'smooth' : 'auto' \}\)/);
+  assert.match(homeStoryJs, /requestUpdate\(\);/);
+  assert.match(homeStoryJs, /window\.innerHeight \+ window\.scrollY >= document\.documentElement\.scrollHeight - 4/);
+  assert.doesNotMatch(homeStoryJs, /location\.hash\s*=|history\.(?:pushState|replaceState)/);
+  assert.match(homeStoryCss, /scroll-margin-top:calc\(var\(--home-story-top\) \+ 76px\)/);
+  const resetScroll = html.match(/function resetLandingScroll\(\)\{[\s\S]*?\n    \}/)?.[0] || '';
+  assert.match(resetScroll, /if \(location\.hash\) return/);
+  assert.doesNotMatch(resetScroll, /history\.replaceState/);
+});
+
+test('customer proof carousel is accessible, looped, swipeable, and silent on initialization', () => {
+  const carousel = html.match(/<div class="home-result-carousel"[\s\S]*?<div class="review-disclaimer">/)?.[0] || '';
+  assert.match(carousel, /role="region" aria-roledescription="carousel"/);
+  assert.equal((carousel.match(/class="case home-result-carousel__slide"/g) || []).length, 2);
+  assert.equal((carousel.match(/data-carousel-dot=/g) || []).length, 2);
+  assert.match(carousel, /class="home-result-carousel__status" aria-live="polite" aria-atomic="true"/);
+  assert.match(carousel, /class="home-result-carousel__dots" role="group" aria-label="고객 사례 선택"/);
+  assert.doesNotMatch(carousel, /home-result-carousel__track"[^>]*aria-live/);
+  assert.match(homeStoryJs, /\(nextIndex \+ slides\.length\) % slides\.length/);
+  assert.match(homeStoryJs, /Math\.abs\(dx\) < 45 \|\| Math\.abs\(dx\) <= Math\.abs\(dy\)/);
+  assert.match(homeStoryJs, /show\(0, 'initial', false\)/);
+  assert.match(homeStoryCss, /touch-action:pan-y/);
+});
+
+test('four-step process uses WAI-ARIA tabs and intrinsic image dimensions', () => {
+  const process = html.match(/<section class="home-process" id="home-process">[\s\S]*?<\/section>/)?.[0] || '';
+  assert.equal((process.match(/role="tab"/g) || []).length, 4);
+  assert.equal((process.match(/role="tabpanel"/g) || []).length, 4);
+  assert.equal((process.match(/role="tabpanel" aria-labelledby="[^"]+" tabindex="0"/g) || []).length, 4);
+  assert.equal((process.match(/class="home-process__panel"/g) || []).length, 4);
+  assert.match(process, /payment-card-live1-v1\.png" width="512" height="512"/);
+  assert.match(process, /benefit-data-live1-v1\.png" width="1122" height="1402"/);
+  assert.match(process, /payment-invoice-live1-v1\.png" width="512" height="512"/);
+  assert.match(process, /payment-operations-live1-v1\.png" width="512" height="512"/);
+  for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) assert.ok(homeStoryJs.includes(key), `missing keyboard key ${key}`);
+  assert.match(homeStoryJs, /activate\(0, false, false\)/);
+  assert.match(homeStoryCss, /min-height:44px/);
+  assert.match(homeStoryCss, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(homeStoryCss, /html\{scroll-behavior:auto\}/);
 });
 
 test('trust footer exposes verified operator and working policy destinations', () => {
