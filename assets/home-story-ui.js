@@ -468,6 +468,25 @@
     targets.forEach(function (target) { observer.observe(target); });
   }
 
+  function restoreInitialHashPosition() {
+    if (!window.location.hash) return;
+    var targetId;
+    try {
+      targetId = decodeURIComponent(window.location.hash.slice(1));
+    } catch (error) {
+      targetId = window.location.hash.slice(1);
+    }
+    var target = document.getElementById(targetId);
+    if (!target) return;
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        var marginTop = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+        var top = window.scrollY + target.getBoundingClientRect().top - marginTop;
+        window.scrollTo({ top: Math.max(0, top), left: window.scrollX, behavior: 'auto' });
+      });
+    });
+  }
+
   function init() {
     document.documentElement.classList.add('home-story-enhanced');
     setupStoryNav();
@@ -479,6 +498,7 @@
     setupReceiptDisclosure();
     setupCompareDisclosure();
     setupScrollReveal();
+    restoreInitialHashPosition();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
