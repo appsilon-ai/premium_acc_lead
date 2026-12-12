@@ -6,6 +6,7 @@ import vm from 'node:vm';
 
 const html = await readFile(new URL('../lp/meta/index.html', import.meta.url), 'utf8');
 const bonusHtml = await readFile(new URL('../lp/metabonus/index.html', import.meta.url), 'utf8');
+const rootHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const experimentJs = await readFile(new URL('../assets/meta-experiment.js', import.meta.url), 'utf8');
 const experimentCss = await readFile(new URL('../assets/meta-experiment.css', import.meta.url), 'utf8');
 
@@ -271,8 +272,8 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
   assert.match(heroSection, /class="hero-media-marquee media-marquee"/);
   assert.equal((heroSection.match(/class="media-marquee-loop"/g) || []).length, 2);
   assert.equal((heroSection.match(/class="media-marquee-cell"/g) || []).length, 16);
-  for (const asset of ['meta.svg', 'google.svg', 'tiktok.svg', 'naver.png', 'kakao.svg', 'toss-user-cutout-v1.png', 'youtube.svg', 'linkedin.svg']) {
-    assert.ok(heroSection.includes(`../../logos/${asset}`), `missing hero marquee asset ${asset}`);
+  for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg'], ['toss', 'png'], ['youtube', 'png'], ['linkedin', 'png']]) {
+    assert.ok(heroSection.includes(`/lp/meta/assets/media-slider-v2/${brand}-tight-v2.${extension}`), `missing hero marquee asset ${brand}`);
   }
   assert.doesNotMatch(heroSection, /hero-media-strip/);
   assert.match(html, /해외매체 광고비 절감/);
@@ -532,17 +533,63 @@ test('Meta landing renders the complete media list with image assets', () => {
   assert.match(html, /media-logo:has\(img\[alt="KT TOWNBOARD"\]\)\{grid-column:span 2\}/);
 });
 
-test('Meta landing reuses the homepage media marquee and exact first-party logo assets', () => {
+test('Meta landing keeps the marquee motion contract with scoped versioned artwork', () => {
   const mediaSection = html.match(/<section class="snap-section" id="media"[\s\S]*?<\/section>/)?.[0] || '';
   assert.equal((mediaSection.match(/class="media-marquee-loop"/g) || []).length, 2);
   assert.equal((mediaSection.match(/class="media-marquee-cell"/g) || []).length, 16);
   assert.equal((mediaSection.match(/class="media-marquee-lockup"/g) || []).length, 4);
-  for (const asset of ['meta.svg', 'google.svg', 'tiktok.svg', 'naver.png', 'kakao.svg', 'toss-user-cutout-v1.png', 'youtube.svg', 'linkedin.svg']) {
-    assert.ok(mediaSection.includes(`../../logos/${asset}`), `missing homepage marquee asset ${asset}`);
+  for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg'], ['toss', 'png'], ['youtube', 'png'], ['linkedin', 'png']]) {
+    assert.ok(mediaSection.includes(`/lp/meta/assets/media-slider-v2/${brand}-tight-v2.${extension}`), `missing scoped marquee asset ${brand}`);
   }
   assert.match(html, /@keyframes mediaMarqueeSlide/);
   assert.match(html, /\.media-marquee-track\{[^}]*animation:mediaMarqueeSlide 24s linear infinite/);
   assert.match(html, /prefers-reduced-motion:reduce[\s\S]*?\.media-marquee-track\{animation:none\}/);
+});
+
+test('Meta media sliders use eight alpha-tight versioned lockups with glyph-height spacing', async () => {
+  const expected = new Map([
+    ['meta', [600, 121]],
+    ['google', [600, 200]],
+    ['tiktok', [600, 175]],
+    ['naver', [600, 115]],
+    ['toss', [770, 242]],
+    ['youtube', [512, 114]],
+    ['linkedin', [289, 77]],
+  ]);
+  for (const [brand, [expectedWidth, expectedHeight]] of expected) {
+    const asset = `${brand}-tight-v2.png`;
+    assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${asset}`, 'g')) || []).length, 6, `all three slider loops must use ${brand}`);
+    const file = await readFile(new URL(`../lp/meta/assets/media-slider-v2/${asset}`, import.meta.url));
+    assert.equal(file[25], 6, `${brand} slider logo must be RGBA`);
+    const { width, height, pixels, stride } = decodeRgbaPng(file);
+    assert.deepEqual([width, height], [expectedWidth, expectedHeight], `${brand} tight bounds changed`);
+    let minAlpha = 255;
+    let maxAlpha = 0;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const alpha = pixels[(y * stride) + (x * 4) + 3];
+        minAlpha = Math.min(minAlpha, alpha);
+        maxAlpha = Math.max(maxAlpha, alpha);
+      }
+    }
+    assert.equal(minAlpha, 0, `${brand} slider logo needs transparent pixels`);
+    assert.equal(maxAlpha, 255, `${brand} slider logo needs opaque artwork`);
+  }
+  const kakaoAsset = 'kakao-tight-v2.svg';
+  assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${kakaoAsset}`, 'g')) || []).length, 6);
+  const kakaoSvg = await readFile(new URL(`../lp/meta/assets/media-slider-v2/${kakaoAsset}`, import.meta.url), 'utf8');
+  assert.match(kakaoSvg, /viewBox="0\.3092028 0\.2218 23\.6083902 7\.2201999"/);
+  assert.match(kakaoSvg, /<path/);
+  assert.doesNotMatch(kakaoSvg, /<text/);
+  assert.match(html, /\.media-marquee-loop\{gap:42px;padding-right:42px\}/);
+  assert.match(html, /\.media-marquee-cell\{[^}]*width:max-content!important[^}]*background:transparent/);
+  assert.match(html, /\.media-marquee-cell img\{[^}]*width:auto!important[^}]*background:transparent[^}]*mix-blend-mode:normal/);
+  assert.doesNotMatch(html, /const sliderLogos=/);
+  assert.match(html, /data-brand="tiktok"\] img\{height:37\.23px\}/);
+  assert.match(html, /\.hero-media-marquee \.media-marquee-cell\{height:40px\}/);
+  assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.media-marquee-loop\{gap:28px;padding-right:28px\}/);
+  assert.doesNotMatch(rootHtml, /media-slider-v2/);
+  assert.doesNotMatch(bonusHtml, /media-slider-v2/);
 });
 
 test('Meta landing preserves the requested decision content from the long-form reference', () => {
