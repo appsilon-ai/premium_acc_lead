@@ -279,7 +279,6 @@
   }
 
   function setupContentSliders() {
-    buildHorizontalSlider(document.querySelector('.meta-benefit-grid'), '.meta-benefit-card', '광고계정 혜택', 'home_benefit_change');
     buildHorizontalSlider(document.querySelector('.media-logos-grid'), '.media-logo-tile', '지원 매체 로고', 'home_media_logo_change');
     var mediaSlider = buildHorizontalSlider(document.querySelector('.media-detail-grid'), '.media-detail', '매체별 상세 혜택', 'home_media_detail_change');
     if (!mediaSlider) return;
@@ -292,6 +291,40 @@
         mediaSlider.goTo(targetIndex, 'logo');
       });
     });
+  }
+
+  function setupBenefitTabs() {
+    var tablist = document.querySelector('.benefit-folders');
+    if (!tablist) return;
+    var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+    var panels = tabs.map(function (tab) { return document.getElementById(tab.getAttribute('aria-controls')); });
+    if (!tabs.length || panels.some(function (panel) { return !panel; })) return;
+
+    function activate(index, focus, announce) {
+      tabs.forEach(function (tab, tabIndex) {
+        var selected = tabIndex === index;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        panels[tabIndex].hidden = !selected;
+      });
+      if (focus) tabs[index].focus();
+      if (announce) emit('home_benefit_tab_change', { tab_index: index + 1, label: tabs[index].textContent.trim() });
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () { activate(index, false, true); });
+      tab.addEventListener('keydown', function (event) {
+        var nextIndex = null;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') nextIndex = 0;
+        if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex === null) return;
+        event.preventDefault();
+        activate(nextIndex, true, true);
+      });
+    });
+    activate(0, false, false);
   }
 
   function setupFeeTabs() {
@@ -352,60 +385,6 @@
     activate(0, false, false);
   }
 
-  function setupSolutionTabs() {
-    var section = document.getElementById('how');
-    if (!section) return;
-    var panels = Array.prototype.slice.call(section.querySelectorAll('.sfb'));
-    if (panels.length !== 2) return;
-    var labels = ['카드 결제', '파트너 인보이스'];
-    var tablist = document.createElement('div');
-    tablist.className = 'solution-story-tabs';
-    tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', '광고비 결제 방식 비교');
-    var tabs = labels.map(function (label, index) {
-      var tab = document.createElement('button');
-      tab.id = 'solution-story-tab-' + (index + 1);
-      tab.className = 'solution-story-tab';
-      tab.type = 'button';
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-controls', 'solution-story-panel-' + (index + 1));
-      tab.textContent = label;
-      panels[index].id = 'solution-story-panel-' + (index + 1);
-      panels[index].dataset.solutionPanel = String(index + 1);
-      panels[index].setAttribute('role', 'tabpanel');
-      panels[index].setAttribute('aria-labelledby', tab.id);
-      tablist.appendChild(tab);
-      return tab;
-    });
-    var grid = section.querySelector('.solution-grid');
-    grid.insertAdjacentElement('beforebegin', tablist);
-
-    function activate(index, focus, announce) {
-      tabs.forEach(function (tab, tabIndex) {
-        var selected = tabIndex === index;
-        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
-        tab.tabIndex = selected ? 0 : -1;
-        panels[tabIndex].hidden = !selected;
-      });
-      if (focus) tabs[index].focus();
-      if (announce) emit('home_solution_tab_change', { tab_index: index + 1, label: labels[index] });
-    }
-    tabs.forEach(function (tab, index) {
-      tab.addEventListener('click', function () { activate(index, false, true); });
-      tab.addEventListener('keydown', function (event) {
-        var nextIndex = null;
-        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-        if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-        if (event.key === 'Home') nextIndex = 0;
-        if (event.key === 'End') nextIndex = tabs.length - 1;
-        if (nextIndex === null) return;
-        event.preventDefault();
-        activate(nextIndex, true, true);
-      });
-    });
-    activate(0, false, false);
-  }
-
   function setupCompareDisclosure() {
     var section = document.querySelector('.compare');
     var heading = section && section.querySelector('.section-head');
@@ -421,33 +400,6 @@
       button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
       button.querySelector('strong').textContent = expanded ? '상세 비교 접기' : '일반 계정과 파트너 계정, 8개 항목 비교';
       emit('home_compare_toggle', { expanded: expanded });
-    });
-  }
-
-  function setupReceiptDisclosure() {
-    var receipt = document.getElementById('receipt');
-    if (!receipt) return;
-    var rows = Array.prototype.slice.call(receipt.querySelectorAll('.receipt-row.fee,.receipt-row.subtotal'));
-    var input = receipt.querySelector('.receipt-row.input');
-    if (!rows.length || !input) return;
-    var details = document.createElement('div');
-    details.id = 'receipt-cost-details';
-    details.className = 'receipt-cost-details';
-    rows[0].insertAdjacentElement('beforebegin', details);
-    rows.forEach(function (row) { details.appendChild(row); });
-    details.hidden = true;
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'receipt-cost-toggle';
-    button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-controls', details.id);
-    button.innerHTML = '<span>추가 결제 비용 4개 항목 보기</span><b aria-hidden="true">+</b>';
-    input.insertAdjacentElement('afterend', button);
-    button.addEventListener('click', function () {
-      var expanded = button.getAttribute('aria-expanded') !== 'true';
-      button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      button.querySelector('span').textContent = expanded ? '추가 결제 비용 항목 접기' : '추가 결제 비용 4개 항목 보기';
-      details.hidden = !expanded;
     });
   }
 
@@ -493,9 +445,8 @@
     setupCarousel();
     setupProcessTabs();
     setupContentSliders();
+    setupBenefitTabs();
     setupFeeTabs();
-    setupSolutionTabs();
-    setupReceiptDisclosure();
     setupCompareDisclosure();
     setupScrollReveal();
     restoreInitialHashPosition();
