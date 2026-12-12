@@ -9,20 +9,14 @@ const leadApi = await readFile(new URL('../api/lead.js', import.meta.url), 'utf8
 const leadStatusApi = await readFile(new URL('../api/lead-status.js', import.meta.url), 'utf8');
 const gtmConfig = JSON.parse(await readFile(new URL('../gtm-import.json', import.meta.url), 'utf8'));
 
-test('2027 second-close social metadata is cache-versioned and matches the on-page campaign', () => {
+test('social metadata stays cache-versioned while the promotional homepage banner is removed', () => {
   const socialAssetUrl = 'https://partneragency.net/lp/meta/assets/social/og-2027-second-close.jpg?v=20261204-2027';
   assert.match(html, /property="og:title" content="2027 매체비 절감 \+ 보너스프로그램 2차 마감"/);
   assert.equal((html.match(new RegExp(socialAssetUrl.replaceAll('/', '\\\/').replace('?', '\\?'), 'g')) || []).length, 3);
-  assert.doesNotMatch(html, /property="og:image" content="[^"]*og-global-spend/);
-  assert.doesNotMatch(html, /name="twitter:image" content="[^"]*og-global-spend/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
-  assert.match(html, /id="campaign-2027-second-close"/);
-  assert.match(html, /id="cta-campaign-banner"[^>]*href="#apply"[^>]*data-cta-experiment/);
-  assert.match(html, /<img src="\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg" width="1200" height="630"[^>]*alt="[^"]+"/);
-  assert.match(html, /\.root-campaign-link img\{[^}]*aspect-ratio:40\/21/);
-  assert.match(html, /@media \(max-width:700px\)[\s\S]*?\.root-campaign-copy\{/);
-  assert.match(html, /@media \(prefers-reduced-motion:reduce\)[\s\S]*?\.root-campaign-link\{transition:none\}/);
+  assert.doesNotMatch(html, /id="campaign-2027-second-close"|id="cta-campaign-banner"|class="root-campaign-section"/);
+  assert.doesNotMatch(html, /<img src="\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg"/);
 });
 
 test('media comparison cards keep the expected ordered contract', () => {
@@ -84,38 +78,31 @@ test('four-step process uses WAI-ARIA tabs and intrinsic image dimensions', () =
   assert.match(homeStoryCss, /html\{scroll-behavior:auto\}/);
 });
 
-test('renewal compresses repeated explanations into accessible tab interfaces', () => {
+test('fee evidence, itemized receipt, and invoice explanation keep their intended disclosure contract', () => {
   for (const selector of ['.card-statement-wrap', '.fee-flow-explainer', '.other-cards-warning']) {
     assert.ok(homeStoryJs.includes(`section.querySelector('${selector}')`), `missing fee panel ${selector}`);
   }
-  for (const label of ['실제 청구 내역', '수수료 발생 단계', '카드사별 차이']) {
-    assert.ok(homeStoryJs.includes(label), `missing fee tab ${label}`);
-  }
-  assert.match(homeStoryJs, /tablist\.setAttribute\('role', 'tablist'\)/);
   assert.match(homeStoryJs, /panels\[tabIndex\]\.hidden = !selected/);
-  assert.match(homeStoryJs, /setupSolutionTabs\(\)/);
-  assert.match(homeStoryJs, /setupReceiptDisclosure\(\)/);
-  assert.match(homeStoryJs, /details\.hidden = true/);
-  assert.match(homeStoryJs, /button\.setAttribute\('aria-controls', details\.id\)/);
+  assert.doesNotMatch(homeStoryJs, /setupReceiptDisclosure\(\);/);
+  assert.doesNotMatch(homeStoryJs, /setupSolutionTabs\(\);/);
+  assert.doesNotMatch(html, /class="receipt-cost-toggle"|class="statement-annotation"|class="sfb card-flow"/);
+  assert.equal((html.match(/class="sfb invoice-flow"/g) || []).length, 1);
+  assert.equal((html.match(/class="receipt-row (?:fee|subtotal)"/g) || []).length, 4);
   assert.match(homeStoryCss, /#fee-truth \[data-fee-panel\]\[hidden\]\{display:none!important\}/);
-  assert.match(homeStoryCss, /#how \.sfb\[data-solution-panel\]\[hidden\]\{display:none!important\}/);
   assert.ok(homeStoryCss.includes('.media-detail:target{scroll-margin-top:calc(var(--home-story-top) + 76px)}'));
-  assert.match(homeStoryCss, /#fee-truth \[data-fee-panel\][\s\S]*?#how \.sfb\[data-solution-panel\][\s\S]*?animation:none!important/);
 });
 
-test('benefits and supported media use reusable keyboard-friendly horizontal sliders', () => {
-  for (const selector of ['.meta-benefit-grid', '.media-logos-grid', '.media-detail-grid']) {
+test('supported media keeps reusable sliders while benefits use keyboard-friendly folder tabs', () => {
+  for (const selector of ['.media-logos-grid', '.media-detail-grid']) {
     assert.ok(homeStoryJs.includes(`document.querySelector('${selector}')`), `missing slider ${selector}`);
   }
-  assert.match(homeStoryJs, /track\.scrollTo\(\{ left: Math\.max\(0, item\.offsetLeft - firstOffset\), behavior: reduceMotion \? 'auto' : 'smooth' \}\)/);
-  assert.match(homeStoryJs, /track\.tabIndex = 0/);
-  assert.match(homeStoryJs, /item\.matches\('a,button'\)/);
-  assert.match(homeStoryJs, /item\.setAttribute\('aria-roledescription', '슬라이드'\)/);
-  assert.match(homeStoryJs, /function getStops\(\)/);
-  assert.match(homeStoryJs, /event\.key !== 'ArrowLeft' && event\.key !== 'ArrowRight'/);
+  assert.doesNotMatch(homeStoryJs, /document\.querySelector\('\.meta-benefit-grid'\)/);
+  assert.match(homeStoryJs, /document\.querySelector\('\.benefit-folders'\)/);
+  for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) assert.ok(homeStoryJs.includes(key));
+  assert.match(homeStoryJs, /home_benefit_tab_change/);
   assert.match(homeStoryJs, /mediaSlider\.items\.findIndex/);
-  assert.match(homeStoryCss, /scroll-snap-type:x mandatory/);
-  assert.match(homeStoryCss, /\.renew-slider-button:focus-visible/);
+  assert.match(homeStoryCss, /\.benefit-folders\{[^}]*grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(homeStoryCss, /\.benefit-panel\[hidden\]\{display:none!important\}/);
 });
 
 test('long comparison is progressive disclosure and conversion markup is explicit', () => {
@@ -170,17 +157,21 @@ test('homepage keeps the receipt while removing redundant labels and compressing
   assert.match(homeStoryCss, /#fee-truth\{padding:68px 0!important/);
   assert.match(homeStoryCss, /#cases\{padding:68px 0!important/);
   assert.match(homeStoryCss, /@media\(max-width:700px\)[\s\S]*?\.hero-mega-number\{font-size:clamp\(46px,12\.4vw,60px\)\}/);
-  assert.match(homeStoryCss, /@media\(max-width:700px\)[\s\S]*?\.meta-benefits,#cases,#supported-media\{padding:48px 0!important\}/);
+  assert.match(homeStoryCss, /@media\(max-width:700px\)[\s\S]*?\.meta-benefits\{padding:38px 0!important\}/);
   assert.match(homeStoryCss, /@media\(max-width:340px\)[\s\S]*?font-size:26px!important/);
 });
 
-test('Meta benefits and supported-media marquee keep the visual contract', () => {
-  assert.equal((html.match(/class="meta-benefit-card"/g) || []).length, 6);
-  for (const number of ['01', '02', '03', '04', '05', '06']) {
-    assert.match(html, new RegExp(`class="meta-benefit-num">${number}<`));
+test('folder benefits and supported-media marquee keep the visual contract', () => {
+  assert.equal((html.match(/class="benefit-folder"/g) || []).length, 6);
+  assert.equal((html.match(/class="benefit-panel"/g) || []).length, 6);
+  assert.equal((html.match(/role="tabpanel" aria-labelledby="benefit-tab-/g) || []).length, 6);
+  for (const label of ['결제 비용', '조건부 리워드', '세금계산서', '전담 지원', '데이터 소유', '안전한 이전']) {
+    assert.ok(html.includes(`>${label}</button>`), `missing benefit tab: ${label}`);
   }
-  assert.match(html, /class="meta-benefit-num">02<[\s\S]*?리워드 <mark>별표 2·3 확인<\/mark>/);
-  assert.doesNotMatch(html, /보너스 크레딧 <mark>약 6% 가능<\/mark>/);
+  for (const fact of ['해외 결제 수수료 0원', '리워드 별표 2·3 확인', '월 단위 세금계산서 정산', '전담 매니저 확인 후 대응', '광고 데이터 100% 고객 소유', '구조 확인 후 이전 범위 안내']) {
+    assert.ok(html.includes(fact), `missing benefit fact: ${fact}`);
+  }
+  assert.match(html, /benefit-data-live1-v1\.png" width="1122" height="1402"/);
   assert.equal((html.match(/class="hero-media-cell"/g) || []).length, 16);
   assert.equal((html.match(/class="hero-media-loop"/g) || []).length, 2);
   assert.equal((html.match(/class="hero-media-lockup"/g) || []).length, 4);
@@ -194,7 +185,7 @@ test('Meta benefits and supported-media marquee keep the visual contract', () =>
   assert.match(html, /해외매체 카드 결제는 <span class="loss-red">추가 비용이 발생합니다<\/span>/);
   assert.doesNotMatch(html, /해외매체 원화\(KRW\) 카드결제 = 돈먹는하마|해외매체 카드결제 = <span class="loss-red">돈 새는 구멍<\/span>/);
   assert.doesNotMatch(html, /Meta 광고비, 결제 방식만 바꿔도|해외 광고매체 월 광고비/);
-  assert.match(homeStoryCss, /\.meta-benefits\{padding:64px 0!important/);
+  assert.match(homeStoryCss, /\.meta-benefits\{padding:52px 0!important/);
   assert.match(html, /\.receipt h4\{[\s\S]*?font-size:17px/);
   assert.doesNotMatch(html, /META PARTNER ACCOUNT|기존 캠페인과 데이터는 그대로 두고/);
   assert.match(html, /--font-sans:'Pretendard'/);
