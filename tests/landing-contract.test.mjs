@@ -88,6 +88,10 @@ test('fee evidence, itemized receipt, and invoice explanation keep their intende
   assert.doesNotMatch(html, /class="receipt-cost-toggle"|class="statement-annotation"|class="sfb card-flow"/);
   assert.equal((html.match(/class="sfb invoice-flow"/g) || []).length, 1);
   assert.equal((html.match(/class="receipt-row (?:fee|subtotal)"/g) || []).length, 4);
+  for (const label of ['실제 청구 내역', '수수료 발생 단계', '카드사별 차이']) assert.ok(homeStoryJs.includes(label));
+  assert.match(homeStoryJs, /tablist\.setAttribute\('role', 'tablist'\)/);
+  assert.match(homeStoryJs, /tab\.setAttribute\('role', 'tab'\)/);
+  assert.match(homeStoryJs, /panels\[index\]\.setAttribute\('role', 'tabpanel'\)/);
   assert.match(homeStoryCss, /#fee-truth \[data-fee-panel\]\[hidden\]\{display:none!important\}/);
   assert.ok(homeStoryCss.includes('.media-detail:target{scroll-margin-top:calc(var(--home-story-top) + 76px)}'));
 });
@@ -101,6 +105,12 @@ test('supported media keeps reusable sliders while benefits use keyboard-friendl
   for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) assert.ok(homeStoryJs.includes(key));
   assert.match(homeStoryJs, /home_benefit_tab_change/);
   assert.match(homeStoryJs, /mediaSlider\.items\.findIndex/);
+  assert.match(homeStoryJs, /track\.setAttribute\('aria-label', label\)/);
+  assert.match(homeStoryJs, /track\.tabIndex = 0/);
+  assert.match(homeStoryJs, /track\.scrollTo\(\{ left: Math\.max\(0, item\.offsetLeft - firstOffset\)/);
+  assert.match(homeStoryJs, /function getStops\(\)/);
+  assert.match(homeStoryJs, /event\.key !== 'ArrowLeft' && event\.key !== 'ArrowRight'/);
+  assert.match(homeStoryCss, /\.renew-slider-button:focus-visible/);
   assert.match(homeStoryCss, /\.benefit-folders\{[^}]*grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(homeStoryCss, /\.benefit-panel\[hidden\]\{display:none!important\}/);
 });

@@ -311,7 +311,7 @@ html,body{overflow-x:clip}
   .meta-benefits .section-head,#cases .section-head,#supported-media .section-head{text-align:left}
   .meta-benefits .section-head h2,#cases .section-head h2,#supported-media .section-head h2{font-size:28px!important}
   .meta-benefits .section-head{margin-bottom:22px}
-  .benefit-folders{display:flex;gap:5px;margin-inline:-20px;padding:7px 20px 0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .benefit-folders{display:flex;gap:5px;margin-inline:-12px;padding:7px 12px 0;overflow-x:auto;scroll-padding-inline:12px;scroll-snap-type:x mandatory;scrollbar-width:none}
   .benefit-folders::-webkit-scrollbar{display:none}
   .benefit-folder{flex:0 0 auto;min-width:116px;min-height:56px;padding:13px 10px 11px;scroll-snap-align:start}
   .benefit-folder[aria-selected="true"]{min-height:64px}
