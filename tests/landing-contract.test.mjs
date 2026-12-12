@@ -135,7 +135,7 @@ test('trust footer exposes verified operator and working policy destinations', (
   }
   assert.doesNotMatch(html, /href="#">(?:개인정보처리방침|이용약관)/);
   assert.match(html, /id="service-guide"/);
-  assert.match(html, /서비스 제공 및 운영 주체: 앱실론코퍼레이션\(주\)/);
+  assert.match(html, /서비스 제공 및 운영 주체<\/b> 앱실론코퍼레이션\(주\)/);
   assert.match(html, /id="privacy-policy"/);
   assert.match(html, /개인정보 처리자: 앱실론코퍼레이션\(주\)/);
   assert.match(html, /보유·이용 기간: 동의일로부터 2년/);
@@ -149,12 +149,29 @@ test('trust footer exposes verified operator and working policy destinations', (
   assert.doesNotMatch(html, /영동대로128길|보관: 12개월|보유 기간: 12개월/);
 });
 
-test('deadline strip stays date-driven while the Q4 diagnosis label avoids unsupported scarcity', () => {
+test('deadline strip stays date-driven without a redundant hero recruitment label', () => {
   assert.match(html, /id="deadline-strip" data-deadline=""/);
   assert.match(html, /const raw = \(strip\.dataset\.deadline/);
   assert.doesNotMatch(html, /2026 Q1|26년 2분기 마감/);
-  assert.equal((html.match(/2026년 4분기 무료 진단 접수 중/g) || []).length, 1);
+  assert.equal((html.match(/2026년 4분기 무료 진단 접수 중/g) || []).length, 0);
   assert.doesNotMatch(html, /2026년 4분기 마지막 모집/);
+});
+
+test('homepage keeps the receipt while removing redundant labels and compressing vertical rhythm', () => {
+  assert.match(html, /<div class="receipt" id="receipt">/);
+  assert.match(html, /class="card-statement"/);
+  for (const removedCopy of ['CASE A', 'CASE B', 'Credit Bonus', 'Meta BONUS', 'Global Media', '계정 Support', '무료 진단 리포트 포함 항목', '시작하는 순간, 시작되는 엄청난 혜택']) {
+    assert.doesNotMatch(html, new RegExp(removedCopy));
+  }
+  assert.doesNotMatch(html, /class="home-process__(?:eyebrow|kicker)"/);
+  assert.match(homeStoryCss, /\.dark-zone \.hero\{padding:0!important\}/);
+  assert.match(homeStoryCss, /\.hero-grid\{align-items:center;min-height:560px;padding-block:32px 30px\}/);
+  assert.match(homeStoryCss, /\.hero-mega-number\{font-size:clamp\(52px,5\.7vw,72px\)/);
+  assert.match(homeStoryCss, /#fee-truth\{padding:68px 0!important/);
+  assert.match(homeStoryCss, /#cases\{padding:68px 0!important/);
+  assert.match(homeStoryCss, /@media\(max-width:700px\)[\s\S]*?\.hero-mega-number\{font-size:clamp\(46px,12\.4vw,60px\)\}/);
+  assert.match(homeStoryCss, /@media\(max-width:700px\)[\s\S]*?\.meta-benefits,#cases,#supported-media\{padding:48px 0!important\}/);
+  assert.match(homeStoryCss, /@media\(max-width:340px\)[\s\S]*?font-size:26px!important/);
 });
 
 test('Meta benefits and supported-media marquee keep the visual contract', () => {
@@ -173,17 +190,17 @@ test('Meta benefits and supported-media marquee keep the visual contract', () =>
   assert.match(html, /\.hero-media-cell\[data-brand="tiktok"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
   assert.match(html, /\.hero-media-cell\[data-brand="toss"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
   assert.doesNotMatch(html, /class="section-tag"|META INVOICE AD-ACCOUNT/);
-  assert.match(html, /Meta, Google 등<br \/>해외매체 광고계정 혜택/);
-  assert.match(html, /해외매체 광고비 카드결제 = <span class="loss-red">돈새는 구멍<\/span>/);
+  assert.match(html, /Meta, Google 등 해외매체 광고계정 혜택/);
+  assert.match(html, /해외매체 카드 결제는 <span class="loss-red">추가 비용이 발생합니다<\/span>/);
   assert.doesNotMatch(html, /해외매체 원화\(KRW\) 카드결제 = 돈먹는하마|해외매체 카드결제 = <span class="loss-red">돈 새는 구멍<\/span>/);
   assert.doesNotMatch(html, /Meta 광고비, 결제 방식만 바꿔도|해외 광고매체 월 광고비/);
-  assert.match(html, /\.meta-benefits\{padding:46px 0 92px/);
+  assert.match(homeStoryCss, /\.meta-benefits\{padding:64px 0!important/);
   assert.match(html, /\.receipt h4\{[\s\S]*?font-size:17px/);
   assert.doesNotMatch(html, /META PARTNER ACCOUNT|기존 캠페인과 데이터는 그대로 두고/);
   assert.match(html, /--font-sans:'Pretendard'/);
   assert.doesNotMatch(html, /font-family:'Courier New'|font-family:Georgia/);
-  assert.match(html, /class="pill"[^>]*>[\s\S]*?2026년 4분기 무료 진단 접수 중<\/span>\s*<div class="hero-media-marquee"/);
-  assert.ok(html.indexOf('class="hero-media-marquee"') < html.indexOf('class="hero-mega"'), 'media marquee must render directly below the recruitment label');
+  assert.doesNotMatch(html, /2026년 4분기 무료 진단 접수 중/);
+  assert.ok(html.indexOf('class="hero-media-marquee"') < html.indexOf('class="hero-mega"'), 'media marquee must render above the hero offer');
   assert.doesNotMatch(html, /\.hero-media-marquee\{[^}]*border:/);
   assert.match(html, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.hero-media-track\{animation:none\}/);
   assert.doesNotMatch(html, /🌎|🇰🇷|💳|🎁|🛡️|⚠|🚫|🏆|🏢|⚡|📋|🏷️|📧|📱|💰|🎯|🛒|📌|⚙️|💸|⭐|📊|🌐|💬|📉|🤔|💵|💴|🦛/u);
@@ -300,7 +317,7 @@ test('both landing and API keep monthly budget as an exact integer in 만원 uni
 });
 
 test('homepage uses one qualified payment-cost model without unsupported partner causation', () => {
-  assert.match(html, /수수료 절감 5% \+ 계약상 최대 리워드 2\.7% 예시/);
+  assert.match(html, /결제 비용 5%와 Meta 계약상 최대 리워드 2\.7%를 구분한 예시/);
   assert.match(html, /카드 최종 청구 금액/);
   assert.match(html, /data-count-target="105693800"/);
   assert.match(html, /data-count-target="5693800"/);
@@ -311,10 +328,11 @@ test('homepage uses one qualified payment-cost model without unsupported partner
   assert.doesNotMatch(html, /Meta Badged Marketing Partner/);
   assert.match(html, /Meta Partner Directory 등재 이력/);
   assert.match(html, /const bonus\s+= part \* 0\.027/);
-  assert.match(html, /Meta 계정별 분기 유효 광고 실적 USD 1,000,000 초과 구간 가정/);
-  assert.match(html, /최상위 구간 가정 연간 절감액/);
+  assert.match(html, /2\.7%는 최상위 구간 가정/);
+  assert.match(html, /이용료·세팅비·VAT 차감 전 예시/);
+  assert.match(html, /가정 연간 절감액/);
   assert.match(html, /const minBonus = part \* 0\.10/);
-  assert.match(html, /Toss 17% 최상위 구간\(월 유효 광고 실적 ₩600,000,000 초과\)/);
+  assert.match(html, /실제 비율은 매체·계약·유효 광고 실적·정산 조건에 따라 달라지며 특정 비율을 보장하지 않습니다/);
   assert.match(html, /data-count-target="2\.7" data-count-decimals="1"/);
   assert.match(html, /const decimals = parseInt\(el\.dataset\.countDecimals \|\| '0', 10\)/);
   assert.match(html, /return decimals > 0 \? rounded\.toFixed\(decimals\) : String\(rounded\)/);
