@@ -43,6 +43,9 @@ test('Codeit-inspired navigation is scoped to the homepage and preserves native 
   assert.match(homeStoryJs, /strip\.scrollTo\(\{ left: Math\.max\(0, left\), behavior: smooth && !reduceMotion \? 'smooth' : 'auto' \}\)/);
   assert.match(homeStoryJs, /requestUpdate\(\);/);
   assert.match(homeStoryJs, /window\.innerHeight \+ window\.scrollY >= document\.documentElement\.scrollHeight - 4/);
+  assert.match(homeStoryJs, /function restoreInitialHashPosition\(\)/);
+  assert.match(homeStoryJs, /getComputedStyle\(target\)\.scrollMarginTop/);
+  assert.match(homeStoryJs, /window\.scrollTo\(\{ top: Math\.max\(0, top\), left: window\.scrollX, behavior: 'auto' \}\)/);
   assert.doesNotMatch(homeStoryJs, /location\.hash\s*=|history\.(?:pushState|replaceState)/);
   assert.match(homeStoryCss, /scroll-margin-top:calc\(var\(--home-story-top\) \+ 76px\)/);
   const resetScroll = html.match(/function resetLandingScroll\(\)\{[\s\S]*?\n    \}/)?.[0] || '';
