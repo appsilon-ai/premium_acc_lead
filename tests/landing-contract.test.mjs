@@ -96,6 +96,7 @@ test('renewal compresses repeated explanations into accessible tab interfaces', 
   assert.match(homeStoryJs, /button\.setAttribute\('aria-controls', details\.id\)/);
   assert.match(homeStoryCss, /#fee-truth \[data-fee-panel\]\[hidden\]\{display:none!important\}/);
   assert.match(homeStoryCss, /#how \.sfb\[data-solution-panel\]\[hidden\]\{display:none!important\}/);
+  assert.ok(homeStoryCss.includes('.media-detail:target{scroll-margin-top:calc(var(--home-story-top) + 76px)}'));
   assert.match(homeStoryCss, /#fee-truth \[data-fee-panel\][\s\S]*?#how \.sfb\[data-solution-panel\][\s\S]*?animation:none!important/);
 });
 

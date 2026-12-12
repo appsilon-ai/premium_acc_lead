@@ -9,7 +9,7 @@ html,body{overflow-x:clip}
 .home-story-nav__link:hover{color:var(--home-story-navy);background:#eef4ff}
 .home-story-nav__link.is-active{color:#fff;background:var(--home-story-blue);border-color:var(--home-story-blue);box-shadow:0 8px 20px rgba(31,107,255,.25)}
 .home-story-nav__link:focus-visible{outline:3px solid rgba(31,107,255,.35);outline-offset:2px}
-#fee-truth,#cases,#supported-media,#home-process,#apply,#service-guide{scroll-margin-top:calc(var(--home-story-top) + 76px)}
+#fee-truth,#cases,#supported-media,#home-process,#apply,#service-guide,.media-detail:target{scroll-margin-top:calc(var(--home-story-top) + 76px)}
 
 .home-result-carousel{max-width:1040px;margin:0 auto}
 .home-result-carousel__viewport{overflow:hidden;border-radius:24px;touch-action:pan-y}
@@ -69,7 +69,7 @@ html,body{overflow-x:clip}
   .home-story-nav__inner{padding:7px 0}
   .home-story-nav__strip{padding-inline:16px;scroll-padding-inline:16px}
   .home-story-nav__link{min-height:44px;padding:0 15px;font-size:13px}
-  #fee-truth,#cases,#supported-media,#home-process,#apply,#service-guide{scroll-margin-top:calc(var(--home-story-top) + 70px)}
+  #fee-truth,#cases,#supported-media,#home-process,#apply,#service-guide,.media-detail:target{scroll-margin-top:calc(var(--home-story-top) + 70px)}
   .home-result-carousel__viewport{margin-inline:-2px;border-radius:18px}
   .home-result-carousel__slide{border-radius:18px}
   .home-result-carousel__controls{grid-template-columns:44px auto minmax(72px,1fr) 44px;gap:10px;margin-top:16px}
@@ -145,6 +145,7 @@ html,body{overflow-x:clip}
 .loss-viz .receipt-row.input{grid-column:1/-1;border-right:0}
 .receipt-cost-details{display:contents}
 .receipt-cost-details[hidden]{display:none!important}
+.receipt-cost-details .receipt-row{grid-column:1/-1}
 .receipt-cost-toggle{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:12px 24px;border:0;border-block:1px solid #dbe4f1;background:#f8faff;color:#17325c;font:inherit;font-size:14px;font-weight:780;cursor:pointer}
 .receipt-cost-toggle b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#17325c;color:#fff;font-size:19px;transition:transform .2s ease}
 .receipt-cost-toggle[aria-expanded="true"] b{transform:rotate(45deg)}
