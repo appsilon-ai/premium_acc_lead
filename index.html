@@ -2730,7 +2730,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="nav-cta">
       <a href="#cases" class="muted nav-link">사례</a>
       <a href="#how" class="muted nav-link">작동 방식</a>
-      <a href="#apply" class="btn nav-apply" data-cta-experiment><span data-cta-copy>무료 진단 신청</span></a>
+      <a id="cta-header" href="#apply" class="btn nav-apply" data-cta-experiment data-cta-position="header"><span data-cta-copy>무료 진단 신청</span></a>
     </div>
   </div>
 </nav>
@@ -2769,14 +2769,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
 
       <div class="hero-mega">
-        <div class="hero-mega-label">해외 매체 광고비</div>
+        <div class="hero-mega-label">카드 결제에서 새는 비용부터</div>
         <div class="hero-mega-number"><span data-count-target="5">5</span><span class="hero-mega-unit">%</span> <span aria-hidden="true">+</span> <span data-count-target="2.7" data-count-decimals="1">2.7</span><span class="hero-mega-unit">%</span></div>
-        <div class="hero-mega-tagline">결제 비용 예시와 조건부 보너스를 따로 확인하세요.</div>
+        <div class="hero-mega-tagline">광고비는 그대로.<br />새는 비용만 줄입니다.</div>
         <p class="hero-mega-sub">Meta · Google · TikTok 등 해외 매체는 카드·통화·DCC 적용 여부에 따라 추가 비용이 달라집니다. 위 수치는 <b>수수료 절감 5% + 계약상 최대 리워드 2.7% 예시</b>이며 실제 적용 조건은 무료 진단에서 확인합니다.</p>
       </div>
 
       <div class="hero-ctas-new">
-        <a href="#apply" class="btn btn-lg hero-cta-primary" data-cta-experiment><span data-cta-copy>무료 진단 신청</span> →</a>
+        <a id="cta-hero" href="#apply" class="btn btn-lg hero-cta-primary" data-cta-experiment data-cta-position="hero"><span data-cta-copy>무료 진단 신청</span> →</a>
       </div>
 
       <div class="hero-trust-compact">
@@ -2843,7 +2843,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <small>* 당근 10% 하위 구간부터 Toss 17% 최상위 구간(월 유효 광고 실적 ₩600,000,000 초과)까지 단순 비교한 범위입니다. 실제 리워드는 매체·별표 3 적용 계정·유효 광고 실적·정산기간과 매체의 실제 지급액에 따라 달라지며 특정 비율을 보장하지 않습니다.</small>
       </div>
 
-      <a href="#apply" class="calc-grab">
+      <a id="cta-calculator" href="#apply" class="calc-grab" data-cta-position="hero_calculator">
         <span><svg class="ui-icon"><use href="#i-ui-wallet"/></svg>내 돈 찾으러 가기</span>
         <span class="grab-arrow">→</span>
       </a>
@@ -2974,7 +2974,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section id="fee-truth" style="background:linear-gradient(180deg, #1a2548 0%, #2a3556 50%, #3a4566 100%);color:#fff;position:relative">
   <div class="container">
     <div class="section-head">
-      <h2 style="color:#fff">해외매체 원화(KRW) 카드결제 = <span style="color:var(--warn)">돈먹는 하마</span><svg class="ui-icon" style="margin-left:8px"><use href="#i-ui-warning"/></svg></h2>
+      <h2 style="color:#fff">카드 결제 비용,<br /><span style="color:#8fb8ff">어디서 붙는지 탭으로 확인하세요</span></h2>
     </div>
 
     <div class="card-statement-wrap">
@@ -3152,7 +3152,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section id="how" style="background:linear-gradient(180deg, #3a4566 0%, #4a5670 35%, #6b7382 60%, #b8c0ce 80%, #f1f3f5 92%, #ffffff 100%);color:#fff">
   <div class="container">
     <div class="section-head">
-      <h2>파트너 계정이 광고비를 지키는 <span class="hl">3가지 방식</span></h2>
+      <h2>결제 방식 하나로<br /><span class="hl">광고비의 흐름이 달라집니다</span></h2>
     </div>
     <div class="solution-grid solution-grid-single">
       <div>
@@ -3365,7 +3365,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section id="supported-media" style="background:linear-gradient(180deg, #ffffff 0%, #f6f9fd 50%, #ffffff 100%);color:var(--ink)">
   <div class="container">
     <div class="section-head">
-      <h2>주요 글로벌·국내 매체 모두 지원</h2>
+      <h2>매체는 많아도,<br />확인은 한 장씩</h2>
     </div>
 
     <!-- 매체 로고 클릭 유도 헤더 -->
@@ -3525,8 +3525,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="container">
     <div class="home-process__head">
       <span class="home-process__eyebrow">전환 전에 확인할 것</span>
-      <h2>광고는 멈추지 않고,<br />조건부터 차례대로 확인해</h2>
-      <p>현재 결제 구조와 매체 조건을 먼저 진단한 뒤, 가능한 범위에서 전환과 정산 방식을 확정합니다.</p>
+      <h2>광고는 멈추지 않고,<br />4단계로 전환합니다</h2>
+      <p>결제 구조를 진단하고, 조건 확인부터 정산·운영까지 필요한 순서만 진행합니다.</p>
     </div>
 
     <div class="home-process__tabs" role="tablist" aria-label="파트너 계정 전환 과정">
@@ -3708,7 +3708,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </ul>
     </div>
 
-    <form class="lead" onsubmit="return submitLead(event)">
+    <form class="lead" id="lead-form" data-form-type="consultation" onsubmit="return submitLead(event)">
       <h3>무료 진단 신청</h3>
       <p style="font-size:14px;color:var(--ink-3);margin-top:6px"><b style="color:var(--ink-2)">상담 운영 평일 09:00–18:00</b><br>접수 후 평일 기준 24시간 이내 담당자가 연락드립니다.</p>
 
@@ -3998,7 +3998,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- STICKY MOBILE CTA -->
 <div class="sticky-mobile">
-  <a href="#apply" class="btn btn-lg hero-cta-primary" data-cta-experiment><span data-cta-copy>무료 진단 신청</span> <svg class="phone-ic" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.27.36-.66.25-1.01-.37-1.12-.57-2.32-.57-3.57 0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></a>
+  <a id="cta-sticky-mobile" href="#apply" class="btn btn-lg hero-cta-primary" data-cta-experiment data-cta-position="sticky"><span data-cta-copy>무료 진단 신청</span> <svg class="phone-ic" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.27.36-.66.25-1.01-.37-1.12-.57-2.32-.57-3.57 0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></a>
 </div>
 
   <script src="/assets/home-story-ui.js" defer></script>

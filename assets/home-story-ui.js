@@ -154,10 +154,254 @@
     activate(0, false, false);
   }
 
+  function buildHorizontalSlider(track, itemSelector, label, eventName) {
+    if (!track || track.dataset.sliderReady === 'true') return null;
+    var items = Array.prototype.slice.call(track.querySelectorAll(itemSelector));
+    if (items.length < 2) return null;
+    track.dataset.sliderReady = 'true';
+    track.setAttribute('role', 'region');
+    track.setAttribute('aria-label', label);
+
+    var controls = document.createElement('div');
+    controls.className = 'renew-slider-controls';
+    var previous = document.createElement('button');
+    previous.className = 'renew-slider-button';
+    previous.type = 'button';
+    previous.setAttribute('aria-label', label + ' 이전');
+    previous.textContent = '←';
+    var status = document.createElement('span');
+    status.className = 'renew-slider-status';
+    status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+    var next = document.createElement('button');
+    next.className = 'renew-slider-button';
+    next.type = 'button';
+    next.setAttribute('aria-label', label + ' 다음');
+    next.textContent = '→';
+    controls.appendChild(previous);
+    controls.appendChild(status);
+    controls.appendChild(next);
+    track.insertAdjacentElement('afterend', controls);
+
+    var index = 0;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function updateStatus(announce) {
+      status.textContent = (index + 1) + ' / ' + items.length;
+      items.forEach(function (item, itemIndex) {
+        item.setAttribute('aria-label', label + ' ' + (itemIndex + 1) + ' / ' + items.length);
+      });
+      if (announce) emit(eventName, { item_index: index + 1, direction: announce });
+    }
+
+    function goTo(nextIndex, source) {
+      index = (nextIndex + items.length) % items.length;
+      var item = items[index];
+      var firstOffset = items[0].offsetLeft;
+      track.scrollTo({ left: Math.max(0, item.offsetLeft - firstOffset), behavior: reduceMotion ? 'auto' : 'smooth' });
+      updateStatus(source);
+    }
+
+    previous.addEventListener('click', function () { goTo(index - 1, 'previous'); });
+    next.addEventListener('click', function () { goTo(index + 1, 'next'); });
+    track.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      goTo(index + (event.key === 'ArrowRight' ? 1 : -1), 'keyboard');
+    });
+    var ticking = false;
+    track.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        var trackLeft = track.getBoundingClientRect().left;
+        var closestDistance = Infinity;
+        items.forEach(function (item, itemIndex) {
+          var distance = Math.abs(item.getBoundingClientRect().left - trackLeft);
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            index = itemIndex;
+          }
+        });
+        updateStatus(false);
+      });
+    }, { passive: true });
+    updateStatus(false);
+    return { goTo: goTo, items: items };
+  }
+
+  function setupContentSliders() {
+    buildHorizontalSlider(document.querySelector('.meta-benefit-grid'), '.meta-benefit-card', '광고계정 혜택', 'home_benefit_change');
+    buildHorizontalSlider(document.querySelector('.media-logos-grid'), '.media-logo-tile', '지원 매체 로고', 'home_media_logo_change');
+    var mediaSlider = buildHorizontalSlider(document.querySelector('.media-detail-grid'), '.media-detail', '매체별 상세 혜택', 'home_media_detail_change');
+    if (!mediaSlider) return;
+    var logoLinks = Array.prototype.slice.call(document.querySelectorAll('.media-logo-tile[href^="#m-"]'));
+    logoLinks.forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        var targetId = link.getAttribute('href').slice(1);
+        var targetIndex = mediaSlider.items.findIndex(function (item) { return item.id === targetId; });
+        if (targetIndex < 0) return;
+        event.preventDefault();
+        mediaSlider.goTo(targetIndex, 'logo');
+        mediaSlider.items[targetIndex].setAttribute('tabindex', '-1');
+        mediaSlider.items[targetIndex].focus({ preventScroll: true });
+      });
+    });
+  }
+
+  function setupFeeTabs() {
+    var section = document.getElementById('fee-truth');
+    if (!section) return;
+    var panels = [
+      section.querySelector('.card-statement-wrap'),
+      section.querySelector('.fee-flow-explainer'),
+      section.querySelector('.other-cards-warning')
+    ];
+    if (panels.some(function (panel) { return !panel; })) return;
+    var labels = ['실제 청구 내역', '수수료 발생 단계', '카드사별 차이'];
+    var tablist = document.createElement('div');
+    tablist.className = 'fee-story-tabs';
+    tablist.setAttribute('role', 'tablist');
+    tablist.setAttribute('aria-label', '해외 카드 결제 비용 설명');
+    var tabs = labels.map(function (label, index) {
+      var tab = document.createElement('button');
+      var panelId = 'fee-story-panel-' + (index + 1);
+      tab.id = 'fee-story-tab-' + (index + 1);
+      tab.className = 'fee-story-tab';
+      tab.type = 'button';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panelId);
+      tab.textContent = label;
+      panels[index].id = panelId;
+      panels[index].dataset.feePanel = String(index + 1);
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      tablist.appendChild(tab);
+      return tab;
+    });
+    panels[0].insertAdjacentElement('beforebegin', tablist);
+
+    function activate(index, focus, announce) {
+      tabs.forEach(function (tab, tabIndex) {
+        var selected = tabIndex === index;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        panels[tabIndex].hidden = !selected;
+      });
+      if (focus) tabs[index].focus();
+      if (announce) emit('home_fee_tab_change', { tab_index: index + 1, label: labels[index] });
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () { activate(index, false, true); });
+      tab.addEventListener('keydown', function (event) {
+        var nextIndex = null;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') nextIndex = 0;
+        if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex === null) return;
+        event.preventDefault();
+        activate(nextIndex, true, true);
+      });
+    });
+    activate(0, false, false);
+  }
+
+  function setupSolutionTabs() {
+    var section = document.getElementById('how');
+    if (!section) return;
+    var panels = Array.prototype.slice.call(section.querySelectorAll('.sfb'));
+    if (panels.length !== 2) return;
+    var labels = ['카드 결제', '파트너 인보이스'];
+    var tablist = document.createElement('div');
+    tablist.className = 'solution-story-tabs';
+    tablist.setAttribute('role', 'tablist');
+    tablist.setAttribute('aria-label', '광고비 결제 방식 비교');
+    var tabs = labels.map(function (label, index) {
+      var tab = document.createElement('button');
+      tab.id = 'solution-story-tab-' + (index + 1);
+      tab.className = 'solution-story-tab';
+      tab.type = 'button';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', 'solution-story-panel-' + (index + 1));
+      tab.textContent = label;
+      panels[index].id = 'solution-story-panel-' + (index + 1);
+      panels[index].dataset.solutionPanel = String(index + 1);
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      tablist.appendChild(tab);
+      return tab;
+    });
+    var grid = section.querySelector('.solution-grid');
+    grid.insertAdjacentElement('beforebegin', tablist);
+
+    function activate(index, focus, announce) {
+      tabs.forEach(function (tab, tabIndex) {
+        var selected = tabIndex === index;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        panels[tabIndex].hidden = !selected;
+      });
+      if (focus) tabs[index].focus();
+      if (announce) emit('home_solution_tab_change', { tab_index: index + 1, label: labels[index] });
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () { activate(index, false, true); });
+      tab.addEventListener('keydown', function (event) {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        activate((index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length, true, true);
+      });
+    });
+    activate(0, false, false);
+  }
+
+  function setupCompareDisclosure() {
+    var section = document.querySelector('.compare');
+    var heading = section && section.querySelector('.section-head');
+    if (!section || !heading) return;
+    var button = document.createElement('button');
+    button.className = 'compare-disclosure';
+    button.type = 'button';
+    button.setAttribute('aria-expanded', 'false');
+    button.innerHTML = '<span><strong>일반 계정과 파트너 계정, 8개 항목 비교</strong><span>수수료·정산·지원 범위를 한 번에 확인</span></span><b aria-hidden="true">+</b>';
+    heading.insertAdjacentElement('afterend', button);
+    button.addEventListener('click', function () {
+      var expanded = section.classList.toggle('is-expanded');
+      button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      button.querySelector('strong').textContent = expanded ? '상세 비교 접기' : '일반 계정과 파트너 계정, 8개 항목 비교';
+      emit('home_compare_toggle', { expanded: expanded });
+    });
+  }
+
+  function setupScrollReveal() {
+    var targets = Array.prototype.slice.call(document.querySelectorAll('.meta-benefits,#fee-truth,#how,.stats-section,#cases,#supported-media,#home-process,.compare,#apply,#service-guide'));
+    if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      targets.forEach(function (target) { target.classList.add('is-visible'); });
+      return;
+    }
+    targets.forEach(function (target) { target.classList.add('home-reveal'); });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(function (target) { observer.observe(target); });
+  }
+
   function init() {
+    document.documentElement.classList.add('home-story-enhanced');
     setupStoryNav();
     setupCarousel();
     setupProcessTabs();
+    setupContentSliders();
+    setupFeeTabs();
+    setupSolutionTabs();
+    setupCompareDisclosure();
+    setupScrollReveal();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
