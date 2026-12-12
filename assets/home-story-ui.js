@@ -449,7 +449,8 @@
     setupFeeTabs();
     setupCompareDisclosure();
     setupScrollReveal();
-    restoreInitialHashPosition();
+    if (document.readyState === 'complete') restoreInitialHashPosition();
+    else window.addEventListener('load', restoreInitialHashPosition, { once: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

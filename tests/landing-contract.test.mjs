@@ -38,6 +38,8 @@ test('Codeit-inspired navigation is scoped to the homepage and preserves native 
   assert.match(homeStoryJs, /requestUpdate\(\);/);
   assert.match(homeStoryJs, /window\.innerHeight \+ window\.scrollY >= document\.documentElement\.scrollHeight - 4/);
   assert.match(homeStoryJs, /function restoreInitialHashPosition\(\)/);
+  assert.match(homeStoryJs, /document\.readyState === 'complete'/);
+  assert.match(homeStoryJs, /window\.addEventListener\('load', restoreInitialHashPosition, \{ once: true \}\)/);
   assert.match(homeStoryJs, /getComputedStyle\(target\)\.scrollMarginTop/);
   assert.match(homeStoryJs, /window\.scrollTo\(\{ top: Math\.max\(0, top\), left: window\.scrollX, behavior: 'auto' \}\)/);
   assert.doesNotMatch(homeStoryJs, /location\.hash\s*=|history\.(?:pushState|replaceState)/);
