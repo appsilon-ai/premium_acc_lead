@@ -36,3 +36,5 @@ test('invalid reward basis never fabricates numeric payouts',()=>{
  assert.equal(api.calculate({media:'naver',qualifiedSpend:101,currency:'KRW',periodMonths:1}).amount,12);
  assert.equal(api.calculate({media:'meta',qualifiedSpend:101,currency:'USD',periodMonths:3}).amount,.51);
 });
+
+test('TikTok Korea KRW contract does not inherit overseas card savings',()=>{assert.equal(api.feeSavings({media:'tiktok',monthlySpendKrw:50000000,invoiceTransition:true}).amount,null)});
