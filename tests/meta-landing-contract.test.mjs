@@ -587,8 +587,10 @@ test('Meta media sliders retain unaffected alpha-tight artwork and marquee struc
     assert.match(routeHtml, /id="media-marquee-color-height-v1"/);
     assert.match(routeHtml, /\.media-marquee-cell img,[\s\S]*?height:22px!important[\s\S]*?filter:none!important/);
     assert.match(routeHtml, /\.media-marquee-cell\{display:flex!important;align-items:center;justify-content:center;width:max-content!important;height:32px!important;padding:0!important\}/);
-    assert.match(routeHtml, /\.hero-media-marquee\{[^}]*background:#fff/);
-    assert.match(routeHtml, /\.hero-media-marquee\{[^}]*mask-image:none/);
+    assert.match(routeHtml, /\.hero-media-marquee\{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none\}/);
+    assert.match(routeHtml, /\.hero-media-marquee::before,\.hero-media-marquee::after\{content:none\}/);
+    assert.doesNotMatch(routeHtml, /\.hero-media-marquee(?:::before|::after)?\{[^}]*(?:background:#fff|background:linear-gradient|mask-image:none)/);
+    assert.match(routeHtml, /\.media-marquee\{[^}]*mask-image:linear-gradient/);
     assert.match(routeHtml, /\.media-marquee-cell\[data-brand="kakao"\] img\{filter:drop-shadow/);
     const colorHeightStyle = routeHtml.match(/<style id="media-marquee-color-height-v1">([\s\S]*?)<\/style>/)?.[1] || '';
     assert.match(colorHeightStyle, /@media\(max-width:640px\)\{[\s\S]*?height:16px!important/);
