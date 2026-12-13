@@ -583,11 +583,22 @@ test('Meta media sliders retain unaffected alpha-tight artwork and marquee struc
   assert.match(html, /\.media-marquee-cell\{[^}]*width:max-content!important[^}]*background:transparent/);
   assert.match(html, /\.media-marquee-cell img\{[^}]*width:auto!important[^}]*background:transparent[^}]*mix-blend-mode:normal/);
   assert.doesNotMatch(html, /const sliderLogos=/);
-  assert.match(html, /data-brand="tiktok"\] img\{height:37\.23px\}/);
-  assert.match(html, /\.hero-media-marquee \.media-marquee-cell\{height:40px\}/);
+  for (const routeHtml of [html, bonusHtml]) {
+    assert.match(routeHtml, /id="media-marquee-color-height-v1"/);
+    assert.match(routeHtml, /\.media-marquee-cell img,[\s\S]*?height:22px!important[\s\S]*?filter:none!important/);
+    assert.match(routeHtml, /\.media-marquee-cell\{display:flex!important;align-items:center;justify-content:center;width:max-content!important;height:32px!important;padding:0!important\}/);
+    assert.match(routeHtml, /\.hero-media-marquee\{[^}]*background:#fff/);
+    assert.match(routeHtml, /\.hero-media-marquee\{[^}]*mask-image:none/);
+    assert.match(routeHtml, /\.media-marquee-cell\[data-brand="kakao"\] img\{filter:drop-shadow/);
+    const colorHeightStyle = routeHtml.match(/<style id="media-marquee-color-height-v1">([\s\S]*?)<\/style>/)?.[1] || '';
+    assert.match(colorHeightStyle, /@media\(max-width:640px\)\{[\s\S]*?height:16px!important/);
+    assert.doesNotMatch(colorHeightStyle, /grayscale|invert\(/);
+  }
+  for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg']]) {
+    assert.equal((bonusHtml.match(new RegExp(`/lp/meta/assets/media-slider-v2/${brand}-tight-v2[.]${extension}`, 'g')) || []).length, 4, `both visible metabonus marquees must use tight ${brand} artwork`);
+  }
   assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.media-marquee-loop\{gap:28px;padding-right:28px\}/);
   assert.doesNotMatch(rootHtml, /media-slider-v2/);
-  assert.doesNotMatch(bonusHtml, /media-slider-v2/);
 });
 
 test('Meta landing preserves the requested decision content from the long-form reference', () => {

@@ -60,7 +60,12 @@ for (const route of routes) test(route + ' uses full supplied lockups without du
   }
   assert.ok(html.includes('width:auto!important;height:24px!important;max-width:none!important;max-height:none!important'));
   assert.ok(html.includes('.media-marquee-cell img[data-supplied-logo]{height:18px!important}'));
-  assert.ok(html.includes('filter:grayscale(1) invert(1)!important'));
+  if (route === 'index.html') assert.ok(html.includes('filter:grayscale(1) invert(1)!important'));
+  else {
+    assert.ok(html.includes('id="media-marquee-color-height-v1"'));
+    assert.ok(html.includes('height:22px!important'));
+    assert.ok(html.includes('mix-blend-mode:normal;filter:none!important;opacity:1!important'));
+  }
   assert.ok(!html.includes('data-supplied-logo]{filter:grayscale(1) brightness(0)'));
   for (const label of ['YouTube', 'LinkedIn Ads', 'Reddit Ads', 'Snapchat Ads']) assert.ok(!html.includes('<span>' + label + '</span>'), label);
   assert.ok(html.includes('.supplied-x-pair{display:flex;flex-direction:row;'));

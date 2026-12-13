@@ -397,6 +397,25 @@
     @media(max-width:1023px){img[data-supplied-logo]{height:20px!important}}
     @media(max-width:640px){img[data-supplied-logo]{height:18px!important}.media-connection-logo img[data-supplied-logo]{height:14px!important}.supplied-x-pair{gap:3px}}
   </style>
+  <style id="media-marquee-color-height-v1">
+    /* Keep every horizontal marquee on the official full-color artwork and one visible height. */
+    .media-marquee-loop{gap:42px;padding-right:42px}
+    .media-marquee-cell{display:flex!important;align-items:center;justify-content:center;width:max-content!important;height:32px!important;padding:0!important}
+    .media-marquee-cell img,
+    .media-marquee-cell img[data-supplied-logo]{display:block;width:auto!important;height:22px!important;max-width:none!important;max-height:none!important;object-fit:contain;background:transparent;mix-blend-mode:normal;filter:none!important;opacity:1!important;transform:none!important}
+    .media-marquee-cell[data-brand="kakao"] img{filter:drop-shadow(0 0 1px rgba(7,21,47,.8)) drop-shadow(0 1px 1px rgba(7,21,47,.28))!important}
+    .hero-media-marquee{padding:7px 0;border:1px solid rgba(220,228,239,.92);border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.16);-webkit-mask-image:none;mask-image:none}
+    .hero-media-marquee::before,.hero-media-marquee::after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:max(22px,7%);pointer-events:none}
+    .hero-media-marquee::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
+    .hero-media-marquee::after{right:0;background:linear-gradient(270deg,#fff,rgba(255,255,255,0))}
+    @media(max-width:640px){
+      .media-marquee-loop{gap:28px;padding-right:28px}
+      .media-marquee-cell{height:26px!important}
+      .media-marquee-cell img,
+      .media-marquee-cell img[data-supplied-logo]{height:16px!important}
+      .hero-media-marquee{padding:5px 0;border-radius:11px}
+    }
+  </style>
 </head>
 <body>
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PBCDZL6G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
