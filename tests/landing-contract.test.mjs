@@ -6,6 +6,8 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const homeStoryJs = await readFile(new URL('../assets/home-story-ui.js', import.meta.url), 'utf8');
 const homeStoryCss = await readFile(new URL('../assets/home-story-ui.css', import.meta.url), 'utf8');
 const leadApi = await readFile(new URL('../api/lead.js', import.meta.url), 'utf8');
+const leadInput = await readFile(new URL('../lib/lead-input.js', import.meta.url), 'utf8');
+const leadInputPolicy = await readFile(new URL('../assets/lead-input-policy-20261214-v1.js', import.meta.url), 'utf8');
 const leadStatusApi = await readFile(new URL('../api/lead-status.js', import.meta.url), 'utf8');
 const gtmConfig = JSON.parse(await readFile(new URL('../gtm-import.json', import.meta.url), 'utf8'));
 
@@ -292,8 +294,13 @@ test('lead submissions require a clearly labelled website or app address end to 
   assert.match(html, /광고할 웹사이트\/앱 주소/);
   assert.match(html, /<input required type="url" name="url\[\]"/);
   assert.match(html, /if \(urls\.length === 0\)/);
-  assert.match(leadApi, /if \(urls\.length === 0\)/);
+  assert.match(leadApi, /normalizeAdvertiserUrls\(rawUrls\)/);
   assert.match(leadApi, /missing field: urls/);
+  assert.match(leadApi, /generic advertiser url/);
+  assert.match(leadApi, /isTwoStepMediaForm\s*\? normalizeAdvertiserUrls\(rawUrls\)/);
+  assert.match(leadApi, /restrictedAdvertiserSearchText\(rawUrls\)/);
+  assert.match(leadApi, /const services = normalizeServiceValues\(body\.services\)/);
+  for (const host of ['google.com', 'naver.com', 'facebook.com']) assert.match(leadInputPolicy, new RegExp(host.replace('.', '\\.')));
   assert.match(leadApi, /광고할 웹사이트\/앱 주소/);
 });
 

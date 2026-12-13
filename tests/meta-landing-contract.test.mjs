@@ -9,6 +9,9 @@ const bonusHtml = await readFile(new URL('../lp/metabonus/index.html', import.me
 const rootHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const experimentJs = await readFile(new URL('../assets/meta-experiment.js', import.meta.url), 'utf8');
 const experimentCss = await readFile(new URL('../assets/meta-experiment.css', import.meta.url), 'utf8');
+const leadControlsJs = await readFile(new URL('../assets/two-step-lead-controls.js', import.meta.url), 'utf8');
+const leadControlsCss = await readFile(new URL('../assets/two-step-lead-controls.css', import.meta.url), 'utf8');
+const leadInputPolicyJs = await readFile(new URL('../assets/lead-input-policy-20261214-v1.js', import.meta.url), 'utf8');
 
 function runExperimentEntry({ path = '/lp/meta', cookie = '', persistCookie = true, randomValue = 1 } = {}) {
   let storedCookie = cookie;
@@ -88,8 +91,9 @@ test('Meta landing preserves lead API and required payload contract', () => {
   for (const field of ['company', 'name', 'email', 'phone', 'budget']) {
     assert.match(html, new RegExp(`name="${field}"`));
   }
-  assert.match(html, /const services=\[\.\.\.new Set\(\[primaryMedia,\.\.\.mediaSelections\.map\(item=>mediaAliases\[item\.media\]\|\|item\.media\)\]\)\]/);
-  assert.match(html, /services,serviceType:\['계정 임대만'\]/);
+  assert.match(html, /const requestedMedia=window\.twoStepLeadControls\?\.requestedMedia\(\)\|\|\[\]/);
+  assert.match(html, /const services=\[\.\.\.new Set\(\[\.\.\.requestedServices,\.\.\.mediaSelections\.map/);
+  assert.match(html, /landingForm:'two_step_media_v2',services,serviceType:\['계정 임대만'\]/);
   assert.match(html, /selectedMedia:mediaSelections/);
   assert.match(html, /희망 매체 및 월 사용금액\(만원\)/);
   assert.match(html, /serviceType:\['계정 임대만'\]/);
@@ -102,7 +106,7 @@ test('Meta landing preserves lead API and required payload contract', () => {
   assert.match(html, /try\{return decodeURIComponent\(raw\)\}catch\(error\)\{return raw\}/);
   assert.match(html, /광고할 웹사이트\/앱 주소를 알려주세요/);
   assert.match(html, /name=\"url\" type=\"url\"[^>]*required/);
-  assert.match(html, /urls:\[String\(fd\.get\('url'\)/);
+  assert.match(html, /urls:\[advertiserUrl\],url:advertiserUrl/);
   assert.match(html, /function receiptCopy\(receipt\)/);
   assert.match(html, /\/api\/lead-status\?submissionKey=/);
   assert.match(html, /입력하신 휴대폰 번호로 접수 안내 문자를 보내드렸습니다/);
@@ -865,8 +869,9 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   assert.match(bonusHtml, /소개서와 혜택 안내를 받아볼 회사 이메일 주소를 적어주세요\./);
   assert.match(bonusHtml, /fields:\['primaryMedia','budget','industry'\]/);
   assert.match(bonusHtml, /const primaryMedia=String\(fd\.get\('primaryMedia'\)\|\|'Meta'\)\.trim\(\)/);
-  assert.match(bonusHtml, /services:\[primaryMedia\]/);
-  assert.match(bonusHtml, /selectedMedia:\[\]/);
+  assert.match(bonusHtml, /landingForm:'two_step_media_v2',services,serviceType/);
+  assert.match(bonusHtml, /selectedMedia:mediaSelections/);
+  assert.doesNotMatch(bonusHtml, /selectedMedia:\[\]/);
   assert.match(bonusHtml, /primaryMediaInput\?\.value==='Meta'&&valid&&amount<1500/);
   assert.match(bonusHtml, /landing_layout:'five_flow_v1'/);
   assert.match(bonusHtml, /레이아웃: five_flow_v1/);
@@ -981,14 +986,14 @@ test('Meta control and bonus share the two-step lead-form contract', () => {
     assert.match(page, /textContent='1 \/ 2'/);
     assert.match(page, /setAttribute\('aria-valuemax','2'\)/);
     assert.match(page, /landing_form:'two_step_v1'/);
-    assert.match(page, /폼: two_step_v1/);
+    assert.match(page, /폼: two_step_media_v2/);
     assert.match(page, /const primaryMedia=String\(fd\.get\('primaryMedia'\)\|\|'Meta'\)\.trim\(\)/);
     assert.match(page, /track\('form_start'\)/);
   }
   assert.match(html, /form\.classList\.add\('meta-two-step-form'\)/);
   assert.match(html, /landing_layout:'legacy_flow_v1'/);
   assert.match(html, /primaryMediaInput\?\.value==='Meta'&&valid&&amount<1500/);
-  assert.match(html, /const services=\[\.\.\.new Set\(\[primaryMedia,/);
+  assert.match(html, /const services=\[\.\.\.new Set\(\[\.\.\.requestedServices,/);
   assert.match(html, /form\.requestSubmit\(\)/);
   assert.match(html, /event\.stopImmediatePropagation\(\)/);
   for (const page of [html, bonusHtml]) {
@@ -1004,6 +1009,27 @@ test('Meta control and bonus share the two-step lead-form contract', () => {
   assert.match(experimentJs, /landing_layout:isBonus\?'five_flow_v1':'legacy_flow_v1'/);
   assert.match(experimentJs, /landing_form:'two_step_v1'/);
   for (const page of [html, bonusHtml]) assert.match(page, /primary_media:primaryMedia/);
+});
+
+test('two-step forms use a visible mobile touch list for requested media and reject generic URLs', () => {
+  for (const page of [html, bonusHtml]) {
+    assert.match(page, /two-step-lead-controls\.css\?v=20261214-5/);
+    assert.match(page, /type="module" src="\/assets\/two-step-lead-controls\.js\?v=20261214-5/);
+    assert.match(page, /landingForm:'two_step_media_v2'/);
+    assert.match(page, /const requestedServices=requestedMedia\.length\?requestedMedia:\[primaryMedia\]/);
+  }
+  for (const media of ['Meta','Google','NAVER','Kakao','TikTok','YouTube','당근','Toss','X','LinkedIn','Apple Search Ads','기타']) {
+    assert.match(leadInputPolicyJs, new RegExp(`['"]${media}['"]`));
+  }
+  assert.match(leadControlsJs, /import \{ MEDIA_ALIASES, REQUESTED_MEDIA, normalizeAdvertiserUrl \}/);
+  assert.match(leadControlsJs, /name="requestedMedia"/);
+  assert.match(leadControlsJs, /selectControl\.hidden=true/);
+  assert.match(leadControlsJs, /전체의 한 달 평균 광고비/);
+  assert.match(leadControlsJs, /aria-labelledby/);
+  assert.match(leadControlsCss, /min-height:48px/);
+  assert.match(leadControlsCss, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  for (const host of ['google.com', 'naver.com', 'facebook.com']) assert.match(leadInputPolicyJs, new RegExp(host.replace('.', '\\.')));
+  assert.match(leadControlsJs, /포털·매체 홈페이지는 사용할 수 없습니다/);
 });
 
 test('Normalized media cutouts are valid transparent PNG files', async () => {
