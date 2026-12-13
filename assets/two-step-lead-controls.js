@@ -1,5 +1,28 @@
 import { MEDIA_ALIASES, REQUESTED_MEDIA, normalizeAdvertiserUrl } from './lead-input-policy-20261214-v1.js';
 
+const MEDIA_LOGOS=Object.freeze({
+  Meta:'/lp/meta/assets/media-slider-v2/meta-tight-v2.png',
+  Google:'/lp/meta/assets/media-slider-v2/google-tight-v2.png',
+  NAVER:'/lp/meta/assets/media-slider-v2/naver-tight-v2.png',
+  Kakao:'/lp/meta/assets/media-slider-v2/kakao-tight-v2.png',
+  TikTok:'/lp/meta/assets/media-slider-v2/tiktok-tight-v2.png',
+  YouTube:'/logos/supplied-v8/youtube.png',
+  '당근':'/logos/media-cutout-v1/danggeun.png',
+  Toss:'/logos/supplied-v8/toss-ads.png',
+  X:'/logos/supplied-v8/x-ads.png',
+  LinkedIn:'/logos/supplied-v8/linkedin.png',
+  'Apple Search Ads':'/logos/supplied-v8/apple-search-ads-v1.png',
+});
+
+function mediaTileMarkup(media){
+  const hasLogo=Boolean(MEDIA_LOGOS[media]);
+  const visual=hasLogo
+    ?`<img class="requested-media-logo" src="${MEDIA_LOGOS[media]}" alt="" loading="eager" decoding="async">`
+    :'<span class="requested-media-other" aria-hidden="true">+</span>';
+  const nameClass=`requested-media-name${hasLogo?' requested-media-name--sr':''}`;
+  return `<label class="requested-media-option"><input type="checkbox" name="requestedMedia" value="${media}"><span class="requested-media-tile">${visual}<span class="${nameClass}">${media}</span><span class="requested-media-check" aria-hidden="true">✓</span></span></label>`;
+}
+
 (()=>{try{
   const form=document.getElementById('meta-lead-form');
   const primary=document.getElementById('primary-media');
@@ -14,7 +37,13 @@ import { MEDIA_ALIASES, REQUESTED_MEDIA, normalizeAdvertiserUrl } from './lead-i
   const group=document.createElement('div');
   group.className='requested-media-grid';
   group.setAttribute('role','group');
-  group.innerHTML=REQUESTED_MEDIA.map(media=>`<label class="requested-media-option"><input type="checkbox" name="requestedMedia" value="${media}"><span>${media}</span></label>`).join('');
+  group.innerHTML=REQUESTED_MEDIA.map(mediaTileMarkup).join('');
+  for(const logo of group.querySelectorAll('.requested-media-logo')){
+    logo.addEventListener('error',()=>{
+      logo.hidden=true;
+      logo.nextElementSibling?.classList.remove('requested-media-name--sr');
+    },{once:true});
+  }
   const groupError=document.createElement('p');
   groupError.className='requested-media-error';
   groupError.id='requested-media-error';

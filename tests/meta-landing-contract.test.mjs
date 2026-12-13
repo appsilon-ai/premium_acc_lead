@@ -1011,10 +1011,10 @@ test('Meta control and bonus share the two-step lead-form contract', () => {
   for (const page of [html, bonusHtml]) assert.match(page, /primary_media:primaryMedia/);
 });
 
-test('two-step forms use a visible mobile touch list for requested media and reject generic URLs', () => {
+test('two-step forms use accessible horizontal-logo touch tiles for requested media and reject generic URLs', () => {
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /two-step-lead-controls\.css\?v=20261214-5/);
-    assert.match(page, /type="module" src="\/assets\/two-step-lead-controls\.js\?v=20261214-5/);
+    assert.match(page, /two-step-lead-controls\.css\?v=20261214-8/);
+    assert.match(page, /type="module" src="\/assets\/two-step-lead-controls\.js\?v=20261214-8/);
     assert.match(page, /landingForm:'two_step_media_v2'/);
     assert.match(page, /const requestedServices=requestedMedia\.length\?requestedMedia:\[primaryMedia\]/);
   }
@@ -1026,10 +1026,39 @@ test('two-step forms use a visible mobile touch list for requested media and rej
   assert.match(leadControlsJs, /selectControl\.hidden=true/);
   assert.match(leadControlsJs, /전체의 한 달 평균 광고비/);
   assert.match(leadControlsJs, /aria-labelledby/);
-  assert.match(leadControlsCss, /min-height:48px/);
+  for (const asset of ['meta','google','naver','kakao','tiktok']) assert.match(leadControlsJs, new RegExp(`/lp/meta/assets/media-slider-v2/${asset}-tight-v2\\.png`));
+  for (const asset of ['youtube','toss-ads','x-ads','linkedin','apple-search-ads-v1']) assert.match(leadControlsJs, new RegExp(`/logos/supplied-v8/${asset}\\.png`));
+  assert.match(leadControlsJs, /\/logos\/media-cutout-v1\/danggeun\.png/);
+  assert.match(leadControlsJs, /class="requested-media-logo"[^>]+alt=""/);
+  assert.match(leadControlsJs, /requested-media-name--sr/);
+  assert.match(leadControlsJs, /logo\.addEventListener\('error'/);
+  assert.match(leadControlsJs, /class="requested-media-check"[^>]+aria-hidden="true"/);
+  assert.match(leadControlsCss, /\.requested-media-tile\{[^}]*min-height:60px/);
+  assert.match(leadControlsCss, /\.requested-media-logo\{[^}]*height:25px;max-width:min\(112px,100%\)/);
+  assert.match(leadControlsCss, /\.requested-media-name--sr\{/);
+  assert.match(leadControlsCss, /input:checked\+\.requested-media-tile \.requested-media-check/);
   assert.match(leadControlsCss, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(leadControlsCss, /@media\(max-width:640px\)[\s\S]*\.requested-media-tile\{min-height:62px/);
   for (const host of ['google.com', 'naver.com', 'facebook.com']) assert.match(leadInputPolicyJs, new RegExp(host.replace('.', '\\.')));
   assert.match(leadControlsJs, /포털·매체 홈페이지는 사용할 수 없습니다/);
+});
+
+test('supplied Apple Search Ads lockup is a transparent, tightly cropped RGBA asset', async () => {
+  const file = await readFile(new URL('../logos/supplied-v8/apple-search-ads-v1.png', import.meta.url));
+  assert.deepEqual(file.subarray(0, 8), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  assert.equal(file.readUInt32BE(16), 355);
+  assert.equal(file.readUInt32BE(20), 80);
+  assert.equal(file[25], 6, 'Apple Search Ads lockup must retain RGBA transparency');
+  const { width, height, pixels } = decodeRgbaPng(file);
+  const alpha = [];
+  for (let offset = 3; offset < pixels.length; offset += 4) alpha.push(pixels[offset]);
+  assert.equal(Math.min(...alpha), 0, 'Apple Search Ads lockup must include transparent negative space');
+  assert.equal(Math.max(...alpha), 255, 'Apple Search Ads lockup must retain fully opaque artwork');
+  assert.ok(alpha.filter(value => value === 0).length / alpha.length > 0.4, 'most Apple lockup negative space must remain transparent');
+  const at = (x, y) => pixels[((y * width) + x) * 4 + 3];
+  for (const [x, y] of [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]]) assert.equal(at(x, y), 0, `Apple lockup corner ${x},${y} must be transparent`);
+  for (let x = 0; x < width; x += 1) assert.equal(at(x, 0) + at(x, height - 1), 0, `Apple lockup horizontal edge ${x} must be transparent`);
+  for (let y = 0; y < height; y += 1) assert.equal(at(0, y) + at(width - 1, y), 0, `Apple lockup vertical edge ${y} must be transparent`);
 });
 
 test('Normalized media cutouts are valid transparent PNG files', async () => {
