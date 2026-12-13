@@ -395,7 +395,7 @@ test('Meta A/B pages preserve the same customer evidence inside their route-spec
   const testimonialSections = [html, bonusHtml].map(page => page.match(/<section class="snap-section testimonial-section" id="testimonials"[\s\S]*?<\/section>/)?.[0] || '');
   const contentOnly = section => section.replace(/^<section[^>]+>/, '');
   assert.equal(contentOnly(testimonialSections[0]), contentOnly(testimonialSections[1]));
-  for (const page of [html, bonusHtml]) assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-3/);
+  for (const page of [html, bonusHtml]) assert.match(page, /\/assets\/meta-experiment\.css\?v=20261214-4/);
   for (const page of [rootHtml, html, bonusHtml]) assert.doesNotMatch(page, />S광고대행사</);
   for (const section of testimonialSections) {
     assert.equal((section.match(/class="testimonial-card"/g) || []).length, 3);
@@ -424,7 +424,8 @@ test('Meta A/B pages preserve the same customer evidence inside their route-spec
     assert.match(section, /L웹툰 회사[\s\S]*J 마케팅팀장/);
     assert.match(section, /P엔터테인먼트 회사[\s\S]*M 대표/);
     assert.match(section, /이커머스 전문 S대행사[\s\S]*J 대표/);
-    assert.match(section, /당사 광고대행 고객사 인보이스 전환율 <strong>100%<\/strong>/);
+    assert.match(section, /<p class="testimonial-proof">당사에 신뢰와 응원을 담아 소중한 후기를 작성해주신 모든 분께 감사드립니다\. APPSILON 임직원 일동<\/p>/);
+    assert.doesNotMatch(section, /당사 광고대행 고객사 인보이스 전환율|<strong>100%<\/strong>/);
     assert.doesNotMatch(section, /고객별 결과는 업종·예산·집행 시기·운영 조건에 따라 달라질 수 있습니다\./);
     assert.doesNotMatch(section, /선택지가 없어 해외카드로만 결제했는데|CPM 약 12% 개선<\/span>|전환 2개월 후 CPM이|벌써 3년째 이용 중입니다|조건에 맞는 보너스까지 함께 받을 수 있어 당사 고객사에도 권장|업계 제인|계정 신뢰도 티어/);
   }
@@ -436,6 +437,9 @@ test('Meta A/B pages preserve the same customer evidence inside their route-spec
   assert.match(experimentCss, /\.testimonial-card blockquote\{[^}]*font-weight:400/);
   assert.match(experimentCss, /\.testimonial-avatar\{width:44px;height:44px;flex:0 0 44px;[^}]*border-radius:50%;background:transparent;[^}]*object-fit:cover/);
   assert.match(experimentCss, /\.testimonial-company\{[^}]*min-width:0[^}]*word-break:keep-all/);
+  assert.match(experimentCss, /\.testimonial-proof\{max-width:760px;margin:18px auto 0;color:#64748b;font-size:12px;font-weight:450;line-height:1\.7;text-align:center;letter-spacing:-\.01em;word-break:keep-all\}/);
+  assert.doesNotMatch(experimentCss, /\.testimonial-proof\{[^}]*(?:padding|border|background|border-radius)/);
+  assert.doesNotMatch(experimentCss, /\.testimonial-proof strong/);
 });
 
 function decodeRgbaPng(file) {
@@ -840,7 +844,7 @@ test('Meta landing calculates payment savings while deferring reward rates to co
 
 test('Meta A/B pages share approved claims while metabonus is a true five-flow variant', () => {
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-3/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261214-4/);
     assert.doesNotMatch(page, /\/assets\/meta-experiment\.css\?v=20261213-[12]/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /조건부 더블\+\+ 리워드/);
