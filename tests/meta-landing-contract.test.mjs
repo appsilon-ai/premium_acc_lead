@@ -148,8 +148,8 @@ test('Meta landing collects the exact monthly budget as a whole number in 만원
 test('Meta landing has responsive and reduced-motion safeguards', () => {
   assert.match(html, /@media \(max-width:640px\)/);
   assert.match(html, /\.faq-wrap\{grid-template-columns:1fr;gap:12px;margin-top:24px\}/);
-  assert.match(html, /#faq\{padding-top:34px;padding-bottom:18px\}/);
-  assert.match(html, /#faq\{padding-top:26px;padding-bottom:12px\}/);
+  assert.match(html, /#faq\{padding-top:24px;padding-bottom:12px\}/);
+  assert.match(html, /#faq\{padding-top:18px;padding-bottom:8px\}/);
   assert.match(html, /\.contact-mail h2\{margin:0;font-size:21px/);
   assert.match(html, /\.contact-mail h2\{font-size:18px\}/);
   assert.match(html, /\.faq-wrap \.faq-intro h2\{font-size:21px\}/);
@@ -303,7 +303,7 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
   for (const cta of ['cta-hero-structure', 'cta-sticky-diagnosis']) {
     assert.match(html, new RegExp(`id="${cta}"`));
   }
-  assert.equal((html.match(/data-cta-position=/g) || []).length, 2);
+  assert.equal((html.match(/data-cta-position=/g) || []).length, 3);
   assert.match(heroSection, /class="hero-appsilon-logo" src="\.\.\/\.\.\/logos\/appsilon-white-wordmark-v1\.png" alt="APPSILON"/);
   assert.doesNotMatch(heroSection, /Meta 공식 파트너 광고계정 무료 진단|class="eyebrow"/);
   for (const label of ['3,000만 원', '5,000만 원', '1억 원', '3억 원']) assert.ok(heroSection.includes(label), `missing quick budget label ${label}`);
@@ -769,17 +769,13 @@ test('Meta landing removes the top navigation and closes with the APPSILON logo'
   assert.match(html, /class="footer-corporation-logo" src="\.\.\/\.\.\/logos\/appsilon\.png"/);
   assert.match(html, /body\{padding-bottom:0\}/);
   assert.doesNotMatch(html, /통신판매신고번호 2021-서울강남-04074/);
-  assert.match(html, /id="contact-mail-title">문의 메일 보내기/);
-  for (const [subject, label] of [
-    ['계정%20문의', '계정 문의'],
-    ['비즈니스%20제휴', '비즈니스 제휴'],
-    ['광고%20의뢰', '광고 의뢰'],
-    ['기타%20문의', '기타 문의'],
-  ]) {
-    assert.match(html, new RegExp(`href="mailto:arin@appsilon\\.kr\\?subject=APPSILON%20${subject}">${label}</a>`));
-  }
-  assert.equal((html.match(/mailto:arin@appsilon\.kr\?subject=/g) || []).length, 4);
-  assert.match(html, /\.contact-mail-options\{display:grid;grid-template-columns:repeat\(2,minmax\(128px,1fr\)\)/);
+  assert.match(html, /id="contact-mail-title">추가 문의가 있으신가요\?/);
+  assert.match(html, /id="cta-footer-email" data-cta-position="contact_email" href="mailto:arin@appsilon\.kr\?subject=APPSILON%20문의">문의 메일 보내기<\/a>/);
+  assert.equal((html.match(/mailto:arin@appsilon\.kr\?subject=/g) || []).length, 1);
+  assert.match(html, /\.contact-mail-options\{display:grid;grid-template-columns:1fr;[^}]*flex:0 0 260px/);
+  assert.match(html, /\.contact-mail-options a\{[^}]*min-height:50px;[^}]*background:linear-gradient\(180deg,#1f6ed0 0%,#1459b4 100%\);[^}]*color:#fff;[^}]*font-size:14px/);
+  assert.match(html, /\.contact-mail-options a\{width:100%;min-height:48px;[^}]*font-size:14px\}/);
+  assert.match(html, /\.contact-mail-options a:focus-visible\{outline-color:#0b2f5f\}/);
   assert.match(html, /\.contact-mail\{[^}]*padding:0;[^}]*background:transparent;[^}]*box-shadow:none/);
   assert.doesNotMatch(html, /문의 유형을 선택하면 메일 제목이 자동으로 입력됩니다\.|\.contact-mail p\{/);
 });
@@ -796,9 +792,12 @@ test('Meta landing uses Korean-only section headings and polished Korean labels'
   for (const oldHeading of ['RECEIPT &amp; SAVINGS', 'MEDIA BENEFITS', 'PAYMENT STRUCTURE', 'ACCOUNT RENTAL BENEFITS', 'FREE DIAGNOSIS', '>FAQ<']) {
     assert.ok(!html.includes(oldHeading), `obsolete English section heading remains: ${oldHeading}`);
   }
-  for (const copy of ['지원 매체', '가장 많이 묻는 질문 TOP 6', '광고비 보너스와 절감액을 확인하세요']) {
+  for (const copy of ['지원 매체', '가장 많이 묻는 질문', '광고비 보너스와 절감액을 확인하세요']) {
     assert.ok(html.includes(copy), `missing Korean label ${copy}`);
   }
+  assert.doesNotMatch(html, /가장 많이 묻는 질문 TOP 6/);
+  assert.doesNotMatch(experimentJs, /가장 많이 묻는 질문 TOP 6/);
+  assert.match(experimentJs, /faqTitle\.textContent='가장 많이 묻는 질문'/);
 });
 
 test('Meta landing keeps the free-diagnosis headline subordinate to the preceding section', () => {
@@ -851,8 +850,8 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
     assert.equal((page.match(/>선택<\/button>/g) || []).length, 21);
   }
 
-  assert.match(html, /\/assets\/meta-experiment\.js\?v=20261213-1/);
-  assert.match(bonusHtml, /\/assets\/meta-experiment\.js\?v=20261214-1/);
+  assert.match(html, /\/assets\/meta-experiment\.js\?v=20261214-2/);
+  assert.match(bonusHtml, /\/assets\/meta-experiment\.js\?v=20261214-2/);
 
   assert.match(html, /Meta, Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비됩니다/);
   assert.match(bonusHtml, /해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요\?/);
@@ -881,7 +880,8 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
     assert.match(page, /<div class="bad">5~8% 발생<\/div>/);
     assert.doesNotMatch(page, /4~7%대 발생/);
     assert.match(page, /광고비 보너스와 절감액을 확인하세요/);
-    assert.match(page, /가장 많이 묻는 질문 TOP 6/);
+    assert.match(page, /<h2>가장 많이 묻는 질문<\/h2>/);
+    assert.doesNotMatch(page, /가장 많이 묻는 질문 TOP 6/);
     assert.match(page, /원화결제\(DCC\)가 적용될 때 비용이 늘어나는 시뮬레이션입니다\. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
     assert.match(page, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
     assert.match(page, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 조건부 더블\+\+ 리워드<\/strong><small>상세 리워드율과 적용 조건은 상담 시 안내합니다\.<\/small><\/article>/);
@@ -895,8 +895,8 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   assert.doesNotMatch(experimentJs, /(?:리워드|보너스)[^'"\n]{0,40}\d+(?:\.\d+)?%|\d+(?:\.\d+)?%[^'"\n]{0,40}(?:리워드|보너스)/);
   assert.match(experimentCss, /\.receipt-stage-head h2\{font-size:clamp\(18px,5\.7vw,22px\)!important;line-height:1\.3!important;white-space:normal\}/);
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /\.snap-section:not\(\.hero\),\.snap-section:not\(\.hero\):not\(\.apply\),#calculator\.receipt-stage,#media-benefits\.media-unified,\.testimonial-section,#structure,#apply,#faq\{padding-block:24px\}/);
-    assert.match(page, /@media\(min-width:901px\)\{\.snap-section:not\(\.hero\),#calculator\.receipt-stage,#media-benefits\.media-unified,\.testimonial-section,#structure,#apply\{padding-block:28px\}\.hero\{padding-block:40px\}\.section-head\{margin-bottom:24px\}\.receipt-stage-head\{margin-bottom:18px\}#faq\{padding-block:24px 16px\}\.contact-mail\{margin-bottom:32px\}\}/);
+    assert.match(page, /\.snap-section:not\(\.hero\),\.snap-section:not\(\.hero\):not\(\.apply\),#calculator\.receipt-stage,#media-benefits\.media-unified,\.testimonial-section,#structure,#apply\{padding-block:24px\}\s*#faq\{padding-block:16px 8px\}/);
+    assert.match(page, /@media\(min-width:901px\)\{\.snap-section:not\(\.hero\),#calculator\.receipt-stage,#media-benefits\.media-unified,\.testimonial-section,#structure,#apply\{padding-block:28px\}\.hero\{padding-block:40px\}\.section-head\{margin-bottom:24px\}\.receipt-stage-head\{margin-bottom:18px\}#faq\{padding-block:18px 10px\}\.contact-mail\{margin-bottom:24px\}\}/);
     assert.match(page, /#structure \.comparison\{width:calc\(100% \+ 16px\);margin-inline:-8px;border-radius:18px\}/);
     assert.match(page, /#structure \.comparison-head,#structure \.comparison-row\{grid-template-columns:1fr 1\.05fr 1\.05fr\}/);
     assert.match(page, /#structure \.comparison-head>\*,#structure \.comparison-row>\*\{padding:12px 4px;font-size:clamp\(11px,3\.15vw,12px\);letter-spacing:-\.045em\}/);
@@ -945,7 +945,9 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   assert.match(bonusHtml, /track\('lp_flow_view'/);
   assert.match(bonusHtml, /track\('form_start'\)/);
   assert.doesNotMatch(bonusHtml, /hero-receipt-link|const receiptLink=/);
-  assert.match(bonusHtml, /광고비 절감 진단 문의/);
+  assert.match(bonusHtml, /id="cta-footer-email" data-cta-position="contact_email"[^>]*>문의 메일 보내기<\/a>/);
+  assert.match(bonusHtml, /\.contact-mail-options a:focus-visible\{outline-color:#0b2f5f\}/);
+  assert.doesNotMatch(bonusHtml, /광고비 절감 진단 문의/);
   assert.match(bonusHtml, /\.metabonus-five-flow #media,\.metabonus-five-flow #case\{display:none!important\}/);
   assert.match(bonusHtml, /\.metabonus-five-flow\.is-lead-form-visible \.ar-chat-toggle\{opacity:0;pointer-events:none;transform:translateY\(12px\)\}/);
   assert.match(bonusHtml, /formVisibility\.observe\(formSection\)/);
@@ -1052,8 +1054,8 @@ test('Meta landing applies the reviewed mobile readability and evidence contract
   assert.match(html, /\.benefit\{grid-template-columns:72px minmax\(0,1fr\);gap:16px/);
   assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.apply-points\{grid-template-columns:1fr/);
   assert.match(html, /\.apply-point\{[^}]*font-size:16px/);
-  assert.match(html, /\.contact-mail\{margin-bottom:88px\}/);
-  assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.contact-mail\{margin-bottom:64px\}/);
+  assert.match(html, /\.contact-mail\{margin-bottom:24px\}/);
+  assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.contact-mail\{margin-bottom:18px\}/);
   assert.equal((html.match(/무료 광고비 절감 진단/g) || []).length, 3);
 });
 

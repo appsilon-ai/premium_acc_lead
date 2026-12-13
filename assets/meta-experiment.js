@@ -118,7 +118,7 @@
     if(diagnosisSummary)diagnosisSummary.remove();
 
     const faqTitle=document.querySelector('.faq-intro h2');
-    if(faqTitle)faqTitle.textContent='가장 많이 묻는 질문 TOP 6';
+    if(faqTitle)faqTitle.textContent='가장 많이 묻는 질문';
     const faqIntro=document.querySelector('.faq-intro p');
     if(faqIntro)faqIntro.remove();
     const faqItems=[...document.querySelectorAll('.faq details')];
