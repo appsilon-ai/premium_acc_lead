@@ -390,6 +390,8 @@ test('Meta receipt rows and DCC simulation reconcile to their disclosed totals o
 test('Meta A/B pages show the same customer-story hierarchy and proof statement', () => {
   const testimonialSections = [html, bonusHtml].map(page => page.match(/<section class="snap-section testimonial-section" id="testimonials"[\s\S]*?<\/section>/)?.[0] || '');
   assert.equal(testimonialSections[0], testimonialSections[1]);
+  for (const page of [html, bonusHtml]) assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-3/);
+  for (const page of [rootHtml, html, bonusHtml]) assert.doesNotMatch(page, />S광고대행사</);
   for (const section of testimonialSections) {
     assert.equal((section.match(/class="testimonial-card"/g) || []).length, 3);
     assert.match(section, /class="testimonial-grid" role="list" aria-label="고객사 사용기"/);
@@ -416,7 +418,7 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
     assert.match(section, /조건에 맞는 리워드까지 함께 챙길 수 있어 저희 고객사에도 계속 권하고 있습니다\./);
     assert.match(section, /L웹툰 회사[\s\S]*J 마케팅팀장/);
     assert.match(section, /P엔터테인먼트 회사[\s\S]*M 대표/);
-    assert.match(section, /S광고대행사[\s\S]*J 대표/);
+    assert.match(section, /이커머스 전문 S대행사[\s\S]*J 대표/);
     assert.match(section, /당사 광고대행 고객사 인보이스 전환율 <strong>100%<\/strong>/);
     assert.doesNotMatch(section, /고객별 결과는 업종·예산·집행 시기·운영 조건에 따라 달라질 수 있습니다\./);
     assert.doesNotMatch(section, /선택지가 없어 해외카드로만 결제했는데|CPM 약 12% 개선<\/span>|전환 2개월 후 CPM이|벌써 3년째 이용 중입니다|조건에 맞는 보너스까지 함께 받을 수 있어 당사 고객사에도 권장|업계 제인|계정 신뢰도 티어/);
@@ -428,6 +430,7 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
   assert.match(experimentCss, /\.testimonial-badges span\{[^}]*border-radius:999px/);
   assert.match(experimentCss, /\.testimonial-card blockquote\{[^}]*font-weight:400/);
   assert.match(experimentCss, /\.testimonial-avatar\{width:44px;height:44px;flex:0 0 44px;[^}]*border-radius:50%;background:transparent;[^}]*object-fit:cover/);
+  assert.match(experimentCss, /\.testimonial-company\{[^}]*min-width:0[^}]*word-break:keep-all/);
 });
 
 function decodeRgbaPng(file) {
@@ -834,8 +837,8 @@ test('Meta landing uses the contract-aligned Meta reward example and compact mob
 test('Meta A/B pages share approved improvements and show the requested comparison', () => {
   for (const page of [html, bonusHtml]) {
     assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-5/);
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-2/);
-    assert.doesNotMatch(page, /\/assets\/meta-experiment\.css\?v=20261213-1/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-3/);
+    assert.doesNotMatch(page, /\/assets\/meta-experiment\.css\?v=20261213-[12]/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시/);
