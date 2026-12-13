@@ -32,8 +32,7 @@
 .testimonial-company{min-width:0;color:#263449;font-size:13px;font-weight:600;line-height:1.4;word-break:keep-all}
 .testimonial-card figcaption span::before{content:"·";margin-right:8px;color:#9aa8ba}
 .testimonial-card figcaption .testimonial-company::before{content:none}
-.testimonial-proof{width:fit-content;margin:16px auto 0;padding:8px 13px;border:1px solid #cadbf0;border-radius:999px;background:#f5f9ff;color:#3f5879;font-size:11px;font-weight:450;text-align:center;letter-spacing:-.01em;word-break:keep-all}
-.testimonial-proof strong{color:#1652a5;font-size:12px;font-weight:750}
+.testimonial-proof{max-width:760px;margin:18px auto 0;color:#64748b;font-size:12px;font-weight:450;line-height:1.7;text-align:center;letter-spacing:-.01em;word-break:keep-all}
 html.meta-bonus .media-benefit-summary{margin-top:18px}
 html.meta-bonus .bonus-form-step{min-height:0;justify-content:flex-start}
 html.meta-bonus .bonus-form-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
