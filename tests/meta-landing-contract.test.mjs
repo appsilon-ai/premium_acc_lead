@@ -88,7 +88,8 @@ test('Meta landing preserves lead API and required payload contract', () => {
   for (const field of ['company', 'name', 'email', 'phone', 'budget']) {
     assert.match(html, new RegExp(`name="${field}"`));
   }
-  assert.match(html, /services:mediaSelections\.length\?mediaSelections\.map\(item=>item\.media\):\['Meta'\]/);
+  assert.match(html, /const services=\[\.\.\.new Set\(\[primaryMedia,\.\.\.mediaSelections\.map\(item=>mediaAliases\[item\.media\]\|\|item\.media\)\]\)\]/);
+  assert.match(html, /services,serviceType:\['계정 임대만'\]/);
   assert.match(html, /selectedMedia:mediaSelections/);
   assert.match(html, /희망 매체 및 월 사용금액\(만원\)/);
   assert.match(html, /serviceType:\['계정 임대만'\]/);
@@ -108,13 +109,16 @@ test('Meta landing preserves lead API and required payload contract', () => {
   assert.doesNotMatch(html, /status\.textContent='신청이 접수되었습니다\. 평일 24시간 이내 담당자가 연락드립니다\.'/);
 });
 
-test('Meta landing uses a one-question-at-a-time lead wizard', () => {
+test('Meta landing groups the existing lead fields into two wizard steps', () => {
   const form = html.match(/<form class="lead-form"[\s\S]*?<\/form>/)?.[0] || '';
   const orderedSteps = [...form.matchAll(/data-form-step="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(orderedSteps, ['budget', 'industry', 'company', 'name', 'email', 'phone']);
   assert.match(html, /dataset\.formStep='url'/);
   assert.match(html, /insertBefore\(urlStep,phoneStep\)/);
-  assert.match(html, /aria-valuemax','7'/);
+  assert.match(html, /fields:\['primaryMedia','budget','industry'\]/);
+  assert.match(html, /fields:\['company','url','name','email','phone'\]/);
+  assert.match(html, /textContent='1 \/ 2'/);
+  assert.match(html, /setAttribute\('aria-valuemax','2'\)/);
   assert.match(form, /class="wizard-back"/);
   assert.match(form, /class="wizard-next"/);
   assert.doesNotMatch(form, /class="form-grid"/);
@@ -135,7 +139,7 @@ test('Meta landing collects the exact monthly budget as a whole number in 만원
   assert.match(html, /exactBudgetInput\.max='999999999'/);
   assert.match(html, /\/\^\\d\+\$\/\.test\(raw\)/);
   assert.match(html, /exactBudgetInput\.setCustomValidity/);
-  assert.match(html, /budgetSupportNote\.hidden=!\(valid&&amount<1500\)/);
+  assert.match(html, /budgetSupportNote\.hidden=!\(primaryMediaInput\?\.value==='Meta'&&valid&&amount<1500\)/);
   assert.match(html, /budget_manwon:budgetManwon/);
   assert.match(html, /budget_tier:budgetTier/);
   assert.match(html, /budgetManwon>=10000\?1000:budgetManwon>=5000\?200:budgetManwon>=1000\?50:10/);
@@ -958,6 +962,42 @@ test('Meta bonus lead form follows its content height instead of reserving blank
   assert.match(experimentCss, /html\.meta-bonus \.bonus-form-step\{min-height:0;justify-content:flex-start\}/);
   assert.match(experimentCss, /@media\(max-width:640px\)\{html\.meta-bonus \.bonus-form-step\{min-height:0\}/);
   assert.doesNotMatch(experimentCss, /html\.meta-bonus \.bonus-form-step\{min-height:(?:420|510)px/);
+});
+
+test('Meta control and bonus share the two-step lead-form contract', () => {
+  for (const page of [html, bonusHtml]) {
+    assert.match(page, /주로 사용하는 광고 매체를 선택해주세요\./);
+    assert.match(page, /선택한 매체의 한 달 평균 광고비는 얼마인가요\?/);
+    assert.match(page, /소개서와 혜택 안내를 받아볼 회사 이메일 주소를 적어주세요\./);
+    assert.match(page, /fields:\['primaryMedia','budget','industry'\]/);
+    assert.match(page, /fields:\['company','url','name','email','phone'\]/);
+    assert.match(page, /form-step bonus-form-step/);
+    assert.match(page, /textContent='1 \/ 2'/);
+    assert.match(page, /setAttribute\('aria-valuemax','2'\)/);
+    assert.match(page, /landing_form:'two_step_v1'/);
+    assert.match(page, /폼: two_step_v1/);
+    assert.match(page, /const primaryMedia=String\(fd\.get\('primaryMedia'\)\|\|'Meta'\)\.trim\(\)/);
+    assert.match(page, /track\('form_start'\)/);
+  }
+  assert.match(html, /form\.classList\.add\('meta-two-step-form'\)/);
+  assert.match(html, /landing_layout:'legacy_flow_v1'/);
+  assert.match(html, /primaryMediaInput\?\.value==='Meta'&&valid&&amount<1500/);
+  assert.match(html, /const services=\[\.\.\.new Set\(\[primaryMedia,/);
+  assert.match(html, /form\.requestSubmit\(\)/);
+  assert.match(html, /event\.stopImmediatePropagation\(\)/);
+  for (const page of [html, bonusHtml]) {
+    assert.match(page, /event\.isComposing\|\|event\.keyCode===229/);
+    assert.match(page, /!event\.isComposing&&event\.keyCode!==229&&event\.key==='Enter'/);
+  }
+  assert.match(html, /setAttribute\('aria-invalid','true'\)/);
+  assert.match(html, /setAttribute\('role','group'\)/);
+  assert.match(html, /syncLeadFormSelection\(activeMedia,value\)/);
+  assert.match(html, /syncBudgetValidity\(\)/);
+  assert.match(html, /removeAttribute\('data-user-edited'\)/);
+  assert.doesNotMatch(html, /leadBudget\?\.dispatchEvent\(new Event\('input'/);
+  assert.match(experimentJs, /landing_layout:isBonus\?'five_flow_v1':'legacy_flow_v1'/);
+  assert.match(experimentJs, /landing_form:'two_step_v1'/);
+  for (const page of [html, bonusHtml]) assert.match(page, /primary_media:primaryMedia/);
 });
 
 test('Normalized media cutouts are valid transparent PNG files', async () => {
