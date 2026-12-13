@@ -404,16 +404,14 @@
     .media-marquee-cell img,
     .media-marquee-cell img[data-supplied-logo]{display:block;width:auto!important;height:22px!important;max-width:none!important;max-height:none!important;object-fit:contain;background:transparent;mix-blend-mode:normal;filter:none!important;opacity:1!important;transform:none!important}
     .media-marquee-cell[data-brand="kakao"] img{filter:drop-shadow(0 0 1px rgba(7,21,47,.8)) drop-shadow(0 1px 1px rgba(7,21,47,.28))!important}
-    .hero-media-marquee{padding:7px 0;border:1px solid rgba(220,228,239,.92);border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.16);-webkit-mask-image:none;mask-image:none}
-    .hero-media-marquee::before,.hero-media-marquee::after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:max(22px,7%);pointer-events:none}
-    .hero-media-marquee::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
-    .hero-media-marquee::after{right:0;background:linear-gradient(270deg,#fff,rgba(255,255,255,0))}
+    /* Keep the hero itself visible through the slider; fade alpha, never paint white edges. */
+    .hero-media-marquee{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+    .hero-media-marquee::before,.hero-media-marquee::after{content:none}
     @media(max-width:640px){
       .media-marquee-loop{gap:28px;padding-right:28px}
       .media-marquee-cell{height:26px!important}
       .media-marquee-cell img,
       .media-marquee-cell img[data-supplied-logo]{height:16px!important}
-      .hero-media-marquee{padding:5px 0;border-radius:11px}
     }
   </style>
 </head>
