@@ -251,7 +251,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   /* === 신규 Hero — 거대 숫자 + 단일 CTA + 신뢰지표 === */
   .hero-mega{margin-top:32px}
-  .hero-mega-label{font-size:18px;color:#cfd6e4;font-weight:600;letter-spacing:-.02em}
+  .hero-mega-label{font-size:18px;color:#cfd6e4;font-weight:600;letter-spacing:-.02em;word-break:keep-all}
   .hero-mega-number{
     font-size:clamp(54px, 11vw, 130px);
     font-weight:900;
@@ -268,6 +268,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     white-space:nowrap;
   }
   .hero-mega-unit{font-size:.55em;font-weight:800;margin-left:4px;letter-spacing:-.02em}
+  .hero-mega-reward{font-size:clamp(26px,4.6vw,56px);font-weight:850;letter-spacing:-.035em;vertical-align:.18em}
   .hero-mega-tagline{
     margin-top:14px;
     font-size:clamp(22px, 3vw, 30px);
@@ -1401,11 +1402,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .media-detail .m-price-compare{display:grid;gap:6px;margin-top:14px}
   .media-detail .m-price-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
   .media-detail .m-price-row.is-partner{border-color:#cfe2ff;background:linear-gradient(135deg,#eef4ff,#fff)}
-  .media-detail .m-price-label{font-size:11px;font-weight:700;color:var(--ink-3);line-height:1.25}
+  .media-detail .m-price-label{font-size:11px;font-weight:700;color:var(--ink-3);line-height:1.25;word-break:keep-all}
   .media-detail .m-price-label b{display:block;color:var(--ink);font-size:12px;margin-bottom:1px}
   .media-detail .m-price-val{font-size:17px;font-weight:900;color:#b42318;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
   .media-detail .is-partner .m-price-val{color:var(--brand)}
-  .media-detail .m-benefit{font-size:10.5px;color:var(--brand-2);font-weight:750;margin-top:6px;line-height:1.35}
+  .media-detail .m-benefit{font-size:10.5px;color:var(--brand-2);font-weight:750;margin-top:6px;line-height:1.35;word-break:keep-all}
   .media-detail .m-warn{margin-top:auto;padding-top:12px;background:transparent;color:#991b1b;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px}
   .media-detail.featured{border-color:#cfdcef;background:linear-gradient(180deg,#fff,#f7fdfa)}
   @media (max-width:700px){
@@ -2768,10 +2769,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
 
       <div class="hero-mega">
-        <div class="hero-mega-label">결제 비용 절감 5% 예시 + 조건부 보너스 최대 2.7%</div>
-        <div class="hero-mega-number"><span data-count-target="5">5</span><span class="hero-mega-unit">%</span> <span aria-hidden="true">+</span> <span data-count-target="2.7" data-count-decimals="1">2.7</span><span class="hero-mega-unit">%</span></div>
-        <div class="hero-mega-tagline">결제 비용과 조건부 보너스를 따로 확인하세요.</div>
-        <p class="hero-mega-sub">결제 비용 5%와 Meta 계약상 최대 리워드 2.7%를 구분한 예시입니다. 실제 조건은 무료 진단에서 확인합니다.</p>
+        <div class="hero-mega-label">결제 비용 절감 5% 예시 + 조건부 더블++ 리워드</div>
+        <div class="hero-mega-number"><span data-count-target="5">5</span><span class="hero-mega-unit">%</span> <span class="hero-mega-reward">+ 조건부 리워드</span></div>
+        <div class="hero-mega-tagline">결제 비용 절감과 조건부 더블++ 리워드를 따로 확인하세요.</div>
+        <p class="hero-mega-sub">결제 비용 절감액만 계산하고, 조건부 리워드의 상세 요율과 적용 조건은 상담에서 안내합니다.</p>
       </div>
 
       <div class="hero-ctas-new">
@@ -2823,21 +2824,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- 해외매체 모드 결과 -->
       <div class="calc-result" id="result-overseas">
         <div class="row"><span>해외 결제 수수료 절감 (연)</span><b id="r-fee">—</b></div>
-        <div class="row"><span>Meta 최상위 구간 가정 예시 (연, 2.7%)</span><b id="r-bonus">—</b></div>
+        <div class="row"><span>조건부 더블++ 리워드</span><b>상담 시 안내</b></div>
         <div class="calc-total">
-          <span>가정 연간 절감액</span>
+          <span>가정 연간 결제비용 절감액</span>
           <span class="num" id="r-total">—</span>
         </div>
-        <small>* 2.7%는 최상위 구간 가정이며 이용료·세팅비·VAT 차감 전 예시입니다. 실제 조건은 상담에서 확인합니다.</small>
+        <small>* 표시 금액은 결제 비용 5% 절감만 계산한 예시입니다. 리워드 요율은 상담에서 확인합니다.</small>
       </div>
 
       <!-- 국내매체 모드 결과 -->
       <div class="calc-result hidden" id="result-domestic">
-        <div class="row"><span>국내 매체 리워드 범위 예시 (연, 10%)</span><b id="r-dom-min">—</b></div>
-        <div class="row"><span>국내 매체 리워드 범위 예시 (연, 17%)</span><b id="r-dom-max">—</b></div>
+        <div class="row"><span>조건부 더블++ 리워드</span><b>상담 시 안내</b></div>
+        <div class="row"><span>적용 매체·실적·정산 조건</span><b>개별 확인</b></div>
         <div class="calc-total">
-          <span>예상 연간 보너스 범위</span>
-          <span class="num" id="r-dom-total">—</span>
+          <span>상세 리워드율</span>
+          <span class="num">상담 시 안내</span>
         </div>
         <small>* 실제 비율은 매체·계약·유효 광고 실적·정산 조건에 따라 달라지며 특정 비율을 보장하지 않습니다.</small>
       </div>
@@ -3297,6 +3298,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="container">
     <div class="section-head">
       <h2>매체별 혜택을 한 장씩 확인하세요</h2>
+      <p>조건부 더블++ 리워드 · 상세 리워드율과 적용 조건은 상담 시 안내합니다.</p>
     </div>
 
     <!-- 매체 로고 클릭 유도 헤더 -->
@@ -3343,7 +3345,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="m-price-row"><span class="m-price-label"><b>카드 결제</b>해외 결제 수수료</span><strong class="m-price-val">약 7%</strong></div>
           <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 인보이스</b>해외 결제 수수료</span><strong class="m-price-val">0원</strong></div>
         </div>
-        <div class="m-benefit">+ 보너스 크레딧 약 6% 가능</div>
+        <div class="m-benefit">+ 조건부 더블++ 리워드 · 상담 시 안내</div>
       </div>
       <div class="media-detail featured" id="m-google">
         <div class="media-logo-wrap">
@@ -3354,7 +3356,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="m-price-row"><span class="m-price-label"><b>카드 결제</b>해외 결제 수수료</span><strong class="m-price-val">약 7%</strong></div>
           <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 인보이스</b>해외 결제 수수료</span><strong class="m-price-val">0원</strong></div>
         </div>
-        <div class="m-benefit">+ 매체 프로모션별 보너스 가능</div>
+        <div class="m-benefit">+ 조건부 더블++ 리워드 · 상담 시 안내</div>
       </div>
       <div class="media-detail" id="m-tiktok">
         <div class="media-logo-wrap">
@@ -3365,7 +3367,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="m-price-row"><span class="m-price-label"><b>카드 결제</b>해외 결제 수수료</span><strong class="m-price-val">약 7%</strong></div>
           <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 인보이스</b>해외 결제 수수료</span><strong class="m-price-val">0원</strong></div>
         </div>
-        <div class="m-benefit">+ 보너스 크레딧 약 5% 가능</div>
+        <div class="m-benefit">+ 조건부 더블++ 리워드 · 상담 시 안내</div>
       </div>
       <div class="media-detail" id="m-pinterest">
         <div class="media-logo-wrap">
@@ -3378,7 +3380,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="m-price-row"><span class="m-price-label"><b>카드 결제</b>해외 결제 수수료</span><strong class="m-price-val">약 4.8%</strong></div>
           <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 인보이스</b>해외 결제 수수료</span><strong class="m-price-val">0원</strong></div>
         </div>
-        <div class="m-benefit">+ 매체별 보너스 약 4~7% 가능</div>
+        <div class="m-benefit">+ 조건부 더블++ 리워드 · 상담 시 안내</div>
       </div>
       <div class="media-detail" id="m-global">
         <div class="media-logo-wrap">
@@ -3390,7 +3392,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="m-price-row"><span class="m-price-label"><b>카드 결제</b>해외 결제 수수료</span><strong class="m-price-val">약 4%</strong></div>
           <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 인보이스</b>해외 결제 수수료</span><strong class="m-price-val">0원</strong></div>
         </div>
-        <div class="m-benefit">+ 매체별 리워드·프로모션 가능</div>
+        <div class="m-benefit">+ 조건부 더블++ 리워드 · 상담 시 안내</div>
       </div>
       <div class="media-detail" id="m-naver">
         <div class="media-logo-wrap">
@@ -3399,7 +3401,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="m-sub">검색 · GFA · 브랜드검색</div>
         <div class="m-price-compare" aria-label="NAVER 집행 방식 비교">
           <div class="m-price-row"><span class="m-price-label"><b>직접 집행</b>추가 매체 혜택</span><strong class="m-price-val">—</strong></div>
-          <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 집행</b>예상 보너스</span><strong class="m-price-val">약 14%</strong></div>
+          <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 집행</b>조건부 더블++ 리워드</span><strong class="m-price-val">상담 시 안내</strong></div>
         </div>
       </div>
       <div class="media-detail" id="m-toss">
@@ -3409,7 +3411,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="m-sub">3,000만 MAU · 인앱 광고</div>
         <div class="m-price-compare" aria-label="TOSS 집행 방식 비교">
           <div class="m-price-row"><span class="m-price-label"><b>직접 집행</b>추가 매체 혜택</span><strong class="m-price-val">—</strong></div>
-          <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 집행</b>예상 보너스</span><strong class="m-price-val">약 14%</strong></div>
+          <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 집행</b>조건부 더블++ 리워드</span><strong class="m-price-val">상담 시 안내</strong></div>
         </div>
       </div>
       <div class="media-detail" id="m-kakao">
@@ -3419,7 +3421,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="m-sub">모먼트 · 비즈보드</div>
         <div class="m-price-compare" aria-label="Kakao 집행 방식 비교">
           <div class="m-price-row"><span class="m-price-label"><b>직접 집행</b>추가 매체 혜택</span><strong class="m-price-val">—</strong></div>
-          <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 집행</b>예상 보너스</span><strong class="m-price-val">약 14%</strong></div>
+          <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 집행</b>조건부 더블++ 리워드</span><strong class="m-price-val">상담 시 안내</strong></div>
         </div>
       </div>
       <div class="media-detail" id="m-domestic">
@@ -3430,9 +3432,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="m-sub">온라인 · 엘리베이터 매체</div>
         <div class="m-price-compare" aria-label="국내 디스플레이 집행 방식 비교">
           <div class="m-price-row"><span class="m-price-label"><b>직접 집행</b>추가 매체 혜택</span><strong class="m-price-val">—</strong></div>
-          <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 집행</b>보너스·할인</span><strong class="m-price-val">최대 14%</strong></div>
+          <div class="m-price-row is-partner"><span class="m-price-label"><b>파트너 집행</b>조건부 더블++ 리워드</span><strong class="m-price-val">상담 시 안내</strong></div>
         </div>
-        <div class="m-benefit">매체별 리워드·프로모션 적용</div>
+        <div class="m-benefit">상세 리워드율과 적용 조건은 상담 시 안내</div>
       </div>
     </div>
 
@@ -4074,7 +4076,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   let calcMode = 'overseas'; // 'overseas' or 'domestic'
 
   function fmt(n){ return Math.round(n).toLocaleString('ko-KR') + '만 원'; }
-  function fmtRange(min, max){ return fmt(min) + ' ~ ' + fmt(max); }
 
   // v1.1.0: 계산기 결과 숫자 카운팅 애니메이션
   // 각 element별로 현재 표시값을 추적, 입력 변경 시 부드럽게 전환
@@ -4119,6 +4120,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   function setCalcMode(mode){
     calcMode = mode;
+    const hideInputs = mode === 'domestic';
+    document.querySelector('.calc-range-wrap').classList.toggle('hidden', hideInputs);
+    document.getElementById('ratio-label').classList.toggle('hidden', hideInputs);
+    document.getElementById('ratio-chips').classList.toggle('hidden', hideInputs);
     document.querySelectorAll('.calc-tab').forEach(tab => {
       tab.classList.toggle('active', tab.dataset.mode === mode);
     });
@@ -4128,7 +4133,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       document.getElementById('result-overseas').classList.remove('hidden');
       document.getElementById('result-domestic').classList.add('hidden');
     } else {
-      document.getElementById('calc-title').textContent = '국내 매체 보너스를 계산해보세요';
+      document.getElementById('calc-title').textContent = '국내 매체 리워드 조건을 확인해보세요';
       document.getElementById('ratio-label').textContent = '국내 매체 비중 (NAVER·Kakao·TOSS 등)';
       document.getElementById('result-overseas').classList.add('hidden');
       document.getElementById('result-domestic').classList.remove('hidden');
@@ -4176,21 +4181,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     if (calcMode === 'overseas') {
       const feeSave = part * 0.05;   // 평균 5% 수수료 절감 가정
-      const bonus   = part * 0.027;   // Meta 분기 USD 1,000,000 초과 최상위 구간 가정
-      const total   = feeSave + bonus;
       animateCalcValue(document.getElementById('r-fee'),   feeSave, {duration:550});
-      animateCalcValue(document.getElementById('r-bonus'), bonus,   {duration:550});
-      animateCalcValue(document.getElementById('r-total'), total,   {duration:850});
-    } else {
-      // 당근 하위 구간부터 Toss 최상위 구간까지 단순 비교하는 예시
-      const minBonus = part * 0.10;
-      const maxBonus = part * 0.17;
-      animateCalcValue(document.getElementById('r-dom-min'), minBonus, {duration:550});
-      animateCalcValue(document.getElementById('r-dom-max'), maxBonus, {duration:550});
-      animateCalcValue(document.getElementById('r-dom-total'), maxBonus, {
-        duration:850,
-        formatter:function(v){ return fmtRange(v * (minBonus/maxBonus||0), v); }
-      });
+      animateCalcValue(document.getElementById('r-total'), feeSave, {duration:850});
     }
   }
 
