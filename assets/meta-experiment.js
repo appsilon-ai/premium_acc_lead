@@ -46,6 +46,8 @@
       event_source:'meta_lp_experiment',
       landing_experiment:window.metaLandingExperiment.id,
       landing_variant:window.metaLandingExperiment.variant,
+      landing_layout:isBonus?'five_flow_v1':'legacy_flow_v1',
+      landing_form:'two_step_v1',
       ...params,
     });
   };
