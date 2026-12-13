@@ -591,13 +591,14 @@ test('Meta media sliders retain unaffected alpha-tight artwork and marquee struc
     assert.match(routeHtml, /\.hero-media-marquee::before,\.hero-media-marquee::after\{content:none\}/);
     assert.doesNotMatch(routeHtml, /\.hero-media-marquee(?:::before|::after)?\{[^}]*(?:background:#fff|background:linear-gradient|mask-image:none)/);
     assert.match(routeHtml, /\.media-marquee\{[^}]*mask-image:linear-gradient/);
-    assert.match(routeHtml, /\.media-marquee-cell\[data-brand="kakao"\] img\{filter:drop-shadow/);
+    if (routeHtml === html) assert.match(routeHtml, /\.media-marquee-cell\[data-brand="kakao"\] img\{filter:drop-shadow/);
+    else assert.doesNotMatch(routeHtml.match(/<style id="media-marquee-color-height-v1">([\s\S]*?)<\/style>/)?.[1] || "", /drop-shadow/);
     const colorHeightStyle = routeHtml.match(/<style id="media-marquee-color-height-v1">([\s\S]*?)<\/style>/)?.[1] || '';
     assert.match(colorHeightStyle, /@media\(max-width:640px\)\{[\s\S]*?height:16px!important/);
     assert.doesNotMatch(colorHeightStyle, /grayscale|invert\(/);
   }
   for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg']]) {
-    assert.equal((bonusHtml.match(new RegExp(`/lp/meta/assets/media-slider-v2/${brand}-tight-v2[.]${extension}`, 'g')) || []).length, 4, `both visible metabonus marquees must use tight ${brand} artwork`);
+    assert.equal((bonusHtml.match(new RegExp(`/lp/metabonus/assets/media-gray-v1/${brand}[.]${extension}`, 'g')) || []).length, 6, `all metabonus marquee instances must use tight gray ${brand} artwork`);
   }
   assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.media-marquee-loop\{gap:28px;padding-right:28px\}/);
   assert.doesNotMatch(rootHtml, /media-slider-v2/);

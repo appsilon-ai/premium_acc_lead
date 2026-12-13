@@ -56,7 +56,7 @@ for (const route of routes) test(route + ' uses full supplied lockups without du
   for (const img of imgs) {
     const src = img.match(/src=["']([^"']+)["']/)?.[1] || '';
     const file = src.split(/[?#]/)[0].split('/').at(-1);
-    if (/^(toss(?:-ads|-user-cutout-v1|-tight-v2)?|youtube(?:-tight-v2)?|linkedin(?:-tight-v2)?|reddit|snapchat|x)[.](png|svg|webp|jpe?g)$/.test(file)) assert.ok(src.startsWith('/logos/supplied-v8/'), src);
+    if (/^(toss(?:-ads|-user-cutout-v1|-tight-v2)?|youtube(?:-tight-v2)?|linkedin(?:-tight-v2)?|reddit|snapchat|x)[.](png|svg|webp|jpe?g)$/.test(file)) assert.ok(src.startsWith('/logos/supplied-v8/') || (route === 'lp/metabonus/index.html' && src.startsWith('/lp/metabonus/assets/media-gray-v1/')), src);
   }
   assert.ok(html.includes('width:auto!important;height:24px!important;max-width:none!important;max-height:none!important'));
   assert.ok(html.includes('.media-marquee-cell img[data-supplied-logo]{height:18px!important}'));
