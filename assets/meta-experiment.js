@@ -86,10 +86,6 @@
     }
 
     document.querySelectorAll('.hero-savings-inquiry').forEach(item=>item.remove());
-    const rewardLabel=document.querySelector('.hero-savings-result>div:first-child+div span');
-    if(rewardLabel)rewardLabel.textContent='Meta 리워드 (연, 2.7% 최상위 구간 가정)';
-    const totalLabel=document.querySelector('.hero-savings-total>span');
-    if(totalLabel)totalLabel.innerHTML='절감액+보너스 (연간) <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치</small>';
     const disclaimer=document.querySelector('.result-disclaimer');
     if(disclaimer){
       const original=disclaimer.textContent;

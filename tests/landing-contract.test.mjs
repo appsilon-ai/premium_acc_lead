@@ -24,6 +24,10 @@ test('media comparison cards keep the expected ordered contract', () => {
   assert.deepEqual(ids, ['m-meta', 'm-google', 'm-tiktok', 'm-pinterest', 'm-global', 'm-naver', 'm-toss', 'm-kakao', 'm-domestic']);
   assert.equal((html.match(/class="m-price-compare"/g) || []).length, 9);
   assert.equal((html.match(/class="m-price-row is-partner"/g) || []).length, 9);
+  const section = html.match(/<section id="supported-media"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(section, /조건부 더블\+\+ 리워드 · 상세 리워드율과 적용 조건은 상담 시 안내합니다\./);
+  assert.equal((section.match(/조건부 더블\+\+ 리워드/g) || []).length, 10);
+  assert.doesNotMatch(section, /보너스 크레딧 약 [\d.~]+%|매체별 보너스 약 [\d.~]+%|예상 보너스[\s\S]*?약 14%|보너스·할인[\s\S]*?최대 14%/);
 });
 
 test('Codeit-inspired navigation is scoped to the homepage and preserves native hash ownership', () => {
@@ -320,7 +324,7 @@ test('both landing and API keep monthly budget as an exact integer in 만원 uni
 });
 
 test('homepage uses one qualified payment-cost model without unsupported partner causation', () => {
-  assert.match(html, /결제 비용 5%와 Meta 계약상 최대 리워드 2\.7%를 구분한 예시/);
+  assert.match(html, /결제 비용 절감액만 계산하고, 조건부 리워드의 상세 요율과 적용 조건은 상담에서 안내합니다/);
   assert.match(html, /카드 최종 청구 금액/);
   assert.match(html, /data-count-target="105693800"/);
   assert.match(html, /data-count-target="5693800"/);
@@ -330,13 +334,16 @@ test('homepage uses one qualified payment-cost model without unsupported partner
   assert.doesNotMatch(html, /광고 담당자 한 명의 연봉이 사라집니다/);
   assert.doesNotMatch(html, /Meta Badged Marketing Partner/);
   assert.match(html, /Meta Partner Directory 등재 이력/);
-  assert.match(html, /const bonus\s+= part \* 0\.027/);
-  assert.match(html, /2\.7%는 최상위 구간 가정/);
-  assert.match(html, /이용료·세팅비·VAT 차감 전 예시/);
-  assert.match(html, /가정 연간 절감액/);
-  assert.match(html, /const minBonus = part \* 0\.10/);
-  assert.match(html, /실제 비율은 매체·계약·유효 광고 실적·정산 조건에 따라 달라지며 특정 비율을 보장하지 않습니다/);
-  assert.match(html, /data-count-target="2\.7" data-count-decimals="1"/);
+  assert.doesNotMatch(html, /const bonus\s+= part \* 0\.027|const minBonus = part \* 0\.10|const maxBonus = part \* 0\.17/);
+  assert.match(html, /표시 금액은 결제 비용 5% 절감만 계산한 예시입니다\. 리워드 요율은 상담에서 확인합니다/);
+  assert.match(html, /가정 연간 결제비용 절감액/);
+  assert.match(html, /<span>상세 리워드율<\/span>[\s\S]*?<span class="num">상담 시 안내<\/span>/);
+  assert.doesNotMatch(html, /data-count-target="2\.7"|Meta 최상위 구간 가정 예시|국내 매체 리워드 범위 예시/);
+  assert.match(html, /\.hero-mega-label\{[^}]*word-break:keep-all/);
+  assert.match(html, /결제 비용 절감과 조건부 더블\+\+ 리워드를 따로 확인하세요/);
+  assert.match(html, /const hideInputs = mode === 'domestic'/);
+  assert.match(html, /\.calc-range-wrap'\)\.classList\.toggle\('hidden', hideInputs\)/);
+  assert.doesNotMatch(html, /function fmtRange\(/);
   assert.match(html, /const decimals = parseInt\(el\.dataset\.countDecimals \|\| '0', 10\)/);
   assert.match(html, /return decimals > 0 \? rounded\.toFixed\(decimals\) : String\(rounded\)/);
 });
