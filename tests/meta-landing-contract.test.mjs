@@ -394,7 +394,7 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
     assert.equal((section.match(/class="testimonial-card"/g) || []).length, 3);
     assert.match(section, /class="testimonial-grid" role="list" aria-label="고객사 사용기"/);
     assert.equal((section.match(/role="listitem"/g) || []).length, 3);
-    assert.match(section, /<div class="section-head"><h2>고객사 사용기<\/h2><\/div>/);
+    assert.match(section, /<div class="section-head"><h2>고객사 사용기<\/h2><p class="testimonial-intro">3년 이상 인보이스 계정을 이용한 대행·임대 고객사에서 직접 전해주신 후기입니다\.<\/p><\/div>/);
     assert.doesNotMatch(section, /인보이스 계정, 고객사는 이렇게 체감했습니다|결제 비용 절감부터 운영 효율, 장기 지원까지 실제 이용 고객의 경험입니다/);
     assert.match(section, /<h3>결제 비용 절감<\/h3><div class="testimonial-badges"><span>대행<\/span><span>인보이스<\/span><\/div>/);
     assert.match(section, /<h3>광고비용 개선<\/h3><div class="testimonial-badges"><span>인보이스<\/span><span>최적화<\/span><\/div>/);
@@ -422,6 +422,8 @@ test('Meta A/B pages show the same customer-story hierarchy and proof statement'
     assert.doesNotMatch(section, /선택지가 없어 해외카드로만 결제했는데|CPM 약 12% 개선<\/span>|전환 2개월 후 CPM이|벌써 3년째 이용 중입니다|조건에 맞는 보너스까지 함께 받을 수 있어 당사 고객사에도 권장|업계 제인|계정 신뢰도 티어/);
   }
   assert.match(experimentCss, /\.testimonial-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(experimentCss, /\.testimonial-section \.section-head p\.testimonial-intro\{[^}]*font-size:14px[^}]*font-weight:400[^}]*word-break:keep-all/);
+  assert.match(experimentCss, /\.testimonial-section \.section-head p\.testimonial-intro\{margin-top:6px;font-size:12px;font-weight:400/);
   assert.match(experimentCss, /@media\(max-width:760px\)\{\.testimonial-grid\{grid-template-columns:1fr/);
   assert.match(experimentCss, /\.testimonial-badges span\{[^}]*border-radius:999px/);
   assert.match(experimentCss, /\.testimonial-card blockquote\{[^}]*font-weight:400/);
@@ -832,7 +834,8 @@ test('Meta landing uses the contract-aligned Meta reward example and compact mob
 test('Meta A/B pages share approved improvements and show the requested comparison', () => {
   for (const page of [html, bonusHtml]) {
     assert.match(page, /\/assets\/meta-experiment\.js\?v=20261211-5/);
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-1/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-2/);
+    assert.doesNotMatch(page, /\/assets\/meta-experiment\.css\?v=20261213-1/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /최대 17% 캐시백 · 보너스 최대 50%/);
     assert.match(page, /매달 사용금에 따른 캐시백, 최초계약 프로모션 별도 적용&nbsp;시/);
