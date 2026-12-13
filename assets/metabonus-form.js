@@ -1,14 +1,16 @@
 (()=>{
 const leadForm=document.getElementById('meta-lead-form');
 const formSteps=[...leadForm.querySelectorAll('[data-form-step]')];
+const honeypot=document.createElement('input');honeypot.name='website';honeypot.tabIndex=-1;honeypot.autocomplete='off';honeypot.setAttribute('aria-hidden','true');honeypot.style.display='none';leadForm.append(honeypot);
 const stepCount=document.getElementById('form-step-count');
 const wizardBack=leadForm.querySelector('.wizard-back'),wizardNext=leadForm.querySelector('.wizard-next');
 const status=document.getElementById('form-status');
 let currentFormStep=0,leadSaved=false,submitting=false;
 const draftKey='metabonus_intake_capability_v1';
 let draft;try{draft=JSON.parse(sessionStorage.getItem(draftKey)||'null')}catch{}
-if(!draft||draft.expiresAt<=Date.now()||typeof draft.key!=='string'||typeof draft.capability!=='string')draft={key:crypto.randomUUID(),capability:Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join(''),expiresAt:Date.now()+86400000,saved:false};
+if(!draft||typeof draft.key!=='string'||typeof draft.capability!=='string')draft={key:crypto.randomUUID(),capability:Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join(''),expiresAt:Date.now()+86400000,saved:false};
 const submissionKey=draft.key,updateCapability=draft.capability;leadSaved=draft.saved===true;
+const enrichmentExpired=draft.expiresAt<=Date.now();
 function saveDraft(){try{sessionStorage.setItem(draftKey,JSON.stringify(draft))}catch{}}
 saveDraft();
 function setFormStep(index,focus=false){
@@ -30,7 +32,7 @@ leadForm.addEventListener('submit',async event=>{
  const mediaSelections=window.getMediaSelections?window.getMediaSelections():[];
  const metaIds=metaBrowserIdentifiers();
  const payload=leadSaved?{submissionKey,updateCapability,company:fd.get('company'),industry:fd.get('industry'),url:fd.get('url')}:{
- landingExperiment:window.metaLandingExperiment?.id||'none',landingVariant:window.metaLandingExperiment?.variant||'none',intakeStage:'contact',consent:fd.get('consent')==='on',submissionKey,updateCapability,name:fd.get('name'),phone:fd.get('phone'),email:fd.get('email'),budget:String(fd.get('budget')||''),
+ landingExperiment:window.metaLandingExperiment?.id||'none',landingVariant:window.metaLandingExperiment?.variant||'none',intakeStage:'contact',website:String(fd.get('website')||''),consent:fd.get('consent')==='on',submissionKey,updateCapability,name:fd.get('name'),phone:fd.get('phone'),email:fd.get('email'),budget:String(fd.get('budget')||''),
  selectedMedia:mediaSelections,services:mediaSelections.length?mediaSelections.map(item=>item.media):['Meta'],pageUrl:location.href,source:document.referrer||'direct',utm:location.search,fbp:metaIds.fbp,fbc:metaIds.fbc};
  const enriching=leadSaved;submitting=true;button.disabled=true;status.textContent='저장 중입니다.';
  try{
@@ -44,4 +46,5 @@ leadForm.addEventListener('submit',async event=>{
  finally{submitting=false}
 });
 setFormStep(leadSaved?2:0);
+if(leadSaved&&enrichmentExpired){formSteps[2].hidden=true;status.textContent='기존 신청 접수는 유지됩니다. 추가 정보 입력 기한이 지나 담당자에게 문의해 주세요.';}
 })();

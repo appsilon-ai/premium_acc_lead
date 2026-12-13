@@ -210,7 +210,7 @@ test('Domestic elevator display media cards avoid unsupported market-rank claims
     for (const [media, description] of expectedDescriptions) {
       const card = cards.find(candidate => candidate.includes(`data-media="${media}"`)) || '';
       assert.match(card, new RegExp(`<strong>${description}<\/strong>`), `missing customer-facing description for ${media}`);
-      assert.match(card, /<span>매체 할인 최대 14%<\/span>/);
+      assert.match(card, /<span>캠페인 리워드 15% · 집행 후 60일 이내<\/span>/);
       assert.doesNotMatch(card, /국내 [123]위|엘레베이터/);
     }
   }
@@ -688,16 +688,16 @@ test('Meta landing uses one unified reference-style media connection card system
     ['Reddit Ads', '5% 이상 절감 · 프로모션 조건부'],
     ['Apple Search Ads', '5% 이상 절감 · 프로모션 조건부'],
     ['Yahoo DSP', '5% 이상 절감 · 프로모션 조건부'],
-    ['KT TOWNBOARD', '매체 할인 최대 14%'],
-    ['포커스미디어', '매체 할인 최대 14%'],
+    ['KT TOWNBOARD', '캠페인 리워드 15% · 집행 후 60일 이내'],
+    ['포커스미디어', '캠페인 리워드 15% · 집행 후 60일 이내'],
     ['Unity Ads', '5% 이상 절감 · 보너스 조건부'],
-    ['MEDIAMEET', '매체 할인 최대 14%'],
+    ['MEDIAMEET', '캠페인 리워드 15% · 집행 후 60일 이내'],
   ]);
   for (const page of [html, bonusHtml]) {
     const section = page.match(/<section class="snap-section section-soft media-unified" id="media-benefits"[\s\S]*?<\/section>/)?.[0] || '';
     const cards = [...section.matchAll(/<article class="media-connection-card"[^>]*>[\s\S]*?<\/article>/g)].map(match => match[0]);
     assert.equal(cards.length, expectedDescriptions.size);
-    for (const [media, description] of expectedDescriptions) {
+    for (const [media, originalDescription] of expectedDescriptions) { const description=page===bonusHtml&&media==='TikTok'?'한국 송출 분기 리워드 조건부 · 다른 지역 별도 확인':originalDescription;
       const card = cards.find(candidate => candidate.includes(`data-media="${media}"`)) || '';
       assert.match(card, new RegExp(`<span>${description.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\\/span>`), `wrong benefit description for ${media}`);
     }

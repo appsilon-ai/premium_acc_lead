@@ -22,8 +22,8 @@ test('calculator note contrast exceeds 4.5 on white',()=>{
 });
 
 test('eight verified tables match exact inclusive and exclusive contract boundaries',()=>{
- assert.equal(Object.values(api.policies).filter(p=>p.status==='verified').length,8);
- assert.equal(Object.values(api.policies).filter(p=>p.status==='unverified').length,14);
+ assert.equal(Object.values(api.policies).filter(p=>p.status==='verified').length,11);
+ assert.equal(Object.values(api.policies).filter(p=>p.status==='unverified').length,11);
  const fixtures={meta:[[69999,.5],[70000,1.5],[250000,1.5],[250001,2],[750000,2],[750001,2.5],[1000000,2.5],[1000001,2.7]],x:[[70000,1.5],[1000001,3]],bing:[[69999,1],[1000000,2.5],[1000001,3]],tiktok:[[299999999,5.5],[300000000,7.5],[1000000000,7.5],[1000000001,9],[2000000000,9],[2000000001,9.5]],toss:[[49999999,12],[50000000,13],[150000000,13],[150000001,14.5],[300000001,15.5],[600000001,17]],daangn:[[29999999,10],[30000000,11],[60000001,12],[100000001,12.5],[199999999,12.5],[200000000,13]],naver:[[30000000,12.5],[60000001,13],[100000001,14],[200000000,14],[200000001,14.25]],kakao:[[29999999,12],[200000000,14],[200000001,14.25]]};
  for(const [media,rows] of Object.entries(fixtures)){const p=api.policies[media];for(const [qualifiedSpend,percent] of rows){const result=api.calculate({media,qualifiedSpend,currency:p.currency,periodMonths:p.periodMonths});assert.equal(result.rate,percent/100,media+' '+qualifiedSpend);assert.equal(result.status,'conditional_estimate')}}
 });
@@ -38,3 +38,19 @@ test('invalid reward basis never fabricates numeric payouts',()=>{
 });
 
 test('TikTok Korea KRW contract does not inherit overseas card savings',()=>{assert.equal(api.feeSavings({media:'tiktok',monthlySpendKrw:50000000,invoiceTransition:true}).amount,null)});
+
+test('TikTok Korea quarterly customer total crosses tiers once without duplicate accounts',()=>{
+ const basis={media:'tiktok',currency:'KRW',periodMonths:3};const accounts=[{accountId:'a',qualifiedSpend:150000000},{accountId:'b',qualifiedSpend:150000000}];const result=api.calculate({...basis,accountSpends:accounts});assert.equal(result.rate,.075);assert.equal(result.amount,22500000);
+ assert.equal(api.calculate({...basis,accountSpends:[...accounts,accounts[0]]}).amount,null);
+ assert.equal(api.calculate({...basis,qualifiedSpend:300000000,accountSpends:accounts}).amount,null);
+ assert.equal(api.calculate({...basis,accountSpends:[{accountId:'a',qualifiedSpend:1000000000},{accountId:'b',qualifiedSpend:1}]}).rate,.09);
+ assert.match(api.policies.tiktok.scope,/고객사 전체 계정/);assert.doesNotMatch(api.policies.tiktok.scope,/합산단위.*확인/);
+});
+
+test('owner-approved KT Focus Mediameet pay15 percent per campaign within60 days',()=>{for(const media of ['kt','focus','mediameet']){const p=api.policies[media];assert.equal(p.periodMonths,null);assert.equal(p.periodKind,'campaign');assert.match(p.scope,/캠페인/);assert.equal(p.payoutTiming,'집행 후 60일 이내');assert.match(p.source,/사용자 명시/);assert.equal(api.calculate({media,qualifiedSpend:123456789,currency:'KRW',periodMonths:null}).amount,18518518);assert.equal(api.calculate({media,qualifiedSpend:123456789,currency:'KRW',periodMonths:1}).amount,null);assert.equal(api.feeSavings({media,monthlySpendKrw:10000000,invoiceTransition:true}).amount,null)}});
+
+test('all five public calculators share campaign labels and never manufacture a payout date',()=>{
+ const js=fs.readFileSync(new URL('../assets/reward-calculator.js',import.meta.url),'utf8');assert.ok(js.includes('해당 캠페인 유효 광고 실적'));assert.ok(js.includes('p.payoutTiming'));assert.ok(js.includes('고객사 전체 계정의 분기 유효 광고 실적 합계'));
+ for(const file of ['index.html','lp/meta/index.html','lp/metabonus/index.html','preview.html','preview-v1.1.0.html'])assert.ok(fs.readFileSync(new URL('../'+file,import.meta.url),'utf8').includes('/assets/reward-calculator.js'));
+ for(const media of ['kt','focus','mediameet'])assert.equal(api.calculate({media,currency:'KRW',periodMonths:null,accountSpends:[{accountId:'campaign1',qualifiedSpend:1000000},{accountId:'campaign2',qualifiedSpend:2000000}]}).amount,null);
+});
