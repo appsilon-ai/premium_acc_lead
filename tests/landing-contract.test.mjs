@@ -320,6 +320,8 @@ test('both landing and API keep monthly budget as an exact integer in 만원 uni
 });
 
 test('homepage uses one qualified payment-cost model without unsupported partner causation', () => {
+  assert.match(html, /data-reward-calculator/);
+  assert.doesNotMatch(html, /part \* 0[.]027/);
   assert.match(html, /결제 비용 5%와 Meta 계약상 최대 리워드 2\.7%를 구분한 예시/);
   assert.match(html, /카드 최종 청구 금액/);
   assert.match(html, /data-count-target="105693800"/);
@@ -330,12 +332,6 @@ test('homepage uses one qualified payment-cost model without unsupported partner
   assert.doesNotMatch(html, /광고 담당자 한 명의 연봉이 사라집니다/);
   assert.doesNotMatch(html, /Meta Badged Marketing Partner/);
   assert.match(html, /Meta Partner Directory 등재 이력/);
-  assert.match(html, /const bonus\s+= part \* 0\.027/);
-  assert.match(html, /2\.7%는 최상위 구간 가정/);
-  assert.match(html, /이용료·세팅비·VAT 차감 전 예시/);
-  assert.match(html, /가정 연간 절감액/);
-  assert.match(html, /const minBonus = part \* 0\.10/);
-  assert.match(html, /실제 비율은 매체·계약·유효 광고 실적·정산 조건에 따라 달라지며 특정 비율을 보장하지 않습니다/);
   assert.match(html, /data-count-target="2\.7" data-count-decimals="1"/);
   assert.match(html, /const decimals = parseInt\(el\.dataset\.countDecimals \|\| '0', 10\)/);
   assert.match(html, /return decimals > 0 \? rounded\.toFixed\(decimals\) : String\(rounded\)/);

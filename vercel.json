@@ -17,6 +17,9 @@
     }
   ],
   "functions": {
+    "api/lead-progressive.js": {
+      "maxDuration": 30
+    },
     "api/account-consultation.js": {
       "maxDuration": 30
     },

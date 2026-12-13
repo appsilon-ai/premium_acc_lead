@@ -2426,7 +2426,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     @media(max-width:1023px){img[data-supplied-logo]{height:20px!important}}
     @media(max-width:640px){img[data-supplied-logo]{height:18px!important}.media-connection-logo img[data-supplied-logo]{height:14px!important}.supplied-x-pair{gap:3px}}
   </style>
-</head>
+<link rel="stylesheet" href="/assets/reward-calculator.css"><script src="/assets/reward-policy.js" defer></script><script src="/assets/reward-calculator.js" defer></script></head>
 <body>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PBCDZL6G"
@@ -2530,55 +2530,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <!-- CALCULATOR (v1.1.0: 슬라이더 + 칩 + Grab CTA — 단일 통합 박스) -->
-    <aside class="calc" id="calc">
-      <div class="calc-tabs">
-        <button class="calc-tab active" type="button" data-mode="overseas" onclick="setCalcMode('overseas')">🌎 해외매체<br>광고비 절감</button>
-        <button class="calc-tab" type="button" data-mode="domestic" onclick="setCalcMode('domestic')">🇰🇷 국내매체<br>보너스</button>
-      </div>
-      <h3 id="calc-title" style="margin-top:4px">우리 회사는 매년 얼마를 아낄 수 있을까?</h3>
-
-      <div class="calc-range-wrap">
-        <label class="calc-label">월 평균 광고비</label>
-        <div class="calc-range-val" id="ad-spend-val">3,000만 원</div>
-        <input id="ad-spend" class="calc-range-slider" type="range" min="1000" max="50000" step="500" value="3000" />
-        <div class="calc-range-meta"><span>1천만</span><span>5억</span></div>
-      </div>
-
-      <label class="calc-label" id="ratio-label" style="margin-top:18px">해외 매체 비중 (Meta·Google·TikTok 등)</label>
-      <div class="calc-chips" id="ratio-chips">
-        <div class="calc-chip" data-r="0.5" role="button" tabindex="0">50%</div>
-        <div class="calc-chip active" data-r="0.7" role="button" tabindex="0">70%</div>
-        <div class="calc-chip" data-r="0.9" role="button" tabindex="0">90%</div>
-        <div class="calc-chip" data-r="1.0" role="button" tabindex="0">100%</div>
-      </div>
-
-      <!-- 해외매체 모드 결과 -->
-      <div class="calc-result" id="result-overseas">
-        <div class="row"><span>해외 결제 수수료 절감 (연)</span><b id="r-fee">—</b></div>
-        <div class="row"><span>보너스 크레딧 추가 (연, 평균 10%)</span><b id="r-bonus">—</b></div>
-        <div class="calc-total">
-          <span>예상 연간 절감액</span>
-          <span class="num" id="r-total">—</span>
-        </div>
-        <small>* 매체별·기간별 프로모션에 따라 실제 금액은 달라질 수 있습니다. 정확한 진단은 무료 컨설팅 신청 후 안내드립니다.</small>
-      </div>
-
-      <!-- 국내매체 모드 결과 -->
-      <div class="calc-result hidden" id="result-domestic">
-        <div class="row"><span>국내 매체 보너스 (연, 최저 13%)</span><b id="r-dom-min">—</b></div>
-        <div class="row"><span>국내 매체 보너스 (연, 최고 14.5%)</span><b id="r-dom-max">—</b></div>
-        <div class="calc-total">
-          <span>예상 연간 보너스 범위</span>
-          <span class="num" id="r-dom-total">—</span>
-        </div>
-        <small>* 국내 매체(NAVER · Kakao · TOSS 등)는 통상 <b>13 ~ 14.5%</b> 보너스가 지급됩니다. 매체 조합 · 광고비 규모 · 분기 프로모션에 따라 실제 보너스가 달라집니다.</small>
-      </div>
-
-      <a href="#apply" class="calc-grab">
-        <span>💰 내 돈 찾으러 가기</span>
-        <span class="grab-arrow">→</span>
-      </a>
-    </aside>
+    <aside class="calc" id="calc" data-reward-calculator><p>계약 기준 리워드 계산기</p></aside>
   </div>
 </header>
 
@@ -3607,149 +3559,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   const LEAD_ENDPOINT = "/api/lead";   // Vercel Serverless Function 경로
   const URL_MAX = 5;                   // 다중 URL 입력 최대 개수
   // ========================================================
-
-  let calcMode = 'overseas'; // 'overseas' or 'domestic'
-
-  function fmt(n){ return Math.round(n).toLocaleString('ko-KR') + '만 원'; }
-  function fmtRange(min, max){ return fmt(min) + ' ~ ' + fmt(max); }
-
-  // v1.1.0: 계산기 결과 숫자 카운팅 애니메이션
-  // 각 element별로 현재 표시값을 추적, 입력 변경 시 부드럽게 전환
-  const calcAnimState = new Map(); // el -> {current, rafId}
-  const _reducedMotionCalc = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function animateCalcValue(el, target, opts){
-    if (!el) return;
-    opts = opts || {};
-    const formatter = opts.formatter || fmt;
-    const duration  = opts.duration || 650;
-    const state = calcAnimState.get(el) || {current:0, rafId:0};
-    if (state.rafId) cancelAnimationFrame(state.rafId);
-    if (_reducedMotionCalc) {
-      state.current = target;
-      el.innerText = formatter(target);
-      calcAnimState.set(el, state);
-      return;
-    }
-    const from = state.current;
-    const start = performance.now();
-    el.classList.add('counting');
-    function step(now){
-      const p = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
-      const value = from + (target - from) * eased;
-      state.current = value; // 매 프레임 추적 → 다음 호출이 끊김 없이 이어짐
-      el.innerText = formatter(value);
-      if (p < 1) {
-        state.rafId = requestAnimationFrame(step);
-        calcAnimState.set(el, state);
-      } else {
-        state.current = target;
-        state.rafId = 0;
-        el.classList.remove('counting');
-        calcAnimState.set(el, state);
-      }
-    }
-    state.rafId = requestAnimationFrame(step);
-    calcAnimState.set(el, state);
-  }
-
-  function setCalcMode(mode){
-    calcMode = mode;
-    document.querySelectorAll('.calc-tab').forEach(tab => {
-      tab.classList.toggle('active', tab.dataset.mode === mode);
-    });
-    if (mode === 'overseas') {
-      document.getElementById('calc-title').textContent = '우리 회사는 매년 얼마를 아낄 수 있을까?';
-      document.getElementById('ratio-label').textContent = '해외 매체 비중 (Meta·Google·TikTok 등)';
-      document.getElementById('result-overseas').classList.remove('hidden');
-      document.getElementById('result-domestic').classList.add('hidden');
-    } else {
-      document.getElementById('calc-title').textContent = '국내 매체로 매년 얼마의 보너스를 받을 수 있을까?';
-      document.getElementById('ratio-label').textContent = '국내 매체 비중 (NAVER·Kakao·TOSS 등)';
-      document.getElementById('result-overseas').classList.add('hidden');
-      document.getElementById('result-domestic').classList.remove('hidden');
-    }
-    calc();
-  }
-
-  // v1.1.0: 슬라이더용 광고비 표시 포맷 (10000만↑ → 억 환산)
-  function fmtSpend(n){
-    if (n >= 10000) {
-      const ok = (n / 10000).toFixed(1).replace(/\.0$/, '');
-      return ok + '억 원';
-    }
-    return Math.round(n).toLocaleString('ko-KR') + '만 원';
-  }
-
-  // v1.1.0: 슬라이더 채워진 비율 (CSS variable로 그라데이션 fill 제어)
-  function updateSliderFill(slider){
-    if (!slider) return;
-    const min = parseFloat(slider.min) || 0;
-    const max = parseFloat(slider.max) || 100;
-    const val = parseFloat(slider.value) || 0;
-    const pct = ((val - min) / (max - min)) * 100;
-    slider.style.setProperty('--slider-pct', pct + '%');
-  }
-
-  // v1.1.0: 활성 비중 chip 값 읽기
-  function getActiveRatio(){
-    const active = document.querySelector('#ratio-chips .calc-chip.active');
-    return active ? parseFloat(active.dataset.r) || 0 : 0.7;
-  }
-
-  function calc(){
-    const slider = document.getElementById('ad-spend');
-    const spend  = parseFloat(slider.value) || 0;
-    const ratio  = getActiveRatio();
-
-    // 슬라이더 값 표시 + fill 업데이트
-    const valEl = document.getElementById('ad-spend-val');
-    if (valEl) valEl.textContent = fmtSpend(spend);
-    updateSliderFill(slider);
-
-    const annual = spend * 12;
-    const part = annual * ratio;
-
-    if (calcMode === 'overseas') {
-      const feeSave = part * 0.05;   // 평균 5% 수수료 절감 가정
-      const bonus   = part * 0.10;   // 평균 10% 보너스 크레딧 가정
-      const total   = feeSave + bonus;
-      animateCalcValue(document.getElementById('r-fee'),   feeSave, {duration:550});
-      animateCalcValue(document.getElementById('r-bonus'), bonus,   {duration:550});
-      animateCalcValue(document.getElementById('r-total'), total,   {duration:850});
-    } else {
-      // 국내매체 보너스 13% ~ 14.5% 범위
-      const minBonus = part * 0.13;
-      const maxBonus = part * 0.145;
-      animateCalcValue(document.getElementById('r-dom-min'), minBonus, {duration:550});
-      animateCalcValue(document.getElementById('r-dom-max'), maxBonus, {duration:550});
-      animateCalcValue(document.getElementById('r-dom-total'), maxBonus, {
-        duration:850,
-        formatter:function(v){ return fmtRange(v * (minBonus/maxBonus||0), v); }
-      });
-    }
-  }
-
-  // 슬라이더 입력 → calc 재계산
-  document.getElementById('ad-spend').addEventListener('input', calc);
-
-  // 칩 클릭 → 활성 토글 후 calc 재계산
-  document.querySelectorAll('#ratio-chips .calc-chip').forEach(function(chip){
-    function activate(){
-      document.querySelectorAll('#ratio-chips .calc-chip').forEach(function(c){
-        c.classList.remove('active');
-      });
-      chip.classList.add('active');
-      calc();
-    }
-    chip.addEventListener('click', activate);
-    chip.addEventListener('keydown', function(e){
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
-    });
-  });
-
-  calc();
 
   // URL 입력 초기 카운터 셋업
   if (document.getElementById('url-list')) updateUrlAddBtn();

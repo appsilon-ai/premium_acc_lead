@@ -72,6 +72,24 @@
       subtitle.classList.toggle('hero-subtitle-underline',isBonus);
       if(!subtitle.isConnected)heroTitle.after(subtitle);
     }
+    if(isBonus){
+      const subtitle=document.querySelector('.hero-subtitle');
+      if(subtitle){const link=document.createElement('a');link.href='#apply';link.textContent=subtitle.textContent;subtitle.replaceChildren(link)}
+      const tabs=document.querySelector('.hero-calculator-tabs');
+      if(tabs){const title=document.createElement('h2');title.className='hero-calculator-heading';title.textContent='매체별 결제 비용과 리워드 계산';tabs.replaceWith(title)}
+      document.querySelectorAll('#supported-media .media-marquee, #media-catalog .media-marquee').forEach(node=>node.remove());
+      document.querySelectorAll('.media-request-btn').forEach(button=>button.textContent='이 매체로 진단받기');
+      const structure=document.getElementById('structure');
+      if(structure){
+        structure.hidden=false;structure.removeAttribute('aria-hidden');
+        const benefits=structure.querySelector('.benefit-grid');
+        if(benefits){const notes=document.createElement('ul');notes.className='comparison-notes';[
+          '지금 쓰는 계정과 자산 상태를 먼저 보고, 이전 가능한 범위를 안내합니다.',
+          '고객사 소유 픽셀·CAPI·도메인의 권한은 유지하며, 연결·이전 범위는 정책과 현재 권한을 확인합니다.',
+          '세금계산서 등 국내 증빙은 계약·거래 실질·실제 정산 내역을 기준으로 발행합니다.'
+        ].forEach(text=>{const li=document.createElement('li');li.textContent=text;notes.append(li)});benefits.replaceWith(notes)}
+      }
+    }
     const heroCalculatorButton=document.getElementById('cta-hero-calculator');
     if(heroCalculatorButton)heroCalculatorButton.remove();
     const heroDiagnosisButton=document.getElementById('cta-hero-structure');
@@ -86,10 +104,6 @@
     }
 
     document.querySelectorAll('.hero-savings-inquiry').forEach(item=>item.remove());
-    const rewardLabel=document.querySelector('.hero-savings-result>div:first-child+div span');
-    if(rewardLabel)rewardLabel.textContent='Meta 리워드 (연, 2.7% 최상위 구간 가정)';
-    const totalLabel=document.querySelector('.hero-savings-total>span');
-    if(totalLabel)totalLabel.innerHTML='절감액+보너스 (연간) <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치</small>';
     const disclaimer=document.querySelector('.result-disclaimer');
     if(disclaimer){
       const original=disclaimer.textContent;

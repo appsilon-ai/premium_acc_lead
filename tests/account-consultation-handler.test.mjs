@@ -27,6 +27,7 @@ const state = {
   startCalls: 0,
   previewUsage: { out_allowed: true, out_status: 'allowed' },
   previewCalls: 0,
+  previewSlots: null,
   previewDeletes: 0,
   lastLeadBody: null,
   resumeSession: { status: 'active', question_count: 3, expires_at: new Date(Date.now() + 3600000).toISOString() },
@@ -44,6 +45,7 @@ globalThis.fetch = async (url, options = {}) => {
   }
   if (target.endsWith('/rest/v1/rpc/consume_account_consultation_preview')) {
     state.previewCalls += 1;
+    if(state.previewSlots){const hash=JSON.parse(options.body).p_preview_hash;if(state.previewSlots.has(hash))return jsonResponse([{out_allowed:false,out_status:'preview_used'}]);state.previewSlots.add(hash);return jsonResponse([{out_allowed:true,out_status:'allowed'}])}
     return jsonResponse([state.previewUsage]);
   }
   if (target.includes('/rest/v1/account_consultation_previews?') && options.method === 'DELETE') {
@@ -689,4 +691,15 @@ test('IPv6 abuse limits aggregate addresses by /64', () => {
   assert.equal(abuseIpBucket('2001:0db8:85a3:0000:0000:8a2e:0370:7334'), '2001:db8:85a3:0::/64');
   assert.equal(abuseIpBucket('2001:db8:85a3::1234'), '2001:db8:85a3:0::/64');
   assert.equal(abuseIpBucket('203.0.113.7'), '203.0.113.7');
+});
+
+test('metabonus allows three answered anonymous questions, fourth is server blocked',async()=>{
+ state.previewSlots=new Set();let cookie='';
+ try{for(let turn=1;turn<=4;turn++){const req=request({action:'preview',pageUrl:'https://partneragency.net/lp/metabonus',question:'리워드는 어떻게 정산하나요?'},{withCookie:false});if(cookie)req.headers.cookie=cookie;const res=response();await handler(req,res);if(turn<=3){assert.equal(res.statusCode,200);assert.equal(res.body.requiresContact,turn===3);cookie=res.headers.get('Set-Cookie').split(';')[0]}else assert.equal(res.statusCode,429)}assert.equal(state.previewSlots.size,3)}finally{state.previewSlots=null}
+});
+test('contact intent excludes price budget and contract information queries; limit configurable',async()=>{
+ const {explicitContactIntent,anonymousQuestionLimit}=await import('../api/account-consultation.js?handler-test');
+ for(const q of ['요금이 얼마인가요?','월 예산 1억원이면 어떻게 되나요?','계약 기간이 어떻게 되나요?','견적 산정 기준이 궁금해요'])assert.equal(explicitContactIntent(q),false,q);
+ for(const q of ['진단 신청하고 싶어요','견적 요청합니다','담당자 연결해 주세요','계약 진행해주세요'])assert.equal(explicitContactIntent(q),true,q);
+ process.env.METABONUS_ANONYMOUS_QUESTIONS='2';assert.equal(anonymousQuestionLimit(),2);process.env.METABONUS_ANONYMOUS_QUESTIONS='0';assert.equal(anonymousQuestionLimit(),3);delete process.env.METABONUS_ANONYMOUS_QUESTIONS;
 });

@@ -76,9 +76,9 @@ async function send({ subject, html }) {
 }
 
 // 정상 — 쿼리 결과를 그대로 담아 보낸다.
-function notifySuccess({ count, ms }) {
+function notifySuccess({ count, ms, recoveryCount=0 }) {
   return send({
-    subject: `✅ [점검] Supabase 정상 — 리드 ${count}건`,
+    subject: `${recoveryCount ? "⚠️ 복구 대기 "+recoveryCount+"건" : "✅"} [점검] Supabase 정상 — 리드 ${count}건`,
     html: `
       <div style="${MAIL_STYLE}">
         <div style="background:#f0fdf4;border-left:4px solid #16a34a;padding:16px;border-radius:6px">
@@ -96,7 +96,7 @@ function notifySuccess({ count, ms }) {
         </table>
         <p style="margin:24px 0 0;font-size:12px;color:#9ca3af;line-height:1.7">
           이 메일은 매일 09:00(KST)에 발송됩니다.
-          <b>메일이 오지 않는 것 자체가 이상 신호</b>입니다 — 크론이 실행되지 않았을 수 있으니
+          복구 대기 ${recoveryCount}건. 대기건이 있으면 승인된 운영자가 progressive-intake-ops list로 확인하고, 모호한 발송은 공급자 이력 확인 전 재전송하지 않습니다.<br><b>메일이 오지 않는 것 자체가 이상 신호</b>입니다 — 크론이 실행되지 않았을 수 있으니
           Vercel 대시보드의 Cron Jobs를 확인해 주세요.
         </p>
       </div>
@@ -153,7 +153,12 @@ export default async function handler(req, res) {
     const ms = Date.now() - startedAt;
     console.log(`[KEEPALIVE] ok — leads=${count} (${ms}ms)`);
 
-    const mailed = await notifySuccess({ count, ms });
+    let recoveryCount=0;
+    if(process.env.PROGRESSIVE_INTAKE_ENABLED==='true'){
+      const {count:pending,error:pendingError}=await supabase.from('progressive_lead_intakes').select('submission_key',{count:'exact',head:true}).or('state.neq.complete,needs_reconciliation.eq.true,patch_pending.not.is.null').lt('updated_at',new Date(Date.now()-3600000).toISOString());
+      if(pendingError)throw pendingError;recoveryCount=pending||0;
+    }
+    const mailed = await notifySuccess({ count, ms, recoveryCount });
     return res.status(200).json({ ok: true, leads: count, ms, mailed });
 
   } catch (err) {
