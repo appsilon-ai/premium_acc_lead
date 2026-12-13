@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+for(const route of ['preview.html','preview-v1.1.0.html']) test(route+' preserves existing scripts, forms, anchors and copy',()=>{
+ const s=read(route),old=execFileSync('git',['show','dfbcdde2db6c727a0e49c674090a6cc6fe358ade:'+route],{encoding:'utf8'});
+ for(const re of [/<script[\s\S]*?<\/script>/g,/<form[\s\S]*?<\/form>/g,/<a\b[^>]*>/g,/<meta\b[^>]*>/g]) assert.deepEqual(s.match(re),old.match(re));
+ const text=h=>h.replace(/<style[\s\S]*?<\/style>/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+ assert.equal(text(s),text(old));
+ for(const key of ['toss-ads','youtube','x-ads','twitter-ads','linkedin','reddit','snapchat']) assert.ok(s.includes('/logos/supplied-v8/'+key+'.png'));
+ assert.doesNotMatch(s,/src="logos\/(?:toss-ads|youtube|x|linkedin|reddit|snapchat)\.svg"/);
+ assert.equal((s.match(/class="supplied-x-pair"/g)||[]).length,2);
+});

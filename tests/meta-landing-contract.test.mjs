@@ -167,7 +167,7 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /name="description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
   assert.match(html, /property="og:title" content="Meta 광고비 카드 결제 비용·매체 리워드 무료 진단 \| APPSILON"/);
   assert.match(html, /property="og:description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
-  assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
+  assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close-supplied-v11\.png\?v=20261213-logos"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
   assert.match(html, /property="og:image:alt" content="2027 매체비 절감과 보너스프로그램 2차 마감 안내"/);
@@ -177,7 +177,7 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /<h1>Meta, Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비됩니다\.<\/h1>/);
   assert.doesNotMatch(html, /<p class="hero-proof-note">/);
   assert.doesNotMatch(html, /최대 8% 절감·보너스리워드 최대 10%는 별도 프로모션의 조건 충족 시 적용 가능 범위이며, 계약상 Meta 리워드 0\.5%~2\.7%와 별개입니다\. 실제 적용은 매체·계정·실적 구간과 계약 조건을 확인합니다\./);
-  assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg\?v=20261204-2027"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close-supplied-v11\.png\?v=20261213-logos"/);
   assert.match(html, /rel="manifest" href="\/lp\/meta\/assets\/site\.webmanifest"/);
 
   const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -235,9 +235,10 @@ test('Social previews use flat editorial source art instead of generated 3D back
 
   const primarySource = await readFile(new URL('../lp/meta/assets/social/source/og-global-spend.svg', import.meta.url), 'utf8');
   for (const asset of ['meta.png', 'google.png', 'naver.png', 'kakao.png', 'tiktok.png', 'toss-ads.png', 'danggeun.png']) {
-    assert.ok(primarySource.includes(`media-cutout-v1/${asset}`), `primary OG missing media logo ${asset}`);
+    assert.ok(primarySource.includes(`${asset === 'toss-ads.png' ? 'supplied-v8' : 'media-cutout-v1'}/${asset}`), `primary OG missing media logo ${asset}`);
   }
-  assert.ok((primarySource.match(/media-cutout-v1\//g) || []).length >= 16, 'primary OG needs a tiled multi-media field');
+  assert.equal((primarySource.match(/(?:media-cutout-v1|supplied-v8)\//g) || []).length, 17, 'sixteen platforms with adjacent X and Twitter artwork');
+  for (const key of ['toss-ads', 'youtube', 'x-ads', 'twitter-ads', 'linkedin', 'reddit']) assert.ok(primarySource.includes(`supplied-v8/${key}.png`));
   assert.doesNotMatch(primarySource, /<rect[^>]+fill="#ffffff"/, 'primary OG media logos must float without white card backgrounds');
   assert.match(primarySource, /공식대행사 계정/);
   assert.match(primarySource, /광고비 절감 \+ 매체별 보너스/);
@@ -272,7 +273,7 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
   assert.match(heroSection, /class="hero-media-marquee media-marquee"/);
   assert.equal((heroSection.match(/class="media-marquee-loop"/g) || []).length, 2);
   assert.equal((heroSection.match(/class="media-marquee-cell"/g) || []).length, 16);
-  for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg'], ['toss', 'png'], ['youtube', 'png'], ['linkedin', 'png']]) {
+  for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg']]) {
     assert.ok(heroSection.includes(`/lp/meta/assets/media-slider-v2/${brand}-tight-v2.${extension}`), `missing hero marquee asset ${brand}`);
   }
   assert.doesNotMatch(heroSection, /hero-media-strip/);
@@ -505,23 +506,23 @@ test('Meta landing renders the complete media list with image assets', () => {
   assert.doesNotMatch(mediaSection, /계약 별표 2·3 확인/);
   assert.doesNotMatch(mediaSection, /보너스 4~7%|최대 15%|최대 12%|보너스 <b>3%|보너스 <b>2%/);
   for (const [wordmark, asset] of [
-    ['LinkedIn Ads', 'linkedin.svg'],
-    ['Snapchat Ads', 'snapchat.svg'],
-    ['Reddit Ads', 'reddit.svg'],
+    ['LinkedIn Ads', '/logos/supplied-v8/linkedin.png'],
+    ['Snapchat Ads', '/logos/supplied-v8/snapchat.png'],
+    ['Reddit Ads', '/logos/supplied-v8/reddit.png'],
     ['Apple Search Ads', 'apple.svg']
   ]) {
     assert.match(mediaSection, new RegExp(`aria-label="${wordmark}"`));
-    assert.ok(mediaSection.includes(`../../logos/${asset}`), `missing original logo ${asset}`);
+    assert.ok(mediaSection.includes(asset.startsWith('/') ? asset : `../../logos/${asset}`), `missing original logo ${asset}`);
   }
   assert.doesNotMatch(mediaSection, /Meta Badged Marketing Partner/);
   assert.doesNotMatch(mediaSection, /appsilon\.png|앱실론코퍼레이션/);
   assert.doesNotMatch(html, /id="operator"/);
   assert.doesNotMatch(mediaSection, /text-logo/);
-  const normalizedAssets = ['meta', 'google', 'tiktok', 'naver', 'kakao', 'danggeun', 'x', 'pinterest', 'youtube', 'line', 'amazon', 'yahoo', 'kt-townboard', 'focus-media', 'unity-ads', 'mediameet'];
+  const normalizedAssets = ['meta', 'google', 'tiktok', 'naver', 'kakao', 'danggeun', 'pinterest', 'line', 'amazon', 'yahoo', 'kt-townboard', 'focus-media', 'unity-ads', 'mediameet'];
   for (const asset of normalizedAssets) {
     assert.ok(mediaSection.includes(`../../logos/media-cutout-v1/${asset}.png`), `missing normalized asset ${asset}`);
   }
-  assert.ok(mediaSection.includes('../../logos/toss-user-cutout-v1.png'), 'missing user-supplied transparent Toss wordmark');
+  assert.ok(mediaSection.includes('/logos/supplied-v8/toss-ads.png'), 'missing user-supplied transparent Toss wordmark');
   assert.doesNotMatch(mediaSection, /class="(?:compact|tall)"|line\.jpg/);
   assert.match(html, /\.media-logo-grid\{[^}]*grid-template-columns:repeat\(4,1fr\)/);
   assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.media-logo-grid\{grid-template-columns:repeat\(3,1fr\)/);
@@ -538,7 +539,7 @@ test('Meta landing keeps the marquee motion contract with scoped versioned artwo
   assert.equal((mediaSection.match(/class="media-marquee-loop"/g) || []).length, 2);
   assert.equal((mediaSection.match(/class="media-marquee-cell"/g) || []).length, 16);
   assert.equal((mediaSection.match(/class="media-marquee-lockup"/g) || []).length, 4);
-  for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg'], ['toss', 'png'], ['youtube', 'png'], ['linkedin', 'png']]) {
+  for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg']]) {
     assert.ok(mediaSection.includes(`/lp/meta/assets/media-slider-v2/${brand}-tight-v2.${extension}`), `missing scoped marquee asset ${brand}`);
   }
   assert.match(html, /@keyframes mediaMarqueeSlide/);
@@ -546,15 +547,12 @@ test('Meta landing keeps the marquee motion contract with scoped versioned artwo
   assert.match(html, /prefers-reduced-motion:reduce[\s\S]*?\.media-marquee-track\{animation:none\}/);
 });
 
-test('Meta media sliders use eight alpha-tight versioned lockups with glyph-height spacing', async () => {
+test('Meta media sliders retain unaffected alpha-tight artwork and marquee structure', async () => {
   const expected = new Map([
     ['meta', [600, 121]],
     ['google', [600, 200]],
     ['tiktok', [600, 175]],
     ['naver', [600, 115]],
-    ['toss', [770, 242]],
-    ['youtube', [512, 114]],
-    ['linkedin', [289, 77]],
   ]);
   for (const [brand, [expectedWidth, expectedHeight]] of expected) {
     const asset = `${brand}-tight-v2.png`;
