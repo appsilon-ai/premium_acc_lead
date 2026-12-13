@@ -10,7 +10,7 @@ const leadStatusApi = await readFile(new URL('../api/lead-status.js', import.met
 const gtmConfig = JSON.parse(await readFile(new URL('../gtm-import.json', import.meta.url), 'utf8'));
 
 test('social metadata stays cache-versioned while the promotional homepage banner is removed', () => {
-  const socialAssetUrl = 'https://partneragency.net/lp/meta/assets/social/og-2027-second-close.jpg?v=20261204-2027';
+  const socialAssetUrl = 'https://partneragency.net/lp/meta/assets/social/og-2027-second-close-supplied-v11.png?v=20261213-logos';
   assert.match(html, /property="og:title" content="2027 매체비 절감 \+ 보너스프로그램 2차 마감"/);
   assert.equal((html.match(new RegExp(socialAssetUrl.replaceAll('/', '\\\/').replace('?', '\\?'), 'g')) || []).length, 3);
   assert.match(html, /property="og:image:width" content="1200"/);
@@ -187,8 +187,8 @@ test('folder benefits and supported-media marquee keep the visual contract', () 
   assert.equal((html.match(/class="hero-media-cell"/g) || []).length, 16);
   assert.equal((html.match(/class="hero-media-loop"/g) || []).length, 2);
   assert.equal((html.match(/class="hero-media-lockup"/g) || []).length, 4);
-  assert.equal((html.match(/<span>YouTube<\/span>/g) || []).length, 2);
-  assert.equal((html.match(/<span>LinkedIn Ads<\/span>/g) || []).length, 2);
+  assert.equal((html.match(/<span>YouTube<\/span>/g) || []).length, 0);
+  assert.equal((html.match(/<span>LinkedIn Ads<\/span>/g) || []).length, 0);
   assert.match(html, /\.hero-media-cell\[data-brand="meta"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
   assert.match(html, /\.hero-media-cell\[data-brand="tiktok"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
   assert.match(html, /\.hero-media-cell\[data-brand="toss"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);

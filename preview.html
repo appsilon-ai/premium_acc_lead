@@ -1494,6 +1494,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .sticky-mobile .btn{width:100%}
   @media (max-width:700px){.sticky-mobile{display:block}body{padding-bottom:80px}}
 </style>
+<style id="supplied-platform-logos-v8">
+    /* Versioned user artwork; full bounding-box heights, never width-shrunk. */
+    .media-logo-tile:has(img[data-supplied-logo])::after{white-space:normal;width:max-content;max-width:100%;box-sizing:border-box;text-align:center}
+    @media(max-width:380px){.media-logo-tile:has(img[data-supplied-logo="toss-ads"]){grid-column:span 2}}
+    img[data-supplied-logo]{width:auto!important;height:24px!important;max-width:none!important;max-height:none!important;object-fit:contain;transform:none!important;flex-shrink:0;filter:none!important;opacity:1!important}
+    .supplied-x-pair{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+    .hero-media-cell img[data-supplied-logo],.media-marquee-cell img[data-supplied-logo]{height:18px!important}
+    .hero-media-cell:has(img[data-supplied-logo]),.media-marquee-cell:has(img[data-supplied-logo]){width:max-content!important;flex:0 0 auto}
+    .hero-media-lockup:has(img[data-supplied-logo]),.media-marquee-lockup:has(img[data-supplied-logo]),.media-brand-lockup:has(img[data-supplied-logo]){display:contents}
+    .hero-media-cell img[data-supplied-logo],.media-marquee-cell img[data-supplied-logo]{filter:grayscale(1) invert(1)!important}
+    .media-marquee-transparent .media-marquee-cell img[data-supplied-logo]{filter:none!important}
+    .media-logo:has(.supplied-x-pair){grid-column:span 2}.media-logo-tile:has(.supplied-x-pair){grid-column:span 2}
+    .media-detail .media-logo-wrap:has(.supplied-x-pair){height:auto;min-height:40px;flex-wrap:wrap}
+    .media-detail .supplied-x-pair{flex-basis:100%;justify-content:flex-start}
+    @media(min-width:901px) and (max-width:1023px){.media-logo-tile:has(img[data-supplied-logo="toss-ads"]){grid-column:span 2}}
+    @media(min-width:641px) and (max-width:760px){.media-connection-card:has(img[data-supplied-logo]){grid-template-columns:140px minmax(0,1fr) 82px}}
+    @media(max-width:640px){.media-connection-card:has(img[data-supplied-logo]){grid-template-columns:104px minmax(0,1fr) 82px}}
+    .media-connection-logo img[data-supplied-logo]{height:20px!important}
+    @media(max-width:1023px){img[data-supplied-logo]{height:20px!important}}
+    @media(max-width:640px){img[data-supplied-logo]{height:18px!important}.media-connection-logo img[data-supplied-logo]{height:14px!important}.supplied-x-pair{gap:3px}}
+  </style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -2231,21 +2252,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="media-logos-grid">
       <a class="media-logo-tile" href="#m-meta" data-name="Meta · Facebook · Instagram"><img src="logos/meta.svg" alt="Meta" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-google" data-name="Google Ads · 검색·GDN"><img src="logos/google.svg" alt="Google" loading="lazy" /></a>
-      <a class="media-logo-tile" href="#m-google" data-name="YouTube · 동영상 광고"><img src="logos/youtube.svg" alt="YouTube" class="lg" loading="lazy" /></a>
+      <a class="media-logo-tile" href="#m-google" data-name="YouTube · 동영상 광고"><img data-supplied-logo="youtube" src="/logos/supplied-v8/youtube.png" alt="YouTube" class="lg" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-tiktok" data-name="TikTok For Business"><img src="logos/tiktok.svg" alt="TikTok" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-pinterest" data-name="Pinterest Partners"><img src="logos/pinterest.png" alt="Pinterest" loading="lazy" /></a>
-      <a class="media-logo-tile" href="#m-pinterest" data-name="X (Twitter) Advertising"><img src="logos/x.svg" alt="X" class="sm" loading="lazy" /></a>
+      <a class="media-logo-tile" href="#m-pinterest" data-name="X (Twitter) Advertising"><span class="supplied-x-pair" role="img" aria-label="X Ads + Twitter Ads"><img data-supplied-logo="x-ads" src="/logos/supplied-v8/x-ads.png" alt="" class="sm" loading="lazy" /><img data-supplied-logo="twitter-ads" src="/logos/supplied-v8/twitter-ads.png" alt="" /></span></a>
       <a class="media-logo-tile" href="#m-naver" data-name="NAVER · 검색·GFA·브랜드검색"><img src="logos/naver.svg" alt="NAVER" class="lg" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-kakao" data-name="Kakao · 모먼트·비즈보드"><img src="logos/kakao.svg" alt="Kakao" class="lg" loading="lazy" /></a>
-      <a class="media-logo-tile" href="#m-global" data-name="Snapchat Ads"><img src="logos/snapchat.svg" alt="Snapchat" class="lg" loading="lazy" /></a>
-      <a class="media-logo-tile" href="#m-global" data-name="LinkedIn Ads"><img src="logos/linkedin.svg" alt="LinkedIn" class="lg" loading="lazy" /></a>
+      <a class="media-logo-tile" href="#m-global" data-name="Snapchat Ads"><img data-supplied-logo="snapchat" src="/logos/supplied-v8/snapchat.png" alt="Snapchat" class="lg" loading="lazy" /></a>
+      <a class="media-logo-tile" href="#m-global" data-name="LinkedIn Ads"><img data-supplied-logo="linkedin" src="/logos/supplied-v8/linkedin.png" alt="LinkedIn" class="lg" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-global" data-name="LINE Ads Platform"><img src="logos/line.svg" alt="LINE" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-global" data-name="Yahoo! DSP"><span class="text-logo yahoo">Yahoo!</span></a>
-      <a class="media-logo-tile" href="#m-global" data-name="Reddit Ads"><img src="logos/reddit.svg" alt="Reddit" loading="lazy" /></a>
+      <a class="media-logo-tile" href="#m-global" data-name="Reddit Ads"><img data-supplied-logo="reddit" src="/logos/supplied-v8/reddit.png" alt="Reddit" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-global" data-name="Amazon Ads"><img src="logos/amazon.svg" alt="Amazon Ads" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-global" data-name="Apple Search Ads"><img src="logos/apple.svg" alt="Apple Search Ads" class="lg" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-global" data-name="Unity Ads"><img src="logos/unity-ads.svg" alt="Unity Ads" loading="lazy" /></a>
-      <a class="media-logo-tile" href="#m-domestic" data-name="토스 광고"><img src="logos/toss-ads.svg" alt="toss ads" loading="lazy" /></a>
+      <a class="media-logo-tile" href="#m-domestic" data-name="토스 광고"><img data-supplied-logo="toss-ads" src="/logos/supplied-v8/toss-ads.png" alt="toss ads" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-domestic" data-name="KT · 타운보드 광고"><img src="logos/kt-townboard.svg" alt="kt is TOWN BOARD" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-domestic" data-name="포커스미디어 · 엘리베이터 광고"><img src="logos/focus-media.svg" alt="포커스미디어" loading="lazy" /></a>
       <a class="media-logo-tile" href="#m-domestic" data-name="GS MediaMeet · 옥외 매체"><img src="logos/mediameet.svg" alt="MEDIAMEET (GS 넷비전 × iMP)" loading="lazy" /></a>
@@ -2287,7 +2308,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="media-logo-wrap">
           <img class="media-logo pinterest" src="logos/pinterest.png" alt="Pinterest" loading="lazy" />
           <span style="color:var(--ink-3);font-size:14px;font-weight:300">·</span>
-          <img class="media-logo x-logo" src="logos/x.svg" alt="X" loading="lazy" />
+          <span class="supplied-x-pair" role="img" aria-label="X Ads + Twitter Ads"><img data-supplied-logo="x-ads" class="media-logo x-logo" src="/logos/supplied-v8/x-ads.png" alt="" loading="lazy" /><img data-supplied-logo="twitter-ads" src="/logos/supplied-v8/twitter-ads.png" alt="" /></span>
         </div>
         <div class="m-sub">Twitter 포함</div>
         <ul class="m-perks">
