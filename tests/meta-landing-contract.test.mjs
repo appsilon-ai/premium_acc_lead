@@ -721,7 +721,7 @@ test('Meta landing uses one unified reference-style media connection card system
   }
   assert.match(benefitSection, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
   assert.match(benefitSection, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 조건부 더블\+\+ 리워드<\/strong><small>상세 리워드율과 적용 조건은 상담 시 안내합니다\.<\/small><\/article>/);
-  assert.match(benefitSection, /<span>국내매체<\/span><strong>조건부 더블\+\+ 리워드<\/strong><small>상세 리워드율과 적용 조건은 상담 시 안내합니다\.<\/small>/);
+  assert.match(benefitSection, /<span>국내매체<\/span><strong>매체 캐시백 \+ 프로모션 보너스<\/strong><small>상세 캐시백·보너스 조건은 상담 시 안내합니다\.<\/small>/);
   assert.doesNotMatch(benefitSection, /리워드 최대 2\.7%|리워드 5\.5~9\.5%|매체 (?:보너스|리베이트|할인).*?\d+(?:\.\d+)?%|보너스 최대 50%/);
   assert.doesNotMatch(benefitSection, /해외카드 결제 수수료 0원 \+ 리워드는 계약 시기 및 조건에 따라 달라집니다\.|LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다\./);
   assert.doesNotMatch(descriptions.join('\n'), /국내 [123]위|계약 별표 2·3 확인/);
@@ -885,7 +885,7 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
     assert.match(page, /원화결제\(DCC\)가 적용될 때 비용이 늘어나는 시뮬레이션입니다\. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
     assert.match(page, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
     assert.match(page, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 조건부 더블\+\+ 리워드<\/strong><small>상세 리워드율과 적용 조건은 상담 시 안내합니다\.<\/small><\/article>/);
-    assert.match(page, /<span>국내매체<\/span><strong>조건부 더블\+\+ 리워드<\/strong><small>상세 리워드율과 적용 조건은 상담 시 안내합니다\.<\/small><\/article>/);
+    assert.match(page, /<span>국내매체<\/span><strong>매체 캐시백 \+ 프로모션 보너스<\/strong><small>상세 캐시백·보너스 조건은 상담 시 안내합니다\.<\/small><\/article>/);
     assert.match(page, /계정 사용료 약 5%/);
     assert.doesNotMatch(page, /인보이스 정산·광고 리워드, 대행사 보너스 제외/);
     assert.doesNotMatch(page, /계약 별표 2·3 확인|실제 고객사 Meta 광고비 카드결제내역을 분석한 예시입니다/);
