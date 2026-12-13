@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
   <script src="/assets/meta-experiment.js?v=20261214-2"></script>
+  <link rel="stylesheet" href="/assets/two-step-lead-controls.css?v=20261214-5">
+  <script type="module" src="/assets/two-step-lead-controls.js?v=20261214-5"></script>
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PBCDZL6G');</script>
   <script>document.documentElement.classList.add('js')</script>
   <meta charset="utf-8">
@@ -593,23 +595,26 @@
       button.disabled=true;button.textContent='전송 중입니다';status.className='form-status';status.textContent='';track('form_submit_attempt');
       const fd=new FormData(form);
       const mediaSelections=window.getMediaSelections?window.getMediaSelections():[];
+      const requestedMedia=window.twoStepLeadControls?.requestedMedia()||[];
       const submissionKey=form.dataset.submissionKey||conversionId();
       form.dataset.submissionKey=submissionKey;
       const metaIds=metaBrowserIdentifiers();
       const metaEventId='lead:'+submissionKey;
       const primaryMedia=String(fd.get('primaryMedia')||'Meta').trim();
-      const mediaAliases={'Google Ads':'Google','X (구 Twitter)':'X','LinkedIn Ads':'LinkedIn','Toss Ads':'Toss'};
-      const services=[...new Set([primaryMedia,...mediaSelections.map(item=>mediaAliases[item.media]||item.media)])];
+      const requestedServices=requestedMedia.length?requestedMedia:[primaryMedia];
+      const services=[...new Set([...requestedServices,...mediaSelections.map(item=>window.twoStepLeadControls?.normalizeMediaName(item.media)||item.media)])];
+      const urlResult=window.twoStepLeadControls?.normalizeUrl(fd.get('url'));
+      const advertiserUrl=urlResult?.ok?urlResult.value:String(fd.get('url')||'').trim();
       const payload={
         company:String(fd.get('company')||'').trim(),name:String(fd.get('name')||'').trim(),email:String(fd.get('email')||'').trim(),phone:String(fd.get('phone')||'').trim(),budget:String(fd.get('budget')||''),industry:String(fd.get('industry')||''),
-        services,serviceType:['계정 임대만'],payment:['카드 해외 결제'],urls:[String(fd.get('url')||'').trim()],url:String(fd.get('url')||'').trim(),issue:'광고비 신용카드 결제 수수료 과다 지출',
-        notes:'Meta 전용 랜딩 /lp/meta 유입\n실험 배정: '+(window.metaLandingExperiment?.variant||'none')+'\n레이아웃: legacy_flow_v1\n폼: two_step_v1\n주 이용 매체: '+primaryMedia+'\n해당 매체 월 광고비(만원): '+String(fd.get('budget')||'')+(mediaSelections.length?'\n희망 매체 및 월 사용금액(만원): '+mediaSelections.map(item=>item.media+' '+formatter.format(item.monthlyBudgetManwon)+'만원').join(', '):''),selectedMedia:mediaSelections,
+        landingForm:'two_step_media_v2',services,serviceType:['계정 임대만'],payment:['카드 해외 결제'],urls:[advertiserUrl],url:advertiserUrl,issue:'광고비 신용카드 결제 수수료 과다 지출',
+        notes:'Meta 전용 랜딩 /lp/meta 유입\n실험 배정: '+(window.metaLandingExperiment?.variant||'none')+'\n레이아웃: legacy_flow_v1\n폼: two_step_media_v2\n신청 매체: '+services.join(', ')+'\n기준 매체(최초 선택): '+primaryMedia+'\n전체 월 광고비(만원): '+String(fd.get('budget')||'')+(mediaSelections.length?'\n희망 매체 및 월 사용금액(만원): '+mediaSelections.map(item=>item.media+' '+formatter.format(item.monthlyBudgetManwon)+'만원').join(', '):''),selectedMedia:mediaSelections,
         submissionKey,submittedAt:new Date().toISOString(),pageUrl:location.href,source:document.referrer||'direct',utm:location.search,metaEventId,fbp:metaIds.fbp,fbc:metaIds.fbc,
       };
       try{
         const response=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
         if(!response.ok)throw new Error('Network '+response.status);const result=await response.json().catch(()=>({}));
-        form.reset();primaryMediaInput?.removeAttribute('data-user-edited');exactBudgetInput.removeAttribute('data-user-edited');if(window.clearMediaSelections)window.clearMediaSelections();status.className='form-status is-success';status.textContent=result.restricted===true?'상담 신청이 완료되었습니다. 검토 후 이메일로 안내드립니다.':receiptCopy(result.receipt);button.textContent='접수 완료';if(result.restricted!==true&&result.receipt&&['pending','sending'].includes(result.receipt.status))watchReceiptStatus(submissionKey,status);
+        form.reset();window.twoStepLeadControls?.reset();primaryMediaInput?.removeAttribute('data-user-edited');exactBudgetInput.removeAttribute('data-user-edited');if(window.clearMediaSelections)window.clearMediaSelections();status.className='form-status is-success';status.textContent=result.restricted===true?'상담 신청이 완료되었습니다. 검토 후 이메일로 안내드립니다.':receiptCopy(result.receipt);button.textContent='접수 완료';if(result.restricted!==true&&result.receipt&&['pending','sending'].includes(result.receipt.status))watchReceiptStatus(submissionKey,status);
         const budgetManwon=Number(payload.budget);const budgetTier=budgetManwon>=10000?'over1e':budgetManwon>=5000?'5k-1e':budgetManwon>=1000?'1k-5k':'under1k';const leadValue=budgetManwon>=10000?1000:budgetManwon>=5000?200:budgetManwon>=1000?50:10;
         track('form_submit_success',{budget_tier:budgetTier,budget_manwon:budgetManwon,industry:payload.industry,primary_media:primaryMedia,value:leadValue,currency:'KRW',event_id:payload.metaEventId});
       }catch(error){button.disabled=false;button.textContent='예상 절감액 받아보기';status.className='form-status is-error';status.textContent='전송에 실패했습니다. 잠시 후 다시 시도해주세요.';track('form_submit_error',{error:String(error.message||error).slice(0,100)})}
@@ -640,7 +645,7 @@
       function openRequest(media){activeMedia=media;requestName.textContent=media;budgetInput.value=selectedMedia.get(media)||'';budgetError.textContent='';dialog.showModal();setTimeout(()=>budgetInput.focus(),50)}
       requestButtons.forEach(button=>button.addEventListener('click',()=>openRequest(button.dataset.media)));
       requestForm.addEventListener('submit',event=>{event.preventDefault();const value=Math.round(Number(budgetInput.value));if(!Number.isFinite(value)||value<1){budgetError.textContent='월 사용금액을 1만원 이상 입력해주세요.';budgetInput.focus();return}selectedMedia.set(activeMedia,value);persistSelections();updateSelectionUI();dialog.close();track('media_request_saved',{media:activeMedia,monthly_budget_manwon:value})});
-      function syncLeadFormSelection(media,value){const aliases={'Google Ads':'Google','X (구 Twitter)':'X','LinkedIn Ads':'LinkedIn','Toss Ads':'Toss'};const primary=document.getElementById('primary-media');const leadBudget=document.getElementById('budget');const mapped=aliases[media]||media;if(primary&&primary.dataset.userEdited!=='1')primary.value=[...primary.options].some(option=>option.value===mapped)?mapped:'기타';if(leadBudget&&leadBudget.dataset.userEdited!=='1')leadBudget.value=String(value);syncBudgetValidity()}
+      function syncLeadFormSelection(media,value){const primary=document.getElementById('primary-media');const leadBudget=document.getElementById('budget');window.twoStepLeadControls?.selectMedia(media,{setPrimary:primary?.dataset.userEdited!=='1'});const mapped=window.twoStepLeadControls?.normalizeMediaName(media)||media;if(primary&&primary.dataset.userEdited!=='1'&&[...primary.options].some(option=>option.value===mapped))primary.value=mapped;if(leadBudget&&leadBudget.dataset.userEdited!=='1')leadBudget.value=String(value);syncBudgetValidity()}
       requestForm.addEventListener('submit',()=>{const value=Math.round(Number(budgetInput.value));if(!Number.isFinite(value)||value<1)return;syncLeadFormSelection(activeMedia,value)});
       dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());dialog.querySelector('.dialog-cancel').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
       selectionList.addEventListener('click',event=>{const button=event.target.closest('[data-remove-media]');if(!button)return;selectedMedia.delete(button.dataset.removeMedia);persistSelections();updateSelectionUI();track('media_request_removed',{media:button.dataset.removeMedia})});

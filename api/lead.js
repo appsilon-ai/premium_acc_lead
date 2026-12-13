@@ -23,6 +23,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import crypto from 'node:crypto';
+import {
+  normalizeAdvertiserUrls,
+  normalizeServiceValues,
+  restrictedAdvertiserSearchText,
+} from '../lib/lead-input.js';
 
 // ── 제한 업종 키워드 (Wix Velo 로직 그대로 이전) ─────────────
 const RESTRICTED_KEYWORDS = [
@@ -379,17 +384,32 @@ export default async function handler(req, res) {
     const rawUrls = Array.isArray(body.urls) && body.urls.length > 0
       ? body.urls
       : (body.url ? String(body.url).split(/\s*\|\s*/) : []);
-    const urls = rawUrls.map(u => String(u).trim().toLowerCase()).filter(Boolean).slice(0, 5);
+    const isTwoStepMediaForm = body.landingForm === 'two_step_media_v2';
+    const normalizedUrls = isTwoStepMediaForm
+      ? normalizeAdvertiserUrls(rawUrls)
+      : { ok: true, value: rawUrls.map(u => String(u).trim().toLowerCase()).filter(Boolean).slice(0, 5) };
+    if (!normalizedUrls.ok) {
+      const error = normalizedUrls.error === 'missing'
+        ? 'missing field: urls'
+        : (normalizedUrls.error === 'generic' || normalizedUrls.error === 'placeholder'
+            ? 'generic advertiser url'
+            : 'invalid advertiser url');
+      return res.status(400).json({ error });
+    }
+    const urls = normalizedUrls.value;
     if (urls.length === 0) {
       return res.status(400).json({ error: 'missing field: urls' });
     }
+    const services = normalizeServiceValues(body.services);
+    if (isTwoStepMediaForm && services.length === 0) {
+      return res.status(400).json({ error: 'missing field: services' });
+    }
 
     const restrictedMatches = [];
-    for (const u of urls) {
-      for (const kw of RESTRICTED_KEYWORDS) {
-        if (u.includes(kw.toLowerCase())) {
-          restrictedMatches.push({ url: u, keyword: kw });
-        }
+    const restrictedSearchText = restrictedAdvertiserSearchText(rawUrls);
+    for (const kw of RESTRICTED_KEYWORDS) {
+      if (restrictedSearchText.includes(kw.toLowerCase())) {
+        restrictedMatches.push({ url: urls[0], keyword: kw });
       }
     }
     const isRestricted = restrictedMatches.length > 0;
@@ -415,7 +435,7 @@ export default async function handler(req, res) {
       // Q8/Q9 복수선택 → 배열을 ", "로 join해서 저장 (Supabase 컬럼이 text)
       service_type:       (Array.isArray(body.serviceType) ? body.serviceType.join(', ') : (body.serviceType || '')).slice(0, 500),
       payment:            (Array.isArray(body.payment)     ? body.payment.join(', ')     : (body.payment || '')).slice(0, 500),
-      services:           Array.isArray(body.services) ? body.services : [],
+      services,
       issue:              (body.issue || '').slice(0, 200),
       notes:              (body.notes || '').slice(0, 2000),
       source:             (body.source || 'direct').slice(0, 500),
