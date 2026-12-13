@@ -1,0 +1,27 @@
+(()=>{
+function mount(){
+ const api=globalThis.PartnerRewardPolicy;if(!api)return;
+ document.querySelectorAll('[data-reward-calculator]').forEach(root=>{
+  root.innerHTML='<h2 class="reward-heading">매체별 결제 비용과 리워드 계산</h2><label class="reward-field">광고 매체<select name="rewardMedia" aria-label="계산할 광고 매체"></select></label><label class="reward-field">월 평균 광고비 (원)<input name="monthlySpend" type="number" min="0" step="10000" value="50000000" inputmode="numeric"></label><label class="reward-check"><input name="invoiceTransition" type="checkbox" checked> 해외 카드 결제에서 파트너 인보이스로 전환</label><div class="reward-result"><span>결제 비용 절감 예시 (연)</span><strong data-fee-result></strong></div><p class="reward-note">보수적인 5% 기준 계산입니다. 국내 매체 또는 기존 카드 결제 유지 시 적용하지 않습니다.</p><details class="reward-basis"><summary>리워드 정산 기준 입력</summary><label class="reward-field"><span data-period-label>정산기간 유효 광고 실적</span><input name="qualifiedSpend" type="number" min="0" step="0.01" placeholder="정산 통화 기준 금액" inputmode="decimal"></label><p class="reward-note" data-policy-basis></p><p class="reward-note">VAT·환불·취소·무효 트래픽·무상 크레딧/보너스·불인정 집행액은 제외합니다. 원화 예산을 임의 환율로 환산하지 않습니다.</p></details><div class="reward-result"><span>고객사 지급·적립 리워드 예상</span><strong data-reward-result>기준 확인 필요</strong></div><p class="reward-note" data-reward-status></p><p class="reward-note">광고비만으로 지급 자격이 확정되지 않습니다. 적용 계정·계약 기간·매체 실제 지급액을 확인하며 미납·유보·상계 조건이 적용될 수 있습니다. Meta 일반형은 월 충전 USD 15,000 미만 USD 150, 이상 충전액 1%; 관리형은 5% (일반형과 중복 없음). 최초 세팅 국내 70만원/해외 USD 500, 원격 국내 100만원/해외 USD 1,000, VAT 별도. 비Meta 일반형 이용료 없음·관리형 별도 합의. 이용료·세팅비·VAT·환율 비용은 별도이고, 위 두 금액은 순혜택으로 합산하지 않습니다.</p><a class="hero-card-cta calc-grab" href="#apply">이 매체로 진단받기 →</a>';
+  const media=root.querySelector('[name="rewardMedia"]'),monthly=root.querySelector('[name="monthlySpend"]'),invoice=root.querySelector('[name="invoiceTransition"]'),qualified=root.querySelector('[name="qualifiedSpend"]');
+  Object.values(api.policies).forEach(policy=>{const option=document.createElement('option');option.value=policy.id;option.textContent=policy.name;media.append(option)});
+  const quick=document.createElement('div');quick.className='quick-budgets';[[30000000,'3,000만 원'],[50000000,'5,000만 원'],[100000000,'1억 원'],[300000000,'3억 원']].forEach(([amount,label])=>{const button=document.createElement('button');button.type='button';button.className='chip';button.textContent=label;button.addEventListener('click',()=>{monthly.value=amount;render()});quick.append(button)});monthly.closest('label').after(quick);
+  const money=(amount,currency)=>new Intl.NumberFormat('ko-KR',{style:'currency',currency,maximumFractionDigits:currency==='KRW'?0:2}).format(amount);
+  function render(){
+   const p=api.policies[media.value];invoice.disabled=p.region!=='overseas';
+   const fee=api.feeSavings({media:media.value,monthlySpendKrw:monthly.value===''?NaN:Number(monthly.value),invoiceTransition:invoice.checked});
+   root.querySelector('[data-fee-result]').textContent=fee.amount===null?'해당 없음':money(fee.amount,'KRW');
+   root.querySelector('[data-period-label]').textContent='정산기간 유효 광고 실적'+(p.currency?' ('+p.currency+')':'');
+   root.querySelector('[data-policy-basis]').textContent=p.status==='verified'?'정산기간: '+p.periodMonths+'개월 · '+p.currency+' · '+p.scope+' · 기간 전체 실적에 해당 구간율 단일 적용 · 근거: '+p.source:'이 매체의 고객 지급 요율·통화·정산기간은 계약 확인이 필요합니다.';
+   qualified.disabled=p.status!=='verified';
+   const result=api.calculate({media:media.value,qualifiedSpend:qualified.value===''?NaN:Number(qualified.value),currency:p.currency,periodMonths:p.periodMonths});
+   root.querySelector('[data-reward-result]').textContent=result.amount===null?(p.status==='verified'?'실적을 입력해 주세요':'계약 확인 필요'):money(result.amount,result.currency);
+   root.querySelector('[data-reward-status]').textContent=result.amount===null?'확인되지 않은 요율은 0원 또는 최대 요율로 계산하지 않습니다.':p.periodMonths+'개월 실적 × '+(result.rate*100).toLocaleString('ko-KR',{maximumFractionDigits:3})+'% 조건부 예상치 · 실제 지급액은 검토 후 확정됩니다.';
+  }
+  media.addEventListener('change',()=>{qualified.value='';render()});monthly.addEventListener('input',render);invoice.addEventListener('change',render);qualified.addEventListener('input',render);
+  root.querySelector('a').addEventListener('click',()=>{const p=api.policies[media.value];window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'calculator_diagnosis_click',media:p.name});if(window.selectCalculatorMedia)window.selectCalculatorMedia(p.name,Number(monthly.value));else{const form=document.querySelector('form.lead');if(!form)return;const serviceName=({google:'Google',x:'X'})[p.id]||p.name;let input=[...form.querySelectorAll('input[name="service"]')].find(i=>i.value===serviceName);if(!input){const label=document.createElement('label');label.className='form-chip';input=document.createElement('input');input.type='checkbox';input.name='service';input.value=serviceName;label.append(input,document.createTextNode(p.name));form.querySelector('.form-chips')?.append(label)}input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}));const budget=form.elements.namedItem('budget');if(budget&&!budget.value&&monthly.value!==''){budget.value=Math.round(Number(monthly.value)/10000);budget.dispatchEvent(new Event('input',{bubbles:true}))}}});
+  root.addEventListener('change',()=>{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'calculator_used',media:api.policies[media.value].name})});render();
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();

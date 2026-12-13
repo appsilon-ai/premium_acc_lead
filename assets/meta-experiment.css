@@ -44,3 +44,13 @@ html.meta-bonus .bonus-form-field .consent-note,html.meta-bonus .bonus-form-fiel
 @media(max-width:760px){.testimonial-grid{grid-template-columns:1fr;gap:10px}.testimonial-section{padding-block:38px}.testimonial-section .section-head p.testimonial-intro{margin-top:6px;font-size:12px;font-weight:400;line-height:1.6}.testimonial-card{padding:18px 17px 16px}.testimonial-card blockquote{margin:14px 0 16px;font-size:13px;line-height:1.65}.testimonial-benefit{gap:10px;padding-bottom:11px}.testimonial-benefit h3{font-size:13px}.testimonial-metric{font-size:14px}.testimonial-avatar{width:40px;height:40px;flex-basis:40px}.testimonial-proof{max-width:100%}}
 @media(max-width:640px){.media-benefit-summary{grid-template-columns:1fr;gap:8px}.media-benefit-summary article{padding:14px 15px}.media-benefit-summary strong{font-size:15px}.hero-cta-row{display:none}.hero-subtitle{font-size:15px}.hero-savings-total{align-items:flex-start;flex-direction:column}.hero-savings-total strong{font-size:clamp(27px,9vw,42px)}.receipt-stage-head h2{font-size:clamp(18px,5.7vw,22px)!important;line-height:1.3!important;white-space:normal}.receipt-stage-head h2 em{white-space:nowrap}.testimonial-section .section-head h2{font-size:24px;line-height:1.28}}
 @media(max-width:640px){html.meta-bonus .bonus-form-step{min-height:0}html.meta-bonus .bonus-form-fields{grid-template-columns:1fr;gap:10px}html.meta-bonus .bonus-form-field:last-child:nth-child(odd){grid-column:auto}html.meta-bonus .bonus-field-label{font-size:12px}}
+
+/* Follow-up applies only to the bonus variant; preserve control and hero logo sizing. */
+html.meta-bonus .hero-subtitle a{color:inherit;text-underline-offset:6px}
+html.meta-bonus .hero-calculator-heading{margin:0 0 18px;font-size:17px;color:#fff}
+html.meta-bonus .result-conditions,html.meta-bonus .result-disclaimer{font-size:12px;color:#dbeafe}
+html.meta-bonus .proof span{font-size:12px;color:#dbeafe}
+html.meta-bonus .comparison-notes{padding-left:20px;margin:18px 0 0;color:#334155;font-size:13px;line-height:1.8}
+html.meta-bonus .comparison-row>*{white-space:normal}
+@media(min-width:601px){html.meta-bonus .hero-cta-row{display:flex}}
+@media(max-width:600px){html.meta-bonus .hero-cta-row{display:none}}

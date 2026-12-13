@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createProgressiveHandler,validateContact,validateEnrichment} from '../api/lead-progressive.js';
+const contact={name:'QA fixture',email:'fixture@example.test',phone:'01000000000',budget:'1500',consent:true,intakeStage:'contact',pageUrl:'https://partneragency.net/lp/metabonus',submissionKey:'test-submission-key-0001',updateCapability:'a'.repeat(64),selectedMedia:[{media:'TikTok',monthlyBudgetManwon:1500}],services:['TikTok'],utm:'?utm_source=test'};
+function fixture(){
+ const rows=new Map(),calls=[],emails=[];
+ const db={from(){let op='select',value,filters=[];const q={select(){return q},eq(k,v){filters.push([k,v]);return q},insert(v){op='insert';value=v;return q},update(v){op='update';value=v;return q},maybeSingle(){return q},then(resolve,reject){try{let result;if(op==='insert'){if(rows.has(value.submission_key))result={error:{code:'23505'}};else{rows.set(value.submission_key,{...structuredClone(value),state:'processing',screening_status:'pending',updated_at:new Date().toISOString(),expires_at:new Date(Date.now()+86400000).toISOString()});result={error:null}}}else{const matches=[...rows.values()].filter(r=>filters.every(([k,v])=>r[k]===v));if(op==='update'){matches.forEach(r=>Object.assign(r,structuredClone(value)));result={data:matches,error:null}}else result={data:matches[0]||null,error:null}}return Promise.resolve(result).then(resolve,reject)}catch(e){return Promise.reject(e).then(resolve,reject)}}};return q}};
+ const handler=createProgressiveHandler({db,env:{MARKETING_STUDIO_LEAD_URL:'https://studio.test/ingest',MARKETING_STUDIO_LEAD_TOKEN:'test',FROM_EMAIL:'from@example.test',SALES_NOTIFY_EMAIL:'sales@example.test'},mail:{emails:{async send(body,options){emails.push({body,options});return {data:{id:'test'}}}}},request:async(url,options)=>{calls.push({method:options.method,body:JSON.parse(options.body)});return new Response(JSON.stringify({ok:true,id:'same-lead'}),{status:200})}});
+ const invoke=async(body=contact,method='POST')=>{const res={statusCode:200,setHeader(){},status(v){this.statusCode=v;return this},json(v){this.body=v;return this}};await handler({method,headers:{origin:'https://partneragency.net'},body},res);return res};
+ return {rows,calls,emails,invoke};
+}
+test('required business email and consent; optional profile does not block contact capture',()=>{assert.ok(validateContact(contact));assert.equal(validateContact({...contact,email:''}),null);assert.equal(validateContact({...contact,consent:false}),null);assert.equal(validateContact({...contact,budget:'1.5'}),null);assert.deepEqual(validateEnrichment({company:'',industry:'',url:''}),{});assert.equal(validateEnrichment({url:'javascript:alert(1)'}),null)});
+test('contact persists once, replay has no duplicate notifications, capability required to enrich',async()=>{
+ const f=fixture();const first=await f.invoke();assert.equal(first.statusCode,200);assert.equal(f.rows.size,1);assert.equal(f.calls[0].body.company,'');assert.equal(f.calls[0].body.intake_stage,'contact');assert.deepEqual(f.calls[0].body.selectedMedia,contact.selectedMedia);assert.equal(f.emails.length,2);
+ const replay=await f.invoke();assert.equal(replay.body.duplicate,true);assert.equal(f.calls.length,1);assert.equal(f.emails.length,2);
+ const forged=await f.invoke({...contact,updateCapability:'b'.repeat(64),company:'bad'},'PATCH');assert.equal(forged.statusCode,403);assert.equal(f.calls.length,1);
+ const patch=await f.invoke({...contact,company:'Actual company',industry:'B2B',url:'https://example.test',email:'attacker@example.test',studio_id:'other-lead'},'PATCH');assert.equal(patch.statusCode,200);assert.equal(f.calls.length,2);assert.equal(f.calls[1].body.submission_key,contact.submissionKey);assert.equal(f.calls[1].body.email,undefined);assert.equal(f.calls[1].body.studio_id,undefined);assert.equal(f.rows.get(contact.submissionKey).payload.email,contact.email);assert.equal(f.rows.get(contact.submissionKey).payload.utm,contact.utm);assert.equal(f.emails.length,2);
+});
+test('expired capability and mismatched retry contact fail closed',async()=>{const f=fixture();await f.invoke();assert.equal((await f.invoke({...contact,email:'different@example.test'})).statusCode,409);f.rows.get(contact.submissionKey).expires_at=new Date(0).toISOString();assert.equal((await f.invoke({...contact,company:'new'},'PATCH')).statusCode,403)});
+
+test('durable delivery markers suppress old accepted emails and quarantine ambiguous sends after 23h',async()=>{
+ const f=fixture();await f.invoke();const row=f.rows.get(contact.submissionKey);assert.ok(row.deliveries.customer.providerId);assert.ok(row.deliveries.sales.providerId);
+ row.state='retryable';row.updated_at=new Date(0).toISOString();row.deliveries.customer.startedAt=new Date(0).toISOString();row.deliveries.sales.startedAt=new Date(0).toISOString();assert.equal((await f.invoke()).statusCode,200);assert.equal(f.emails.length,2);
+ row.state='retryable';delete row.deliveries.sales.providerId;assert.equal((await f.invoke()).statusCode,503);assert.equal(f.emails.length,2);
+});

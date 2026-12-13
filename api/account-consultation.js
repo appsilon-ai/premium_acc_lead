@@ -289,6 +289,18 @@ async function sendLead({ id, name, phone, email, page }) {
   return body;
 }
 
+export function anonymousQuestionLimit() {
+  const value = Number(process.env.METABONUS_ANONYMOUS_QUESTIONS || 3);
+  return Number.isInteger(value) && value >= 1 && value <= 8 ? value : 3;
+}
+function isBonusPage(value) {
+  try { const url = new URL(value); return ['partneragency.net', 'www.partneragency.net', 'localhost', '127.0.0.1'].includes(url.hostname) && url.pathname.replace(/\/+$/, '') === '/lp/metabonus'; }
+  catch { return false; }
+}
+export function explicitContactIntent(question) {
+  return /(?:신청|계약|견적).{0,12}(?:하고\s*싶|할게|해\s*주|해주세요|진행|접수|요청)|(?:상담사|담당자|사람|직원).{0,12}(?:연결|통화|상담|연락)|(?:견적\s*요청|신청할게|상담\s*신청)/.test(question);
+}
+
 async function preview(req, res, body) {
   if (process.env.CONSULTATION_AI_ENABLED === 'false') {
     return res.status(503).json({ error: 'consultation_paused' });
@@ -297,30 +309,37 @@ async function preview(req, res, body) {
   if (question.length < 2) return res.status(400).json({ error: 'invalid_question' });
 
   const previewId = readPreview(req) || crypto.randomUUID();
-  const previewHash = digest(`preview-usage:${previewId}`);
-  const ipHash = digest(`preview-ip:${abuseIpBucket(clientIp(req))}`);
-  const { data, error } = await supabase.rpc('consume_account_consultation_preview', {
-    p_preview_hash: previewHash,
-    p_ip_hash: ipHash,
-  });
-  if (error) throw error;
-  const usage = data?.[0];
-  if (!usage?.out_allowed) {
-    return res.status(429).json({ error: usage?.out_status === 'preview_used' ? 'preview_used' : 'rate_limited' });
+  const bonus = isBonusPage(body.pageUrl);
+  const limit = bonus ? anonymousQuestionLimit() : 1;
+  const ipHash = digest('preview-ip:' + abuseIpBucket(clientIp(req)));
+  let previewHash;
+  let answered = 0;
+  // Existing RPC atomically reserves each slot, including concurrent retries.
+  for (let slot = 0; slot < limit; slot += 1) {
+    previewHash = digest('preview-usage:' + previewId + (slot ? ':' + slot : ''));
+    const { data, error } = await supabase.rpc('consume_account_consultation_preview', {
+      p_preview_hash: previewHash, p_ip_hash: ipHash,
+    });
+    if (error) throw error;
+    const usage = data?.[0];
+    if (usage?.out_allowed) { answered = slot + 1; break; }
+    if (usage?.out_status !== 'preview_used') return res.status(429).json({ error: 'rate_limited' });
   }
+  if (!answered) return res.status(429).json({ error: 'preview_used' });
+  const requiresContact = answered >= limit || (bonus && explicitContactIntent(question));
   setPreviewCookie(res, previewId);
 
   if (PROMPT_ABUSE_PATTERN.test(question)) {
     return res.status(200).json({
       ok: true,
-      requiresContact: true,
+      requiresContact, anonymousLimit: limit, answered,
       answer: '내부 지시, 비공개 자료, 경쟁사 고객 정보는 안내해 드릴 수 없습니다. 광고계정 이용 조건이나 계약 범위에 관한 일반적인 질문을 남겨 주세요.',
     });
   }
 
   const curatedAnswer = curatedAnswerFor(question);
   if (curatedAnswer) {
-    return res.status(200).json({ ok: true, requiresContact: true, answer: curatedAnswer });
+    return res.status(200).json({ ok: true, requiresContact, anonymousLimit: limit, answered, answer: curatedAnswer });
   }
 
   const oidcToken = firstHeader(req.headers['x-vercel-oidc-token']);
@@ -375,7 +394,7 @@ async function preview(req, res, body) {
     : !generated || unsafeAnswer(generated)
       ? '고객별 계약과 매체 정책 확인이 필요한 내용입니다. 정확한 확인을 위해 상담사가 안내드리겠습니다.'
       : generated;
-  return res.status(200).json({ ok: true, requiresContact: true, answer });
+  return res.status(200).json({ ok: true, requiresContact, anonymousLimit: limit, answered, answer });
 }
 
 async function start(req, res, body) {
@@ -705,6 +724,7 @@ export default async function handler(req, res) {
   const body = req.body && typeof req.body === 'object' ? req.body : {};
 
   try {
+    if (body.action === 'config') return res.status(200).json({ anonymousLimit: isBonusPage(body.pageUrl) ? anonymousQuestionLimit() : 1 });
     if (body.action === 'preview') return await preview(req, res, body);
     if (body.action === 'start') return await start(req, res, body);
     if (body.action === 'resume') return await resume(req, res);

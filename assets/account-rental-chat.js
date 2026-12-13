@@ -8,6 +8,7 @@
     {id:'reward',q:'리워드는 어떻게 정산하나요?'},
     {id:'tax',q:'세금계산서와 회계 처리는 어떻게 되나요?'}
   ];
+  const isBonus=location.pathname.replace(/\/+$/,'')==='/lp/metabonus';
   const history=[];
   let started=false;
   let previewUsed=false;
@@ -65,7 +66,7 @@
   const setBusy=value=>{busy=value;input.disabled=value||handoffOnly;askButton.disabled=value||handoffOnly;quick.querySelectorAll('button').forEach(button=>{button.disabled=value||handoffOnly});askButton.textContent=value?'답변 중':'질문'};
   const enableHandoff=message=>{handoffOnly=true;setBusy(false);input.placeholder='상담 접수가 완료되었습니다';if(message)add(message);track('ai_chat_handoff','human_handoff')};
   const api=async payload=>{
-    const response=await fetch('/api/account-consultation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const response=await fetch('/api/account-consultation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,pageUrl:location.href})});
     const result=await response.json().catch(()=>({}));
     if(!response.ok){const error=new Error(result.error||'request_failed');error.code=result.error;error.status=response.status;throw error}
     return result;
@@ -117,7 +118,7 @@
       await showAnswer(answerText);
       if(started&&result.questionForHistory&&result.questionSignature&&result.answerSignature){history.push({role:'user',content:result.questionForHistory,signature:result.questionSignature},{role:'assistant',content:result.answer||'',signature:result.answerSignature});if(history.length>6)history.splice(0,history.length-6)}
       track(started?'ai_chat_answered':'ai_chat_preview_answered',intent);
-      if(!started){previewUsed=true;add('답변을 더 이어가려면 이름과 전화번호만 입력해 주세요.');showGate();track('ai_chat_gate_shown','after_first_answer');return}
+      if(!started){previewUsed=result.requiresContact!==false;if(previewUsed){add('상담을 이어가려면 이름과 전화번호를 입력해 주세요.');showGate();track('ai_chat_gate_shown','anonymous_limit_or_explicit_intent')}return}
       if(result.handoff&&!result.limitReached&&!handoffNoticeShown){handoffNoticeShown=true;add('고객별 확인이 필요한 내용은 이미 접수된 연락처로 상담사가 안내드리겠습니다.')}
       if(result.limitReached)enableHandoff();
     }catch(error){
@@ -158,5 +159,6 @@
   const syncPageVisibility=()=>document.documentElement.classList.toggle('ar-page-hidden',document.hidden);
   syncPageVisibility();
   document.addEventListener('visibilitychange',syncPageVisibility);
+  if(isBonus){document.querySelector('.ar-chat__subtitle').textContent='연락처 없이 먼저 질문해 보세요.';body.querySelector('.ar-chat__message').textContent='궁금한 내용을 먼저 물어보세요. 상담 신청이나 담당자 연결을 원하시면 말씀해 주세요.';api({action:'config'}).then(result=>{document.querySelector('.ar-chat__subtitle').textContent='최대 '+result.anonymousLimit+'개 질문에 연락처 없이 답변해 드립니다.'}).catch(()=>{})}
   resumeSession();
 })();
