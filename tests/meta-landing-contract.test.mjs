@@ -387,9 +387,10 @@ test('Meta receipt rows and DCC simulation reconcile to their disclosed totals o
   }
 });
 
-test('Meta A/B pages show the same customer-story hierarchy and proof statement', () => {
+test('Meta A/B pages preserve the same customer evidence inside their route-specific structure', () => {
   const testimonialSections = [html, bonusHtml].map(page => page.match(/<section class="snap-section testimonial-section" id="testimonials"[\s\S]*?<\/section>/)?.[0] || '');
-  assert.equal(testimonialSections[0], testimonialSections[1]);
+  const contentOnly = section => section.replace(/^<section[^>]+>/, '');
+  assert.equal(contentOnly(testimonialSections[0]), contentOnly(testimonialSections[1]));
   for (const page of [html, bonusHtml]) assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-3/);
   for (const page of [rootHtml, html, bonusHtml]) assert.doesNotMatch(page, />S광고대행사</);
   for (const section of testimonialSections) {
@@ -603,7 +604,7 @@ test('Meta media sliders retain unaffected alpha-tight artwork and marquee struc
     assert.doesNotMatch(colorHeightStyle, /grayscale|invert\(/);
   }
   for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg']]) {
-    assert.equal((bonusHtml.match(new RegExp(`/lp/metabonus/assets/media-gray-v1/${brand}[.]${extension}`, 'g')) || []).length, 6, `all metabonus marquee instances must use tight gray ${brand} artwork`);
+    assert.equal((bonusHtml.match(new RegExp(`/lp/metabonus/assets/media-gray-v1/${brand}[.]${extension}`, 'g')) || []).length, 4, `the two remaining metabonus marquee loops must use tight gray ${brand} artwork`);
   }
   assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.media-marquee-loop\{gap:28px;padding-right:28px\}/);
   assert.doesNotMatch(rootHtml, /media-slider-v2/);
@@ -834,9 +835,8 @@ test('Meta landing calculates payment savings while deferring reward rates to co
   assert.match(html, /\.hero-savings-lower \.chip\{min-height:44px/);
 });
 
-test('Meta A/B pages share approved improvements and show the requested comparison', () => {
+test('Meta A/B pages share approved claims while metabonus is a true five-flow variant', () => {
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261213-1/);
     assert.match(page, /\/assets\/meta-experiment\.css\?v=20261213-3/);
     assert.doesNotMatch(page, /\/assets\/meta-experiment\.css\?v=20261213-[12]/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
@@ -847,9 +847,24 @@ test('Meta A/B pages share approved improvements and show the requested comparis
     assert.equal((page.match(/>선택<\/button>/g) || []).length, 21);
   }
 
+  assert.match(html, /\/assets\/meta-experiment\.js\?v=20261213-1/);
+  assert.match(bonusHtml, /\/assets\/meta-experiment\.js\?v=20261214-1/);
+
   assert.match(html, /Meta, Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비됩니다/);
   assert.match(bonusHtml, /해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요\?/);
   assert.match(bonusHtml, /<p class="hero-subtitle hero-subtitle-underline">못 챙긴 보너스도 신청하세요<\/p>/);
+  assert.match(bonusHtml, /주로 사용하는 광고 매체를 선택해주세요\./);
+  assert.match(bonusHtml, /선택한 매체의 한 달 평균 광고비는 얼마인가요\?/);
+  assert.match(bonusHtml, /소개서와 혜택 안내를 받아볼 회사 이메일 주소를 적어주세요\./);
+  assert.match(bonusHtml, /fields:\['primaryMedia','budget','industry'\]/);
+  assert.match(bonusHtml, /const primaryMedia=String\(fd\.get\('primaryMedia'\)\|\|'Meta'\)\.trim\(\)/);
+  assert.match(bonusHtml, /services:\[primaryMedia\]/);
+  assert.match(bonusHtml, /selectedMedia:\[\]/);
+  assert.match(bonusHtml, /primaryMediaInput\?\.value==='Meta'&&valid&&amount<1500/);
+  assert.match(bonusHtml, /landing_layout:'five_flow_v1'/);
+  assert.match(bonusHtml, /레이아웃: five_flow_v1/);
+  assert.match(bonusHtml, /rootMargin:'-45% 0px -45% 0px'/);
+  assert.match(bonusHtml, /sessionStorage\.removeItem\(storageKey\)/);
   assert.match(experimentJs, /\?'해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요\?'/);
   assert.match(experimentJs, /\?'못 챙긴 보너스도 신청하세요'/);
   assert.match(experimentCss, /\.hero-subtitle-underline\{[^}]*text-decoration:underline[^}]*text-underline-offset:6px/);
@@ -887,10 +902,22 @@ test('Meta A/B pages share approved improvements and show the requested comparis
   assert.match(bonusHtml, /name="robots" content="noindex,follow"/);
   assert.match(bonusHtml, /rel="canonical" href="https:\/\/partneragency\.net\/lp\/meta"/);
   assert.match(bonusHtml, /Meta 실험 랜딩 \/lp\/metabonus 유입/);
-  assert.match(bonusHtml, /key:'media-profile'/);
-  assert.match(bonusHtml, /key:'business-profile'/);
+  assert.deepEqual([...bonusHtml.matchAll(/data-flow-step="([1-5])"/g)].map(match => Number(match[1])), [1, 2, 3, 4, 5]);
+  assert.match(bonusHtml, /data-section="core-proposition" data-flow-step="1"/);
+  assert.match(bonusHtml, /id="payment-cost-example" data-section="payment-cost-diagnosis" data-flow-step="2"/);
+  assert.match(bonusHtml, /data-section="operations-and-benefits" data-flow-step="3"/);
+  assert.match(bonusHtml, /data-section="customer-evidence" data-flow-step="4"/);
+  assert.match(bonusHtml, /data-section="consultation-and-faq" data-flow-step="5"/);
+  assert.match(bonusHtml, /Meta 광고 운영·인보이스 전환 상담/);
+  assert.match(bonusHtml, /\.metabonus-five-flow \.hero-cta-row \.btn,\.metabonus-five-flow \.hero-card-cta,\.metabonus-five-flow \.sticky-cta \.btn\{min-height:52px\}/);
+  assert.doesNotMatch(bonusHtml, /class="hero-media-marquee media-marquee"/);
+  assert.doesNotMatch(bonusHtml, /class="payment-flow"/);
+  assert.doesNotMatch(bonusHtml, /class="benefit-grid"/);
+  assert.match(bonusHtml, /key:'ad-profile'/);
   assert.match(bonusHtml, /key:'contact-profile'/);
-  assert.match(bonusHtml, /textContent='1 \/ 3'/);
+  assert.doesNotMatch(bonusHtml, /key:'media-profile'|key:'business-profile'/);
+  assert.match(bonusHtml, /textContent='1 \/ 2'/);
+  assert.match(bonusHtml, /setAttribute\('aria-valuemax','2'\)/);
   assert.match(bonusHtml, /findIndex\(step=>\[\.\.\.step\.querySelectorAll\('input:not\(\[type="checkbox"\]\),select'\)\]\.some\(control=>!control\.checkValidity\(\)\)\)/);
   assert.match(html, /실험 배정: '\+\(window\.metaLandingExperiment\?\.variant\|\|'none'\)/);
   assert.match(bonusHtml, /실험 배정: '\+\(window\.metaLandingExperiment\?\.variant\|\|'none'\)/);
@@ -911,6 +938,13 @@ test('Meta A/B pages share approved improvements and show the requested comparis
   assert.match(experimentJs, /push\('lp_scroll_depth'/);
   assert.match(experimentJs, /push\('lp_engaged_time'/);
   assert.match(experimentJs, /push\('lp_calculator_interaction'/);
+  assert.match(bonusHtml, /track\('lp_flow_view'/);
+  assert.match(bonusHtml, /track\('form_start'\)/);
+  assert.doesNotMatch(bonusHtml, /hero-receipt-link|const receiptLink=/);
+  assert.match(bonusHtml, /광고비 절감 진단 문의/);
+  assert.match(bonusHtml, /\.metabonus-five-flow #media,\.metabonus-five-flow #case\{display:none!important\}/);
+  assert.match(bonusHtml, /\.metabonus-five-flow\.is-lead-form-visible \.ar-chat-toggle\{opacity:0;pointer-events:none;transform:translateY\(12px\)\}/);
+  assert.match(bonusHtml, /formVisibility\.observe\(formSection\)/);
   assert.doesNotMatch(experimentJs, /getElementById\('structure'\)[\s\S]*?structure\.hidden=true/);
   assert.match(experimentJs, /\[3,5,7,8,10,11\]/);
   assert.doesNotMatch(experimentCss, /meta-bonus #structure\[hidden\]/);
