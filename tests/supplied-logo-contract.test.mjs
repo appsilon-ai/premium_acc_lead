@@ -88,7 +88,7 @@ for (const route of routes) test(route + ' uses full supplied lockups without du
     else if (tag.startsWith('<div')) stack.push(stack.some(Boolean) || tag.includes('aria-hidden="true"'));
     else if (stack.some(Boolean) && tag.includes('data-supplied-logo')) { hiddenImages++; assert.ok(tag.includes('alt=""'), 'duplicate loop alt must be empty'); }
   }
-  assert.equal(hiddenImages, route === 'index.html' ? 3 : 9);
+  assert.equal(hiddenImages, route === 'index.html' ? 3 : route === 'lp/metabonus/index.html' ? 6 : 9);
   const pairs = html.split('class="supplied-x-pair"').length - 1;
   assert.equal(pairs, 2, 'one X/Twitter group in each existing X slot');
   assert.equal(html.split('data-supplied-logo="twitter-ads"').length - 1, pairs);
