@@ -33,7 +33,9 @@ function mediaTileMarkup(media){
   const mediaLabel=mediaField?.querySelector('.bonus-field-label');
   const selectControl=primary.closest('.step-control');
   const budgetLabel=form.querySelector('label[for="budget"]');
-  const stepHelp=mediaField?.closest('.bonus-form-step')?.querySelector(':scope>.step-help');
+  const adProfileStep=mediaField?.closest('.bonus-form-step');
+  const stepQuestion=adProfileStep?.querySelector(':scope>.step-question');
+  const stepHelp=adProfileStep?.querySelector(':scope>.step-help');
   const group=document.createElement('div');
   group.className='requested-media-grid';
   group.setAttribute('role','group');
@@ -51,7 +53,8 @@ function mediaTileMarkup(media){
   group.setAttribute('aria-describedby',groupError.id);
   if(mediaLabel){mediaLabel.removeAttribute('for');mediaLabel.id='requested-media-label';mediaLabel.innerHTML='신청하고 싶은 광고 매체를 모두 선택해주세요. <span>(복수 선택)</span>';group.setAttribute('aria-labelledby',mediaLabel.id)}
   if(budgetLabel)budgetLabel.textContent='선택한 매체 전체의 한 달 평균 광고비는 얼마인가요?';
-  if(stepHelp)stepHelp.textContent='신청 매체를 모두 선택하고 전체 월 광고비와 업종을 입력해주세요.';
+  if(stepQuestion)stepQuestion.textContent='어떤 매체 혜택이 궁금하세요?';
+  if(stepHelp)stepHelp.remove();
   mediaField?.classList.add('requested-media-field');
   if(selectControl)selectControl.hidden=true;
   selectControl?.before(group,groupError);
