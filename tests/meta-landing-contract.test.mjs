@@ -1013,7 +1013,7 @@ test('Meta control and bonus share the two-step lead-form contract', () => {
 
 test('two-step forms use accessible horizontal-logo touch tiles for requested media and reject generic URLs', () => {
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /two-step-lead-controls\.css\?v=20261214-8/);
+    assert.match(page, /two-step-lead-controls\.css\?v=20261214-10/);
     assert.match(page, /type="module" src="\/assets\/two-step-lead-controls\.js\?v=20261214-9/);
     assert.match(page, /landingForm:'two_step_media_v2'/);
     assert.match(page, /const requestedServices=requestedMedia\.length\?requestedMedia:\[primaryMedia\]/);
@@ -1039,6 +1039,10 @@ test('two-step forms use accessible horizontal-logo touch tiles for requested me
   assert.match(leadControlsJs, /logo\.addEventListener\('error'/);
   assert.match(leadControlsJs, /class="requested-media-check"[^>]+aria-hidden="true"/);
   assert.match(leadControlsCss, /\.requested-media-tile\{[^}]*min-height:60px/);
+  assert.match(leadControlsCss, /\.requested-media-tile\{[^}]*padding:8px 17px;/, 'desktop logo tiles keep symmetric inline padding so logos stay centered');
+  assert.doesNotMatch(leadControlsCss, /\.requested-media-tile\{[^}]*padding:8px 24px 8px 10px/);
+  assert.match(leadControlsCss, /\.requested-media-check\{position:absolute;top:2px;right:2px;[^}]*width:15px;height:15px/);
+  assert.match(leadControlsCss, /@media\(max-width:640px\)[\s\S]*\.requested-media-check\{top:2px;right:2px;/);
   assert.match(leadControlsCss, /\.requested-media-logo\{[^}]*height:25px;max-width:min\(112px,100%\)/);
   assert.match(leadControlsCss, /\.requested-media-name--sr\{/);
   assert.match(leadControlsCss, /input:checked\+\.requested-media-tile \.requested-media-check/);
