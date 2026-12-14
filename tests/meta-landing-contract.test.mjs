@@ -1014,7 +1014,7 @@ test('Meta control and bonus share the two-step lead-form contract', () => {
 test('two-step forms use accessible horizontal-logo touch tiles for requested media and reject generic URLs', () => {
   for (const page of [html, bonusHtml]) {
     assert.match(page, /two-step-lead-controls\.css\?v=20261214-8/);
-    assert.match(page, /type="module" src="\/assets\/two-step-lead-controls\.js\?v=20261214-8/);
+    assert.match(page, /type="module" src="\/assets\/two-step-lead-controls\.js\?v=20261214-9/);
     assert.match(page, /landingForm:'two_step_media_v2'/);
     assert.match(page, /const requestedServices=requestedMedia\.length\?requestedMedia:\[primaryMedia\]/);
   }
@@ -1025,6 +1025,11 @@ test('two-step forms use accessible horizontal-logo touch tiles for requested me
   assert.match(leadControlsJs, /name="requestedMedia"/);
   assert.match(leadControlsJs, /selectControl\.hidden=true/);
   assert.match(leadControlsJs, /전체의 한 달 평균 광고비/);
+  assert.match(leadControlsJs, /stepQuestion\.textContent='어떤 매체 혜택이 궁금하세요\?'/);
+  assert.match(leadControlsJs, /if\(stepHelp\)stepHelp\.remove\(\)/);
+  assert.doesNotMatch(leadControlsJs, /신청 매체를 모두 선택하고 전체 월 광고비와 업종을 입력해주세요/);
+  assert.match(rootHtml, /어떤 매체 혜택이 궁금하세요\?/);
+  assert.doesNotMatch(rootHtml, />희망 서비스 /);
   assert.match(leadControlsJs, /aria-labelledby/);
   for (const asset of ['meta','google','naver','kakao','tiktok']) assert.match(leadControlsJs, new RegExp(`/lp/meta/assets/media-slider-v2/${asset}-tight-v2\\.png`));
   for (const asset of ['youtube','toss-ads','x-ads','linkedin','apple-search-ads-v1']) assert.match(leadControlsJs, new RegExp(`/logos/supplied-v8/${asset}\\.png`));
