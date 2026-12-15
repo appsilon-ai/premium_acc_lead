@@ -325,6 +325,24 @@
       });
     });
     activate(0, false, false);
+    setupBenefitEntrance(tablist, tabs);
+  }
+
+  function setupBenefitEntrance(tablist, tabs) {
+    var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!('IntersectionObserver' in window) || (motion && motion.matches)) return;
+    tabs.forEach(function (tab, index) {
+      tab.style.setProperty('--benefit-enter-delay', (index * 110) + 'ms');
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      observer.disconnect();
+      if (motion && motion.matches) return;
+      tablist.classList.add('is-entering');
+      // Finite CSS animations settle visibly even if later JavaScript fails.
+      window.setTimeout(function () { tablist.classList.remove('is-entering'); }, 1200);
+    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    observer.observe(tablist);
   }
 
   function setupFeeTabs() {
@@ -404,7 +422,7 @@
   }
 
   function setupScrollReveal() {
-    var targets = Array.prototype.slice.call(document.querySelectorAll('.meta-benefits,#fee-truth,#how,.stats-section,#cases,#supported-media,#home-process,.compare,#apply,#service-guide'));
+    var targets = Array.prototype.slice.call(document.querySelectorAll('#fee-truth,#how,.stats-section,#cases,#supported-media,#home-process,.compare,#apply,#service-guide'));
     if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       targets.forEach(function (target) { target.classList.add('is-visible'); });
       return;
