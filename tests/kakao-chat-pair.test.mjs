@@ -18,6 +18,7 @@ test('desktop stack and mobile pair reserve existing lead CTA space through 700p
   assert.match(css,/@media\(max-width:700px\)\{\.ar-contact-launchers\{[^}]*88px[^}]*safe-area-inset-bottom[^}]*flex-direction:row/);
   assert.match(css,/ar-kakao-chat img\{[^}]*width:104px;height:48px/);
   assert.match(css,/ar-kakao-chat:focus-visible/);
+  assert.match(css,/\.ar-chat\{padding:0;/);
 });
 test('official chat artwork is byte-exact and native-size PNG',async()=>{
   const png=await readFile(new URL('../assets/kakao-channel-chat.png',import.meta.url));
