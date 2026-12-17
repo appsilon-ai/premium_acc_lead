@@ -44,6 +44,20 @@
   kakaoOption.append(kakaoNote);
   shell.querySelector('.ar-chat__head').after(kakaoOption);
   document.body.append(launchers,...shell.children);
+  // Mobile: dock AI + Kakao inside the page's existing fixed lead CTA bar instead of floating over content.
+  const dockHost=document.querySelector('.sticky-mobile, .sticky-cta');
+  const dockQuery=dockHost?matchMedia(dockHost.classList.contains('sticky-mobile')?'(max-width:700px)':'(max-width:640px)'):null;
+  launchers.dataset.dock='bottom-bar-dock-v1';
+  const syncDock=()=>{
+    const docked=Boolean(dockQuery&&dockQuery.matches);
+    if(docked&&launchers.parentElement!==dockHost)dockHost.prepend(launchers);
+    else if(!docked&&launchers.parentElement!==document.body)document.body.append(launchers);
+    launchers.classList.toggle('is-docked',docked);
+    if(dockHost)dockHost.classList.toggle('has-ar-dock',docked);
+    document.documentElement.classList.toggle('ar-bottom-dock',docked);
+  };
+  syncDock();
+  if(dockQuery)dockQuery.addEventListener('change',syncDock);
   const toggle=document.querySelector('.ar-chat-toggle');
   const panel=document.querySelector('.ar-chat');
   const close=document.querySelector('.ar-chat__close');
