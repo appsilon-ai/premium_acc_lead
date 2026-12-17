@@ -52,5 +52,21 @@
 @keyframes ar-status-pulse{0%{box-shadow:0 0 0 0 rgba(125,211,252,.45)}70%,100%{box-shadow:0 0 0 6px rgba(125,211,252,0)}}
 @keyframes ar-typing-ellipsis{0%,100%{width:1ch}50%{width:3ch}}
 @media(max-width:700px){.ar-contact-launchers{right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));flex-direction:row;align-items:center;gap:8px}.ar-chat-toggle{min-height:48px;padding-right:11px}.ar-ai-orb--launcher{width:25px;height:25px}.ar-chat{right:12px;bottom:calc(148px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px);max-height:calc(100dvh - 160px - env(safe-area-inset-bottom,0px));border-radius:18px}.ar-chat__gate{padding:15px}.ar-chat__gate-copy strong{font-size:15px}}
+body.has-media-selection .ar-contact-launchers:not(.is-docked){bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.ar-contact-launchers.is-docked{position:static;z-index:auto;flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:6px}
+.ar-contact-launchers.is-docked .ar-chat-toggle{flex-direction:column;justify-content:center;gap:2px;min-width:56px;min-height:48px;padding:3px 7px;border-radius:12px;box-shadow:none}
+.ar-contact-launchers.is-docked .ar-chat-toggle__label{text-align:center}
+.ar-contact-launchers.is-docked .ar-chat-toggle__label strong{font-size:11px}
+.ar-contact-launchers.is-docked .ar-chat-toggle__label small{display:none}
+.ar-contact-launchers.is-docked .ar-ai-orb--launcher{width:24px;height:24px}
+.ar-contact-launchers.is-docked .ar-kakao-chat{width:auto;height:48px;align-items:center;border-radius:6px}
+.ar-contact-launchers.is-docked .ar-kakao-chat img{width:auto;height:44px}
+.sticky-mobile.has-ar-dock,.sticky-cta.has-ar-dock{display:flex;align-items:center;gap:6px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));transform:none}
+.sticky-cta.has-ar-dock{background:rgba(255,255,255,.94);border-top:1px solid #dce4ef;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 -8px 24px rgba(7,21,47,.12)}
+.sticky-mobile.has-ar-dock>.btn,.sticky-cta.has-ar-dock>.btn{flex:1 1 auto;width:auto;min-width:0;min-height:48px;white-space:nowrap}
+.sticky-cta.has-ar-dock>.btn{box-shadow:0 6px 16px rgba(7,21,47,.22)}
+html.ar-bottom-dock body:not(.has-media-selection){padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+html.ar-bottom-dock .ar-chat{right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 82px - env(safe-area-inset-bottom,0px))}
+@media(max-width:380px){.sticky-mobile.has-ar-dock .hero-cta-primary{padding:11px 8px!important;font-size:14px!important}.sticky-mobile.has-ar-dock .phone-ic{display:none}.sticky-cta.has-ar-dock>.btn{padding-inline:8px;font-size:13px;letter-spacing:-.02em}.ar-contact-launchers.is-docked .ar-kakao-chat img{height:40px}.ar-contact-launchers.is-docked .ar-chat-toggle{min-width:52px;padding-inline:5px}}
 .ar-page-hidden .ar-ai-orb,.ar-page-hidden .ar-ai-orb i,.ar-page-hidden .ar-chat__status i,.ar-page-hidden .ar-chat__typing{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ar-chat,.ar-chat-toggle{scroll-behavior:auto;animation:none;transition:none}.ar-ai-orb,.ar-ai-orb i,.ar-chat__status i,.ar-chat__typing{animation:none}}

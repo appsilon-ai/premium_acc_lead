@@ -958,7 +958,7 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   assert.match(bonusHtml, /\.contact-mail-options a:focus-visible\{outline-color:#0b2f5f\}/);
   assert.doesNotMatch(bonusHtml, /광고비 절감 진단 문의/);
   assert.match(bonusHtml, /\.metabonus-five-flow #media,\.metabonus-five-flow #case\{display:none!important\}/);
-  assert.match(bonusHtml, /\.metabonus-five-flow\.is-lead-form-visible \.ar-chat-toggle\{opacity:0;pointer-events:none;transform:translateY\(12px\)\}/);
+  assert.match(bonusHtml, /\.metabonus-five-flow\.is-lead-form-visible \.ar-contact-launchers:not\(\.is-docked\) \.ar-chat-toggle\{opacity:0;pointer-events:none;transform:translateY\(12px\)\}/);
   assert.match(bonusHtml, /formVisibility\.observe\(formSection\)/);
   assert.doesNotMatch(experimentJs, /getElementById\('structure'\)[\s\S]*?structure\.hidden=true/);
   assert.match(experimentJs, /\[3,5,7,8,10,11\]/);
