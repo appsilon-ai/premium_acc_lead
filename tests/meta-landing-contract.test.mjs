@@ -1124,7 +1124,8 @@ test('Meta landing applies the reviewed mobile readability and evidence contract
   assert.match(html, /\.apply-point\{[^}]*font-size:16px/);
   assert.match(html, /\.contact-mail\{margin-bottom:24px\}/);
   assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.contact-mail\{margin-bottom:18px\}/);
-  assert.equal((html.match(/무료 광고비 절감 진단/g) || []).length, 3);
+  assert.equal((html.match(/무료 광고비 절감 진단/g) || []).length, 2);
+  assert.match(html, /id="cta-sticky-diagnosis"[^>]*>문의하기<\/a>/);
 });
 
 test('Meta landing removes the slide-like section accent and floats the mobile CTA without a backdrop', () => {
