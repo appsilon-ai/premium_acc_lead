@@ -30,7 +30,7 @@ test('mobile docks AI and Kakao inside the existing fixed lead CTA bar on every 
   assert.match(js,/sticky-mobile'\)\?'\(max-width:700px\)':'\(max-width:640px\)'/);
   assert.match(js,/dockHost\.prepend\(launchers\)/);
   assert.match(js,/document\.body\.append\(launchers\)/);
-  assert.match(js,/launchers\.dataset\.dock='bottom-bar-dock-v1'/);
+  assert.match(js,/launchers\.dataset\.dock='bottom-bar-dock-v2'/);
   assert.match(js,/dockQuery\.addEventListener\('change',syncDock\)/);
   assert.match(css,/\.ar-contact-launchers\.is-docked\{position:static;/);
   assert.match(css,/\.ar-contact-launchers\.is-docked \.ar-chat-toggle\{[^}]*min-height:48px/);
@@ -39,6 +39,22 @@ test('mobile docks AI and Kakao inside the existing fixed lead CTA bar on every 
   assert.match(css,/has-ar-dock>\.btn\{flex:1 1 auto;[^}]*min-height:48px/);
   assert.match(css,/html\.ar-bottom-dock body:not\(\.has-media-selection\)\{padding-bottom:calc\(72px \+ env\(safe-area-inset-bottom,0px\)\)!important\}/);
   assert.match(css,/html\.ar-bottom-dock \.ar-chat\{[^}]*bottom:calc\(70px \+ env\(safe-area-inset-bottom,0px\)\)/);
+});
+test('meta landings order the docked bar as 문의하기, AI채팅문의, 카카오문의 with equal button tracks',async()=>{
+  assert.match(js,/const ctaRow=docked&&dockHost\.classList\.contains\('sticky-cta'\)/);
+  assert.match(js,/if\(ctaRow&&dockHost\.lastElementChild!==launchers\)dockHost\.append\(launchers\)/);
+  assert.match(js,/<span class="ar-chat-toggle__dock-label">AI채팅문의<\/span>/);
+  assert.match(js,/<span>카카오문의<\/span>/);
+  assert.match(js,/'AI채팅문의, 계정 상담 도우미 열기'/);
+  assert.match(js,/'카카오문의, 카카오톡 채널 채팅 \(새 창\)'/);
+  assert.match(css,/\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row\{display:contents\}/);
+  assert.match(css,/\.sticky-cta\.has-ar-dock>\.btn,\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row \.ar-chat-toggle,\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row \.ar-kakao-chat\{flex:1 1 0;[^}]*height:48px;[^}]*border-radius:12px/);
+  assert.match(css,/is-cta-row \.ar-kakao-chat\{[^}]*background:#fee500/);
+  assert.match(css,/\.ar-contact-launchers\.is-cta-row \.ar-chat-toggle__label\{display:none\}/);
+  for(const path of ['../lp/meta/index.html','../lp/metabonus/index.html']){
+    const html=await readFile(new URL(path,import.meta.url),'utf8');
+    assert.match(html,/id="cta-sticky-diagnosis" data-cta-position="sticky" href="[^"]+#apply">문의하기<\/a><\/div>/,path);
+  }
 });
 test('every landing route exposes a dock host and the shared chat bundle',async()=>{
   for(const path of ['../index.html','../lp/meta/index.html','../lp/metabonus/index.html']){

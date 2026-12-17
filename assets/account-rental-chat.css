@@ -68,5 +68,19 @@ body.has-media-selection .ar-contact-launchers:not(.is-docked){bottom:calc(96px 
 html.ar-bottom-dock body:not(.has-media-selection){padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
 html.ar-bottom-dock .ar-chat{right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 82px - env(safe-area-inset-bottom,0px))}
 @media(max-width:380px){.sticky-mobile.has-ar-dock .hero-cta-primary{padding:11px 8px!important;font-size:14px!important}.sticky-mobile.has-ar-dock .phone-ic{display:none}.sticky-cta.has-ar-dock>.btn{padding-inline:8px;font-size:13px;letter-spacing:-.02em}.ar-contact-launchers.is-docked .ar-kakao-chat img{height:40px}.ar-contact-launchers.is-docked .ar-chat-toggle{min-width:52px;padding-inline:5px}}
+.ar-chat-toggle__dock-label,.ar-kakao-chat__dock{display:none}
+.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row{display:contents}
+.sticky-cta.has-ar-dock>.btn,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-chat-toggle,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{flex:1 1 0;width:auto;min-width:0;height:48px;min-height:48px;margin:0;padding:0 6px;border-radius:12px;font:850 14px/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.03em;white-space:nowrap;box-shadow:0 6px 16px rgba(7,21,47,.22)}
+.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-chat-toggle{flex-direction:row;justify-content:center;gap:5px;border:0;background:linear-gradient(135deg,#0b1d3a 0%,#1d3f7a 100%);color:#fff}
+.ar-contact-launchers.is-cta-row .ar-chat-toggle__label{display:none}
+.ar-contact-launchers.is-cta-row .ar-chat-toggle__dock-label{display:inline}
+.ar-contact-launchers.is-cta-row .ar-ai-orb--launcher{width:20px;height:20px}
+.ar-contact-launchers.is-cta-row .ar-ai-orb--launcher i{width:3px;height:6px}
+.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{display:inline-flex;align-items:center;justify-content:center;background:#fee500;color:rgba(0,0,0,.88);text-decoration:none}
+.ar-contact-launchers.is-cta-row .ar-kakao-chat img{display:none}
+.ar-contact-launchers.is-cta-row .ar-kakao-chat__dock{display:inline-flex;align-items:center;gap:5px}
+.ar-contact-launchers.is-cta-row .ar-kakao-chat__dock svg{flex:0 0 auto}
+@media(max-width:380px){.sticky-cta.has-ar-dock>.btn,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-chat-toggle,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{padding:0 4px;font-size:13px}.ar-contact-launchers.is-cta-row .ar-ai-orb--launcher{width:17px;height:17px}.ar-contact-launchers.is-cta-row .ar-kakao-chat__dock svg{width:16px;height:16px}}
+@media(max-width:340px){.sticky-cta.has-ar-dock{gap:4px;padding-inline:6px}.sticky-cta.has-ar-dock>.btn,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-chat-toggle,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{font-size:12px}.ar-contact-launchers.is-cta-row .ar-ai-orb--launcher{display:none}}
 .ar-page-hidden .ar-ai-orb,.ar-page-hidden .ar-ai-orb i,.ar-page-hidden .ar-chat__status i,.ar-page-hidden .ar-chat__typing{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ar-chat,.ar-chat-toggle{scroll-behavior:auto;animation:none;transition:none}.ar-ai-orb,.ar-ai-orb i,.ar-chat__status i,.ar-chat__typing{animation:none}}
