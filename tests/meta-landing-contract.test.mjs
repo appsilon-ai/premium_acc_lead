@@ -175,17 +175,17 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /name="description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
   assert.match(html, /property="og:title" content="Meta 광고비 카드 결제 비용·매체 리워드 무료 진단 \| APPSILON"/);
   assert.match(html, /property="og:description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
-  assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close-supplied-v11\.png\?v=20261213-logos"/);
-  assert.match(html, /property="og:image:width" content="1200"/);
-  assert.match(html, /property="og:image:height" content="630"/);
-  assert.match(html, /property="og:image:alt" content="2027 매체비 절감과 보너스프로그램 2차 마감 안내"/);
+  assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-meta-partner-20261218\.jpg\?v=20261218"/);
+  assert.match(html, /property="og:image:width" content="800"/);
+  assert.match(html, /property="og:image:height" content="418"/);
+  assert.match(html, /property="og:image:alt" content="APPSILON Meta Business Partner · Meta Tech Partner"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /name="twitter:title" content="Meta 광고비 카드 결제 비용·매체 리워드 무료 진단 \| APPSILON"/);
   assert.match(html, /name="twitter:description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
   assert.match(html, /<h1>Meta, Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비됩니다\.<\/h1>/);
   assert.doesNotMatch(html, /<p class="hero-proof-note">/);
   assert.doesNotMatch(html, /최대 8% 절감·보너스리워드 최대 10%는 별도 프로모션의 조건 충족 시 적용 가능 범위이며, 계약상 Meta 리워드 0\.5%~2\.7%와 별개입니다\. 실제 적용은 매체·계정·실적 구간과 계약 조건을 확인합니다\./);
-  assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-2027-second-close-supplied-v11\.png\?v=20261213-logos"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-meta-partner-20261218\.jpg\?v=20261218"/);
   assert.match(html, /rel="manifest" href="\/lp\/meta\/assets\/site\.webmanifest"/);
 
   const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
