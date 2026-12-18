@@ -288,8 +288,8 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
   assert.match(html, /해외매체 광고비 절감/);
   assert.match(html, /파트너 계정 혜택/);
   assert.match(html, /id="budget-range"[^>]*min="10000000"[^>]*max="500000000"/);
-  assert.match(html, /해외 결제 수수료 절감 \(연\)/);
-  assert.match(html, /조건부 더블\+\+ 리워드<\/span><strong id="bonus-result">상담 시 안내/);
+  assert.match(html, /<p class="hero-savings-rate-main"><span>광고비의<\/span><strong>5\.4~8\.0%<\/strong><span>절감<\/span><\/p>/);
+  assert.doesNotMatch(html, /id="bonus-result"|id="fee-result"|해외 결제 수수료 절감 \(연\)/);
   assert.doesNotMatch(html, /hero-savings-inquiry|리테인 보너스 N%|Meta 리워드 프로그램 3~10%/);
   assert.match(experimentJs, /카드로 내면 얼마나 더 나가나요\? ›/);
   assert.match(html, /class="hero-card-cta" href="#apply"/);
@@ -328,7 +328,7 @@ test('Meta landing keeps a visual credit-card receipt example', () => {
   assert.match(html, /const moneyEmojis=\['💰','💵','💲','💶','💸','🪙'\]/);
   assert.match(html, /moneyObserver\.observe\(document\.getElementById\('calculator'\)\)/);
   assert.match(html, /Meta, Google 해외매체 광고비 결제내역/);
-  assert.match(html, /해외매체 카드결제 = <em>5~8% 손실<\/em>/);
+  assert.match(html, /해외매체 카드결제 = <em>5\.4~8\.0% 손실<\/em>/);
   assert.match(html, /카드\/신용카드 광고비 해외결제 비용 구성 예시/);
   assert.match(html, /data-receipt-dcc/);
   assert.match(html, /DCC 원화결제 비용 시뮬레이션/);
@@ -695,26 +695,26 @@ test('Meta landing uses one unified reference-style media connection card system
   const descriptions = [...benefitSection.matchAll(/<div class="media-connection-copy"><strong>.*?<\/strong><span>(.*?)<\/span><\/div>/g)].map(match => match[1]);
   assert.equal(descriptions.length, 21);
   const expectedDescriptions = new Map([
-    ['Meta', '5% 이상 절감 · 조건부 더블++ 리워드'],
-    ['Google Ads', '5% 이상 절감 · 조건부 더블++ 리워드'],
-    ['TikTok', '5% 이상 절감 · 조건부 더블++ 리워드'],
+    ['Meta', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
+    ['Google Ads', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
+    ['TikTok', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
     ['NAVER', '조건부 더블++ 리워드 · 상담 시 안내'],
     ['Kakao', '조건부 더블++ 리워드 · 상담 시 안내'],
     ['Toss Ads', '조건부 더블++ 리워드 · 상담 시 안내'],
     ['당근', '조건부 더블++ 리워드 · 상담 시 안내'],
-    ['X (구 Twitter)', '5% 이상 절감 · 조건부 더블++ 리워드'],
-    ['LinkedIn Ads', '5% 이상 절감 · 조건부 더블++ 리워드'],
-    ['Pinterest', '5% 이상 절감 · 조건부 더블++ 리워드'],
-    ['Snapchat Ads', '5% 이상 절감 · 조건부 더블++ 리워드'],
-    ['YouTube', '5% 이상 절감 · 조건부 더블++ 리워드'],
+    ['X (구 Twitter)', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
+    ['LinkedIn Ads', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
+    ['Pinterest', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
+    ['Snapchat Ads', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
+    ['YouTube', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
     ['LINE Ads', '계정 사용료 약 5%'],
-    ['Amazon Ads', '5% 이상 절감 · 조건부 더블++ 리워드'],
-    ['Reddit Ads', '5% 이상 절감 · 조건부 더블++ 리워드'],
-    ['Apple Search Ads', '5% 이상 절감 · 조건부 더블++ 리워드'],
-    ['Yahoo DSP', '5% 이상 절감 · 조건부 더블++ 리워드'],
+    ['Amazon Ads', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
+    ['Reddit Ads', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
+    ['Apple Search Ads', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
+    ['Yahoo DSP', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
     ['KT TOWNBOARD', '조건부 더블++ 리워드 · 상담 시 안내'],
     ['포커스미디어', '조건부 더블++ 리워드 · 상담 시 안내'],
-    ['Unity Ads', '5% 이상 절감 · 조건부 더블++ 리워드'],
+    ['Unity Ads', '5.4% 이상 절감 · 조건부 더블++ 리워드'],
     ['MEDIAMEET', '조건부 더블++ 리워드 · 상담 시 안내'],
   ]);
   for (const page of [html, bonusHtml]) {
@@ -728,7 +728,7 @@ test('Meta landing uses one unified reference-style media connection card system
     assert.doesNotMatch(section, /해외 카드 결제 대신 인보이스 정산 가능|계정 조건에 맞는|적용 가능 여부 안내|집행 조건 상담/);
   }
   assert.match(benefitSection, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
-  assert.match(benefitSection, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 조건부 더블\+\+ 리워드<\/strong><small>상세 리워드율과 적용 조건은 상담 시 안내합니다\.<\/small><\/article>/);
+  assert.match(benefitSection, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.4~8\.0% → 0%<br>② 조건부 더블\+\+ 리워드<\/strong><small>상세 리워드율과 적용 조건은 상담 시 안내합니다\.<\/small><\/article>/);
   assert.match(benefitSection, /<span>국내매체<\/span><strong>매체 캐시백 \+ 프로모션 보너스<\/strong><small>상세 캐시백·보너스 조건은 상담 시 안내합니다\.<\/small>/);
   assert.doesNotMatch(benefitSection, /리워드 최대 2\.7%|리워드 5\.5~9\.5%|매체 (?:보너스|리베이트|할인).*?\d+(?:\.\d+)?%|보너스 최대 50%/);
   assert.doesNotMatch(benefitSection, /해외카드 결제 수수료 0원 \+ 리워드는 계약 시기 및 조건에 따라 달라집니다\.|LINE Ads는 대행사 보너스가 적용되지 않으며, 실제 혜택은 매체·계정·계약 조건에 따라 달라집니다\./);
@@ -813,18 +813,28 @@ test('Meta landing keeps the free-diagnosis headline subordinate to the precedin
   assert.match(html, /#apply \.apply-copy h2\{font-size:23px;line-height:1\.3\}/);
 });
 
-test('Meta landing calculates payment savings while deferring reward rates to consultation', () => {
-  assert.match(html, /annualFee=Math\.round\(budget\*\.05\*12\)/);
-  assert.doesNotMatch(html, /annualBonus=|budget\*\.027/);
-  assert.match(html, /<span>조건부 더블\+\+ 리워드<\/span><strong id="bonus-result">상담 시 안내<\/strong>/);
+test('Meta landing leads with the 5.4~8.0% savings rate and publishes the capped reward perks', () => {
+  for (const page of [html, bonusHtml]) {
+    assert.match(page, /annualMin=Math\.round\(budget\*12\*\.054\)/);
+    assert.match(page, /annualMax=Math\.round\(budget\*12\*\.08\)/);
+    assert.doesNotMatch(page, /budget\*\.05\*12|annualBonus=|budget\*\.027|feeResult/);
+    assert.match(page, /<p class="hero-savings-rate-annual"><span>연간 <em>최소 5\.4% 기준<\/em><\/span><strong>\+₩<span id="annual-result">32,400,000<\/span><\/strong><\/p>/);
+    assert.match(page, /<p class="hero-savings-rate-upper">8\.0% 기준 연 <b>\+₩<span id="annual-max-result">48,000,000<\/span><\/b><\/p>/);
+    assert.match(page, /해외 카드결제 비용 <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치<\/small>/);
+    assert.match(page, /<b>카드 수수료 절감<\/b><small>5\.4~8\.0%<\/small><\/span><strong>최대 8\.0%<\/strong>/);
+    assert.match(page, /<b>Meta 리워드<\/b><small>분기 유효실적 USD 100만 초과 시, 구간별 0\.5~2\.7%<\/small><\/span><strong>최대 2\.7%<\/strong>/);
+    assert.match(page, /<b>합산 혜택<\/b><small>이용료 별도<\/small><\/span><strong>최대 10\.7% 혜택<\/strong>/);
+    assert.doesNotMatch(page, /<span>조건부 더블\+\+ 리워드<\/span><strong id="bonus-result">/);
+    assert.doesNotMatch(page, /8~9%/);
+    assert.deepEqual(page.match(/최대 [0-9.]+% 혜택/g), ['최대 10.7% 혜택']);
+    assert.match(page, /표시 금액은 카드결제 비용 절감률 하한 5\.4% 기준으로 계산한 예상치이며, 실제 절감률은 카드·DCC 적용 여부에 따라 5\.4~8\.0%입니다\. Meta 리워드 최대 2\.7%는 분기 유효실적 USD 100만 초과 시 적용되며 구간별 요율이 다르고 비누진 방식입니다\(표시 금액 미포함\)\. 이용료\(일반형 USD 150 또는 1%, 관리형 5%\), 세팅비, VAT, 환율 스프레드는 별도입니다\./);
+    assert.match(page, /\.hero-savings-rate-main strong\{color:#0a9b63;font-size:40px/);
+    assert.match(page, /\.hero-perks li\{display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);
+    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261218-1/);
+  }
   assert.doesNotMatch(html, /hero-savings-inquiry|리테인 보너스 N%|Meta 리워드 프로그램 3~10%/);
-  assert.match(html, /조건부 더블\+\+ 리워드의 상세 요율과 적용 조건은 상담 시 안내/);
   assert.match(html, /renderCalculator\(range\.value\)/);
-  assert.match(html, /\.hero-savings-total>strong\{color:#0a9b63!important;font-size:25px/);
-  assert.match(html, /\.hero-savings-total>strong span\{color:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit\}/);
-  assert.match(html, /<strong>\+₩<span id="annual-result">30,000,000<\/span><\/strong>/);
   assert.match(html, /Meta 리워드 <strong class="bonus-good">계약 확인 \(금액별 상이\)<\/strong>/);
-  assert.match(html, /결제비용 절감 \(연간\) <small class="estimate-badge"/);
   assert.match(html, /해외 결제 카드 수수료 <b>미발생<\/b>/);
   assert.doesNotMatch(html, /class="bonus-good">\+₩3,000,000/);
   assert.match(html, /이용료\(일반형 USD 150 또는 1%, 관리형 5%\), 세팅비, VAT, 환율 스프레드는 별도/);
@@ -838,7 +848,7 @@ test('Meta landing calculates payment savings while deferring reward rates to co
   assert.doesNotMatch(html, /시뮬레이션 예시이며 수수료 절감액은 보수적 5% 기준/);
   assert.match(html, /html\{scroll-snap-type:none/);
   assert.match(html, /snap-section:not\(\.hero\):not\(\.apply\)\{min-height:auto/);
-  assert.match(html, /<div class="hero-savings-lower">[\s\S]*?<div class="quick-budgets"[\s\S]*?<div class="hero-savings-result"/);
+  assert.match(html, /<div class="hero-savings-lower">[\s\S]*?<div class="quick-budgets"[\s\S]*?<div class="hero-savings-result[ "]/);
   assert.match(html, /\.hero-savings-lower\{display:contents\}/);
   assert.match(html, /@media\(max-width:640px\)\{\.hero-savings-lower\{[^}]*display:grid[^}]*grid-template-columns:minmax\([^}]+minmax\(0,[^}]+\}/);
   assert.match(html, /\.hero-savings-lower \.quick-budgets\{[^}]*grid-template-columns:1fr[^}]*margin-top:0/);
@@ -858,11 +868,11 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
     assert.equal((page.match(/>선택<\/button>/g) || []).length, 21);
   }
 
-  assert.match(html, /\/assets\/meta-experiment\.js\?v=20261214-2/);
-  assert.match(bonusHtml, /\/assets\/meta-experiment\.js\?v=20261214-2/);
+  assert.match(html, /\/assets\/meta-experiment\.js\?v=20261218-1/);
+  assert.match(bonusHtml, /\/assets\/meta-experiment\.js\?v=20261218-1/);
 
   assert.match(html, /Meta, Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비됩니다/);
-  assert.match(bonusHtml, /해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요\?/);
+  assert.match(bonusHtml, /해외매체 광고비에 숨겨진 해외결제 비용, 5\.4~8\.0% 더 내고 쓰실건가요\?/);
   assert.match(bonusHtml, /<p class="hero-subtitle hero-subtitle-underline">못 챙긴 보너스도 신청하세요<\/p>/);
   assert.match(bonusHtml, /주로 사용하는 광고 매체를 선택해주세요\./);
   assert.match(bonusHtml, /선택한 매체의 한 달 평균 광고비는 얼마인가요\?/);
@@ -877,23 +887,23 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   assert.match(bonusHtml, /레이아웃: five_flow_v1/);
   assert.match(bonusHtml, /rootMargin:'-45% 0px -45% 0px'/);
   assert.match(bonusHtml, /sessionStorage\.removeItem\(storageKey\)/);
-  assert.match(experimentJs, /\?'해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요\?'/);
+  assert.match(experimentJs, /\?'해외매체 광고비에 숨겨진 해외결제 비용, 5\.4~8\.0% 더 내고 쓰실건가요\?'/);
   assert.match(experimentJs, /\?'못 챙긴 보너스도 신청하세요'/);
   assert.match(experimentCss, /\.hero-subtitle-underline\{[^}]*text-decoration:underline[^}]*text-underline-offset:6px/);
   for (const page of [html, bonusHtml]) {
     assert.match(page, /<div class="money-rain" id="money-rain-receipt" aria-hidden="true"><\/div>/);
-    assert.match(page, /해외매체 카드결제 = <em>5~8% 손실<\/em>/);
+    assert.match(page, /해외매체 카드결제 = <em>5\.4~8\.0% 손실<\/em>/);
     assert.match(page, /data-receipt-dcc/);
     assert.match(page, /DCC 적용 가정 8%/);
     assert.match(page, /카드계정 vs 대행사인보이스/);
-    assert.match(page, /<div class="bad">5~8% 발생<\/div>/);
+    assert.match(page, /<div class="bad">5\.4~8\.0% 발생<\/div>/);
     assert.doesNotMatch(page, /4~7%대 발생/);
     assert.match(page, /광고비 보너스와 절감액을 확인하세요/);
     assert.match(page, /<h2>가장 많이 묻는 질문<\/h2>/);
     assert.doesNotMatch(page, /가장 많이 묻는 질문 TOP 6/);
     assert.match(page, /원화결제\(DCC\)가 적용될 때 비용이 늘어나는 시뮬레이션입니다\. 8%는 범위 상단을 적용한 가정이며 실제 비용은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라집니다\./);
     assert.match(page, /<h2>카드결제→인보이스 손쉽게 변경<\/h2><p>결제수단만 변경하고, 혜택 챙기세요<\/p>/);
-    assert.match(page, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.7~8\.0% → 0%<br>② 조건부 더블\+\+ 리워드<\/strong><small>상세 리워드율과 적용 조건은 상담 시 안내합니다\.<\/small><\/article>/);
+    assert.match(page, /<span>해외매체 공통 혜택<\/span><strong>① 카드수수료 5\.4~8\.0% → 0%<br>② 조건부 더블\+\+ 리워드<\/strong><small>상세 리워드율과 적용 조건은 상담 시 안내합니다\.<\/small><\/article>/);
     assert.match(page, /<span>국내매체<\/span><strong>매체 캐시백 \+ 프로모션 보너스<\/strong><small>상세 캐시백·보너스 조건은 상담 시 안내합니다\.<\/small><\/article>/);
     assert.match(page, /계정 사용료 약 5%/);
     assert.doesNotMatch(page, /인보이스 정산·광고 리워드, 대행사 보너스 제외/);

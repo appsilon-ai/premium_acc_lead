@@ -62,7 +62,7 @@
     const heroTitle=document.querySelector('.hero h1');
     if(heroTitle){
       heroTitle.textContent=isBonus
-        ?'해외매체 광고비에 숨겨진 해외결제 비용, 5~8% 더 내고 쓰실건가요?'
+        ?'해외매체 광고비에 숨겨진 해외결제 비용, 5.4~8.0% 더 내고 쓰실건가요?'
         :'Meta, Google 해외매체 카드결제 수수료로 최소 5.4%가 낭비됩니다.';
       const subtitle=heroTitle.nextElementSibling?.classList.contains('hero-subtitle')
         ? heroTitle.nextElementSibling
@@ -99,7 +99,7 @@
     }
 
     const receiptTitle=document.querySelector('.receipt-stage-head h2');
-    if(receiptTitle)receiptTitle.innerHTML='해외매체 카드결제 = <em>5~8% 손실</em>';
+    if(receiptTitle)receiptTitle.innerHTML='해외매체 카드결제 = <em>5.4~8.0% 손실</em>';
 
     const mediaTabs=document.querySelector('.media-catalog-tabs');
     if(mediaTabs){
