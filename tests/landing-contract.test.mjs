@@ -12,11 +12,11 @@ const leadStatusApi = await readFile(new URL('../api/lead-status.js', import.met
 const gtmConfig = JSON.parse(await readFile(new URL('../gtm-import.json', import.meta.url), 'utf8'));
 
 test('social metadata stays cache-versioned while the promotional homepage banner is removed', () => {
-  const socialAssetUrl = 'https://partneragency.net/lp/meta/assets/social/og-2027-second-close-supplied-v11.png?v=20261213-logos';
+  const socialAssetUrl = 'https://partneragency.net/lp/meta/assets/social/og-meta-partner-20261218.jpg?v=20261218';
   assert.match(html, /property="og:title" content="2027 매체비 절감 \+ 보너스프로그램 2차 마감"/);
   assert.equal((html.match(new RegExp(socialAssetUrl.replaceAll('/', '\\\/').replace('?', '\\?'), 'g')) || []).length, 3);
-  assert.match(html, /property="og:image:width" content="1200"/);
-  assert.match(html, /property="og:image:height" content="630"/);
+  assert.match(html, /property="og:image:width" content="800"/);
+  assert.match(html, /property="og:image:height" content="418"/);
   assert.doesNotMatch(html, /id="campaign-2027-second-close"|id="cta-campaign-banner"|class="root-campaign-section"/);
   assert.doesNotMatch(html, /<img src="\/lp\/meta\/assets\/social\/og-2027-second-close\.jpg"/);
 });
