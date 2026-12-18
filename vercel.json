@@ -6,7 +6,9 @@
     { "source": "/preview", "destination": "/", "permanent": false },
     { "source": "/preview.html", "destination": "/", "permanent": false },
     { "source": "/preview-v1.1.0", "destination": "/", "permanent": false },
-    { "source": "/preview-v1.1.0.html", "destination": "/", "permanent": false }
+    { "source": "/preview-v1.1.0.html", "destination": "/", "permanent": false },
+    { "source": "/meta", "destination": "/lp/meta", "permanent": false },
+    { "source": "/metabonus", "destination": "/lp/metabonus", "permanent": false }
   ],
   "headers": [
     {
