@@ -196,12 +196,11 @@ test('folder benefits and supported-media marquee keep the visual contract', () 
   assert.match(html, /benefit-data-live1-v1\.png" width="1122" height="1402"/);
   assert.equal((html.match(/class="hero-media-cell"/g) || []).length, 16);
   assert.equal((html.match(/class="hero-media-loop"/g) || []).length, 2);
-  assert.equal((html.match(/class="hero-media-lockup"/g) || []).length, 4);
+  assert.equal((html.match(/class="hero-media-lockup"/g) || []).length, 0);
   assert.equal((html.match(/<span>YouTube<\/span>/g) || []).length, 0);
   assert.equal((html.match(/<span>LinkedIn Ads<\/span>/g) || []).length, 0);
-  assert.match(html, /\.hero-media-cell\[data-brand="meta"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
-  assert.match(html, /\.hero-media-cell\[data-brand="tiktok"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
-  assert.match(html, /\.hero-media-cell\[data-brand="toss"\] img\{[^}]*filter:grayscale\(1\) brightness\(0\) invert\(1\)/);
+  assert.match(html, /<div class="hero-media-marquee" data-mono-slider aria-label="APPSILON 취급 광고 매체">/);
+  assert.equal((html.match(/<img data-mono-logo="[a-z-]+" src="\/logos\/mono-v1\/[a-z-]+\.png"/g) || []).length, 16);
   assert.doesNotMatch(html, /class="section-tag"|META INVOICE AD-ACCOUNT/);
   assert.match(html, /Meta, Google 등 해외매체 광고계정 혜택/);
   assert.match(html, /해외매체 카드 결제는 <span class="loss-red">추가 비용이 발생합니다<\/span>/);

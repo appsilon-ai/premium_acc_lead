@@ -56,7 +56,7 @@ for (const route of routes) test(route + ' uses full supplied lockups without du
   for (const img of imgs) {
     const src = img.match(/src=["']([^"']+)["']/)?.[1] || '';
     const file = src.split(/[?#]/)[0].split('/').at(-1);
-    if (/^(toss(?:-ads|-user-cutout-v1|-tight-v2)?|youtube(?:-tight-v2)?|linkedin(?:-tight-v2)?|reddit|snapchat|x)[.](png|svg|webp|jpe?g)$/.test(file)) assert.ok(src.startsWith('/logos/supplied-v8/') || (route === 'lp/metabonus/index.html' && src.startsWith('/lp/metabonus/assets/media-gray-v1/')), src);
+    if (/^(toss(?:-ads|-user-cutout-v1|-tight-v2)?|youtube(?:-tight-v2)?|linkedin(?:-tight-v2)?|reddit|snapchat|x)[.](png|svg|webp|jpe?g)$/.test(file)) assert.ok(src.startsWith('/logos/supplied-v8/') || src.startsWith('/logos/mono-v1/') || (route === 'lp/metabonus/index.html' && src.startsWith('/lp/metabonus/assets/media-gray-v1/')), src);
   }
   assert.ok(html.includes('width:auto!important;height:24px!important;max-width:none!important;max-height:none!important'));
   assert.ok(html.includes('.media-marquee-cell img[data-supplied-logo]{height:18px!important}'));
@@ -88,7 +88,7 @@ for (const route of routes) test(route + ' uses full supplied lockups without du
     else if (tag.startsWith('<div')) stack.push(stack.some(Boolean) || tag.includes('aria-hidden="true"'));
     else if (stack.some(Boolean) && tag.includes('data-supplied-logo')) { hiddenImages++; assert.ok(tag.includes('alt=""'), 'duplicate loop alt must be empty'); }
   }
-  assert.equal(hiddenImages, route === 'index.html' ? 3 : route === 'lp/metabonus/index.html' ? 6 : 9);
+  assert.equal(hiddenImages, route === 'index.html' ? 0 : 6); // hero duplicate loops now carry data-mono-logo artwork (tests/mono-media-slider.test.mjs)
   const pairs = html.split('class="supplied-x-pair"').length - 1;
   assert.equal(pairs, 2, 'one X/Twitter group in each existing X slot');
   assert.equal(html.split('data-supplied-logo="twitter-ads"').length - 1, pairs);
