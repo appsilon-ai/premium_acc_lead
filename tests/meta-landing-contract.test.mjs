@@ -80,7 +80,7 @@ test('Meta landing reuses verified first-party operator and media assets', () =>
     assert.ok(html.includes(copy), `missing operator proof ${copy}`);
   }
   assert.match(html, /서울 강남구 역삼로 136길, 6층 \(신명빌딩\)/);
-  assert.match(html, /href="https:\/\/www\.appsilon\.co\.kr"[^>]*>운영사 홈페이지<\/a>/);
+  assert.match(html, /<a class="footer-home-link" href="https:\/\/www\.appsilon\.co\.kr" target="_blank" rel="noopener" data-appsilon-home="footer_text">공식 홈페이지 appsilon\.co\.kr<\/a>/);
   assert.match(html, /<p class="consent-note">신청 시 입력하신 정보는 앱실론코퍼레이션\(주\) <a class="consent-detail" href="\/#privacy-policy" target="_blank" rel="noopener">개인정보 수집·이용 안내<\/a>에 따라 광고비 진단과 연락에만 활용됩니다\.<\/p>/);
   assert.doesNotMatch(html, /privacy-consent|type="checkbox" required|수집·이용에 동의합니다|목적: 광고비 진단 및 연락|보유·이용 기간: 2년/);
   assert.doesNotMatch(html, /영동대로128길|보유 기간: 12개월|href="https:\/\/appsilon\.kr">운영사 홈페이지/);
@@ -1147,4 +1147,18 @@ test('Meta landing removes the slide-like section accent and floats the mobile C
   assert.match(html, /\.sticky-cta\{[^}]*padding:0 14px 6px;[^}]*background:transparent;[^}]*transform:translateY\(120%\)/);
   assert.doesNotMatch(html, /\.sticky-cta\{[^}]*backdrop-filter/);
   assert.match(html, /\.sticky-cta \.btn\{[^}]*min-height:48px;[^}]*box-shadow:0 10px 28px rgba\(7,21,47,\.3\),0 3px 8px rgba\(7,21,47,\.18\)/);
+});
+
+test('Meta landings link every APPSILON logo and the footer to the official homepage', () => {
+  for (const page of [html, bonusHtml]) {
+    const homeLink = (location, cls = 'appsilon-home-link') => `<a class="${cls}" href="https://www.appsilon.co.kr" target="_blank" rel="noopener" aria-label="APPSILON 공식 홈페이지" data-appsilon-home="${location}">`;
+    assert.ok(page.includes(homeLink('header_logo', 'appsilon-home-link hero-appsilon-link') + '<img class="hero-appsilon-logo" src="../../logos/appsilon-white-wordmark-v1.png" alt="APPSILON"></a>'));
+    assert.ok(page.includes(homeLink('faq_logo') + '<img class="appsilon-footer-logo" src="../../logos/appsilon.png" alt="APPSILON"></a>'));
+    assert.ok(page.includes(homeLink('footer_logo') + '<img class="footer-corporation-logo" src="../../logos/appsilon.png" alt="APPSILON"></a>'));
+    assert.ok(page.includes('data-appsilon-home="footer_text">공식 홈페이지 appsilon.co.kr</a>'));
+    assert.doesNotMatch(page, /<img class="(hero-appsilon-logo|appsilon-footer-logo|footer-corporation-logo)"[^>]*>(?!<\/a>)/);
+    assert.match(page, /\.appsilon-home-link\{display:block;width:fit-content;max-width:100%;line-height:0;border-radius:6px\}/);
+    assert.match(page, /if\(link\)track\('appsilon_home_click',\{link_location:link\.dataset\.appsilonHome,link_url:link\.href\}\)/);
+    assert.doesNotMatch(page, />운영사 홈페이지</);
+  }
 });
