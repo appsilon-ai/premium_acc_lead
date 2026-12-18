@@ -278,12 +278,13 @@ test('Meta landing uses natural scrolling, calm reveal motion, and a right-edge 
 test('Meta landing uses the reference-aligned pitch and a working savings calculator', () => {
   assert.match(html, /class="hero-savings-card"/);
   const heroSection = html.match(/<header class="snap-section hero"[\s\S]*?<\/header>/)?.[0] || '';
-  assert.match(heroSection, /class="hero-media-marquee media-marquee"/);
+  assert.match(heroSection, /class="hero-media-marquee media-marquee" data-mono-slider/);
   assert.equal((heroSection.match(/class="media-marquee-loop"/g) || []).length, 2);
   assert.equal((heroSection.match(/class="media-marquee-cell"/g) || []).length, 16);
-  for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg']]) {
-    assert.ok(heroSection.includes(`/lp/meta/assets/media-slider-v2/${brand}-tight-v2.${extension}`), `missing hero marquee asset ${brand}`);
+  for (const brand of ['meta', 'google', 'tiktok', 'naver', 'kakao', 'toss-ads', 'youtube', 'linkedin']) {
+    assert.equal(heroSection.split(`src="/logos/mono-v1/${brand}.png"`).length - 1, 2, `missing hero mono asset ${brand}`);
   }
+  assert.doesNotMatch(heroSection, /media-slider-v2|supplied-v8/);
   assert.doesNotMatch(heroSection, /hero-media-strip/);
   assert.match(html, /해외매체 광고비 절감/);
   assert.match(html, /파트너 계정 혜택/);
@@ -536,9 +537,13 @@ test('Meta landing renders the complete media list with image assets', () => {
   assert.doesNotMatch(mediaSection, /appsilon\.png|앱실론코퍼레이션/);
   assert.doesNotMatch(html, /id="operator"/);
   assert.doesNotMatch(mediaSection, /text-logo/);
-  const normalizedAssets = ['meta', 'google', 'tiktok', 'naver', 'kakao', 'danggeun', 'pinterest', 'line', 'amazon', 'yahoo', 'kt-townboard', 'focus-media', 'unity-ads', 'mediameet'];
+  const normalizedAssets = ['meta', 'google', 'tiktok', 'naver', 'kakao', 'danggeun', 'pinterest', 'line', 'amazon', 'yahoo', 'kt-townboard', 'unity-ads'];
   for (const asset of normalizedAssets) {
     assert.ok(mediaSection.includes(`../../logos/media-cutout-v1/${asset}.png`), `missing normalized asset ${asset}`);
+  }
+  for (const asset of ['focus-media', 'mediameet']) {
+    assert.ok(mediaSection.includes(`/logos/media-cutout-v2/${asset}.png`), `missing CEO-supplied asset ${asset}`);
+    assert.ok(!mediaSection.includes(`media-cutout-v1/${asset}.png`), `stale ${asset} artwork`);
   }
   assert.ok(mediaSection.includes('/logos/supplied-v8/toss-ads.png'), 'missing user-supplied transparent Toss wordmark');
   assert.doesNotMatch(mediaSection, /class="(?:compact|tall)"|line\.jpg/);
@@ -574,7 +579,7 @@ test('Meta media sliders retain unaffected alpha-tight artwork and marquee struc
   ]);
   for (const [brand, [expectedWidth, expectedHeight]] of expected) {
     const asset = `${brand}-tight-v2.png`;
-    assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${asset}`, 'g')) || []).length, 6, `all three slider loops must use ${brand}`);
+    assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${asset}`, 'g')) || []).length, 4, `light-section slider loops must use ${brand}`);
     const file = await readFile(new URL(`../lp/meta/assets/media-slider-v2/${asset}`, import.meta.url));
     assert.equal(file[25], 6, `${brand} slider logo must be RGBA`);
     const { width, height, pixels, stride } = decodeRgbaPng(file);
@@ -592,7 +597,7 @@ test('Meta media sliders retain unaffected alpha-tight artwork and marquee struc
     assert.equal(maxAlpha, 255, `${brand} slider logo needs opaque artwork`);
   }
   const kakaoAsset = 'kakao-tight-v2.svg';
-  assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${kakaoAsset}`, 'g')) || []).length, 6);
+  assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${kakaoAsset}`, 'g')) || []).length, 4);
   const kakaoSvg = await readFile(new URL(`../lp/meta/assets/media-slider-v2/${kakaoAsset}`, import.meta.url), 'utf8');
   assert.match(kakaoSvg, /viewBox="0\.3092028 0\.2218 23\.6083902 7\.2201999"/);
   assert.match(kakaoSvg, /<path/);
@@ -937,7 +942,7 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   assert.match(bonusHtml, /data-section="consultation-and-faq" data-flow-step="5"/);
   assert.match(bonusHtml, /Meta 광고 운영·인보이스 전환 상담/);
   assert.match(bonusHtml, /\.metabonus-five-flow \.hero-cta-row \.btn,\.metabonus-five-flow \.hero-card-cta,\.metabonus-five-flow \.sticky-cta \.btn\{min-height:52px\}/);
-  assert.doesNotMatch(bonusHtml, /class="hero-media-marquee media-marquee"/);
+  assert.match(bonusHtml.match(/<header class="snap-section hero"[\s\S]*?<\/header>/)?.[0] || '', /class="hero-media-marquee media-marquee" data-mono-slider/);
   assert.doesNotMatch(bonusHtml, /class="payment-flow"/);
   assert.doesNotMatch(bonusHtml, /class="benefit-grid"/);
   assert.match(bonusHtml, /key:'ad-profile'/);

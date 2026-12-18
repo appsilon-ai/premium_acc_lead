@@ -2626,6 +2626,26 @@ form.lead label .q-icon .ui-icon{display:block}
     @media(max-width:1023px){img[data-supplied-logo]{height:20px!important}}
     @media(max-width:640px){img[data-supplied-logo]{height:18px!important}.media-connection-logo img[data-supplied-logo]{height:14px!important}.supplied-x-pair{gap:3px}}
   </style>
+  <style id="mono-media-slider-v1">
+    /* Top hero media slider (all partneragency.net landing pages): appsilon.co.kr-style monochrome marquee.
+       Single-tone #E2E8F0 alpha-tight artwork (logos/mono-v1, prepared from appsilon.co.kr / CEO files) on the dark hero,
+       equal full-artwork height, edge-to-edge gap 42px (PC) / 28px (mobile), no CSS colour filters. */
+    [data-mono-slider]{overflow:hidden}
+    [data-mono-slider] .hero-media-track,[data-mono-slider] .media-marquee-track{display:flex!important;width:max-content!important;align-items:center;animation:monoMediaSlide 26s linear infinite!important;will-change:transform}
+    [data-mono-slider] .hero-media-loop,[data-mono-slider] .media-marquee-loop{display:flex!important;align-items:center;flex:0 0 auto;gap:42px!important;padding-right:42px!important;margin:0!important}
+    [data-mono-slider] .hero-media-cell,[data-mono-slider] .media-marquee-cell{display:flex!important;align-items:center;justify-content:center;width:max-content!important;height:36px!important;padding:0!important;margin:0!important;background:transparent!important;flex:0 0 auto}
+    [data-mono-slider] img[data-mono-logo]{display:block;width:auto!important;height:20px!important;max-width:none!important;max-height:none!important;object-fit:contain;filter:none!important;opacity:1!important;transform:none!important;background:transparent!important;mix-blend-mode:normal!important}
+    [data-mono-slider]:hover .hero-media-track,[data-mono-slider]:hover .media-marquee-track{animation-play-state:paused!important}
+    @keyframes monoMediaSlide{to{transform:translateX(-50%)}}
+    @media(max-width:640px){
+      [data-mono-slider] .hero-media-track,[data-mono-slider] .media-marquee-track{animation-duration:20s!important}
+      [data-mono-slider] .hero-media-loop,[data-mono-slider] .media-marquee-loop{gap:28px!important;padding-right:28px!important}
+      [data-mono-slider] .hero-media-cell,[data-mono-slider] .media-marquee-cell{height:28px!important}
+      [data-mono-slider] img[data-mono-logo]{height:15px!important}
+    }
+    @media(prefers-reduced-motion:reduce){[data-mono-slider] .hero-media-track,[data-mono-slider] .media-marquee-track{animation:none!important;transform:none!important}}
+    .hero-partner-lockup img[data-mono-logo]{width:auto!important;height:14px!important;filter:none!important;opacity:1!important}
+  </style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -2743,28 +2763,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header class="hero">
   <div class="container hero-grid">
     <div>
-      <div class="hero-media-marquee" aria-label="APPSILON 취급 광고 매체">
+      <div class="hero-media-marquee" data-mono-slider aria-label="APPSILON 취급 광고 매체">
         <div class="hero-media-track">
-          <div class="hero-media-loop">
-            <div class="hero-media-cell" data-brand="meta"><img src="logos/meta.svg" alt="Meta" /></div>
-            <div class="hero-media-cell" data-brand="google"><img src="logos/google.svg" alt="Google Ads" /></div>
-            <div class="hero-media-cell" data-brand="tiktok"><img src="logos/tiktok.svg" alt="TikTok For Business" /></div>
-            <div class="hero-media-cell" data-brand="naver"><img src="logos/naver.png" alt="NAVER" /></div>
-            <div class="hero-media-cell" data-brand="kakao"><img src="logos/kakao.svg" alt="Kakao" /></div>
-            <div class="hero-media-cell" data-brand="toss"><img data-supplied-logo="toss-ads" src="/logos/supplied-v8/toss-ads.png" alt="Toss Ads" /></div>
-            <div class="hero-media-cell" data-brand="youtube"><span class="hero-media-lockup"><img data-supplied-logo="youtube" src="/logos/supplied-v8/youtube.png" alt="YouTube" /></span></div>
-            <div class="hero-media-cell" data-brand="linkedin"><span class="hero-media-lockup"><img data-supplied-logo="linkedin" src="/logos/supplied-v8/linkedin.png" alt="LinkedIn Ads" /></span></div>
-          </div>
-          <div class="hero-media-loop" aria-hidden="true">
-            <div class="hero-media-cell" data-brand="meta"><img src="logos/meta.svg" alt="" /></div>
-            <div class="hero-media-cell" data-brand="google"><img src="logos/google.svg" alt="" /></div>
-            <div class="hero-media-cell" data-brand="tiktok"><img src="logos/tiktok.svg" alt="" /></div>
-            <div class="hero-media-cell" data-brand="naver"><img src="logos/naver.png" alt="" /></div>
-            <div class="hero-media-cell" data-brand="kakao"><img src="logos/kakao.svg" alt="" /></div>
-            <div class="hero-media-cell" data-brand="toss"><img data-supplied-logo="toss-ads" src="/logos/supplied-v8/toss-ads.png" alt="" /></div>
-            <div class="hero-media-cell" data-brand="youtube"><span class="hero-media-lockup"><img data-supplied-logo="youtube" src="/logos/supplied-v8/youtube.png" alt="" /></span></div>
-            <div class="hero-media-cell" data-brand="linkedin"><span class="hero-media-lockup"><img data-supplied-logo="linkedin" src="/logos/supplied-v8/linkedin.png" alt="" /></span></div>
-          </div>
+          <div class="hero-media-loop"><div class="hero-media-cell" data-brand="meta"><img data-mono-logo="meta" src="/logos/mono-v1/meta.png" alt="Meta" width="99" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="google"><img data-mono-logo="google" src="/logos/mono-v1/google.png" alt="Google Ads" width="60" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="tiktok"><img data-mono-logo="tiktok" src="/logos/mono-v1/tiktok.png" alt="TikTok" width="82" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="naver"><img data-mono-logo="naver" src="/logos/mono-v1/naver.png" alt="NAVER" width="104" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="kakao"><img data-mono-logo="kakao" src="/logos/mono-v1/kakao.png" alt="Kakao" width="74" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="toss"><img data-mono-logo="toss-ads" src="/logos/mono-v1/toss-ads.png" alt="Toss Ads" width="107" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="youtube"><img data-mono-logo="youtube" src="/logos/mono-v1/youtube.png" alt="YouTube" width="89" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="linkedin"><img data-mono-logo="linkedin" src="/logos/mono-v1/linkedin.png" alt="LinkedIn Ads" width="79" height="20" decoding="async"></div></div>
+          <div class="hero-media-loop" aria-hidden="true"><div class="hero-media-cell" data-brand="meta"><img data-mono-logo="meta" src="/logos/mono-v1/meta.png" alt="" width="99" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="google"><img data-mono-logo="google" src="/logos/mono-v1/google.png" alt="" width="60" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="tiktok"><img data-mono-logo="tiktok" src="/logos/mono-v1/tiktok.png" alt="" width="82" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="naver"><img data-mono-logo="naver" src="/logos/mono-v1/naver.png" alt="" width="104" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="kakao"><img data-mono-logo="kakao" src="/logos/mono-v1/kakao.png" alt="" width="74" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="toss"><img data-mono-logo="toss-ads" src="/logos/mono-v1/toss-ads.png" alt="" width="107" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="youtube"><img data-mono-logo="youtube" src="/logos/mono-v1/youtube.png" alt="" width="89" height="20" decoding="async"></div><div class="hero-media-cell" data-brand="linkedin"><img data-mono-logo="linkedin" src="/logos/mono-v1/linkedin.png" alt="" width="79" height="20" decoding="async"></div></div>
         </div>
       </div>
 
@@ -3325,15 +3327,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a class="media-logo-tile" data-rank="10" href="#m-global" data-name="Snapchat Ads"><span class="mlt-rank">10</span><img data-supplied-logo="snapchat" src="/logos/supplied-v8/snapchat.png" alt="Snapchat Ads" class="lg" loading="lazy" /><span class="mlt-pct">1.1%</span></a>
       <!-- 그 외 지원 매체 (순위 외 · 소량 신청) -->
       <a class="media-logo-tile" href="#m-google" data-name="YouTube · 동영상 광고"><img data-supplied-logo="youtube" src="/logos/supplied-v8/youtube.png" alt="YouTube" class="lg" loading="lazy" /><span class="mlt-pct">1.8%</span></a>
-      <a class="media-logo-tile" href="#m-global" data-name="LINE Ads Platform"><img src="logos/line.jpg" alt="LINE Ads Platform" class="lg" loading="lazy" /><span class="mlt-pct">1.2%</span></a>
+      <a class="media-logo-tile" href="#m-global" data-name="LINE Ads Platform"><img src="/logos/media-cutout-v1/line.png" alt="LINE Ads Platform" class="lg" loading="lazy" /><span class="mlt-pct">1.2%</span></a>
       <a class="media-logo-tile" href="#m-global" data-name="Amazon Ads"><img src="logos/amazon.svg" alt="Amazon Ads" loading="lazy" /><span class="mlt-pct">1.0%</span></a>
       <a class="media-logo-tile" href="#m-global" data-name="Reddit Ads"><img data-supplied-logo="reddit" src="/logos/supplied-v8/reddit.png" alt="Reddit Ads" loading="lazy" /><span class="mlt-pct">0.9%</span></a>
       <a class="media-logo-tile" href="#m-global" data-name="Apple Search Ads"><img src="logos/apple.svg" alt="Apple Search Ads" class="lg" loading="lazy" /><span class="mlt-pct">0.8%</span></a>
-      <a class="media-logo-tile" href="#m-global" data-name="Yahoo! DSP"><span class="text-logo yahoo">Yahoo!</span><span class="mlt-pct">0.7%</span></a>
+      <a class="media-logo-tile" href="#m-global" data-name="Yahoo! DSP"><img src="/logos/media-cutout-v1/yahoo.png" alt="Yahoo! DSP" loading="lazy" /><span class="mlt-pct">0.7%</span></a>
       <a class="media-logo-tile" href="#m-domestic" data-name="KT · 타운보드 광고"><img src="logos/kt-townboard.png" alt="KT TOWNBOARD" class="lg" loading="lazy" /><span class="mlt-pct">0.7%</span></a>
-      <a class="media-logo-tile" href="#m-domestic" data-name="포커스미디어 · 엘리베이터 광고"><img src="logos/focus-media.svg" alt="포커스미디어" loading="lazy" /><span class="mlt-pct">0.7%</span></a>
+      <a class="media-logo-tile" href="#m-domestic" data-name="포커스미디어 · 엘리베이터 광고"><img data-ceo-logo="focus-media" src="/logos/media-cutout-v2/focus-media.png" alt="포커스미디어" loading="lazy" /><span class="mlt-pct">0.7%</span></a>
       <a class="media-logo-tile" href="#m-global" data-name="Unity Ads"><img src="logos/unity-ads.svg" alt="Unity Ads" loading="lazy" /><span class="mlt-pct">0.6%</span></a>
-      <a class="media-logo-tile" href="#m-domestic" data-name="GS MediaMeet · 옥외 매체"><img src="logos/mediameet.svg" alt="MEDIAMEET (GS 넷비전 × iMP)" loading="lazy" /><span class="mlt-pct">0.6%</span></a>
+      <a class="media-logo-tile" href="#m-domestic" data-name="GS MediaMeet · 옥외 매체"><img data-ceo-logo="mediameet" src="/logos/media-cutout-v2/mediameet.png" alt="GS MEDIAMEET" loading="lazy" /><span class="mlt-pct">0.6%</span></a>
     </div>
     <div class="media-detail-grid">
       <div class="media-detail featured" id="m-meta">
