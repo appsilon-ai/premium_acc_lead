@@ -319,7 +319,7 @@ test('curated Meta minimum question limits the threshold to Meta only', async ()
 test('Meta reward and cashback questions distinguish three benefit mechanisms', async () => {
   state.aiMode = 'normal';
   state.aiText = null;
-  const approvedAnswer = 'Meta 광고비 혜택은 세 가지로 구분됩니다. ① 별도 조건을 충족하면 최대 8%의 프로모션 리워드가 적용될 수 있고, ② 계약·실적 구간에 따라 최대 2.7%의 실적 캐시백이 실제 지급·적립됩니다. ③ 해외 카드 결제를 파트너 인보이스로 전환하면 카드 브랜드·해외 이용·환전·DCC 비용을 줄여 결제 비용 기준 5% 이상 절감 효과를 별도로 기대할 수 있습니다. 이 결제 비용 절감은 해외 매체에만 해당하며, 국내 매체는 대행사 캐시백으로 안내하고 TikTok은 기존 광고계정과 결제수단을 유지한 채 캐시백만 받는 방식도 가능합니다. 캐시백은 전체 광고비 절감 효과 중 한 항목일 뿐이며 각 수치는 단순 합산되거나 보장되지 않고 실제 적용은 결제·계정·실적·프로모션·계약 조건에 따라 달라집니다.';
+  const approvedAnswer = 'Meta 광고비 혜택은 세 가지로 구분됩니다. ① 해외 카드 결제를 파트너 인보이스로 전환하면 카드 브랜드·해외 이용·환전·DCC 비용을 줄여 결제 비용 기준 5.4~8.0%, 최소 5.4% 이상 절감 효과를 기대할 수 있습니다. ② 여기에 분기 유효 광고 실적 기준으로 Meta 리워드가 최대 2.7% 추가로 실제 지급·적립되며(비누진), ①과 ②를 합한 혜택은 최대 10.7%입니다(이용료 별도). ③ 별도 조건을 충족하면 최대 8%의 프로모션 리워드가 적용될 수 있으나 위 최대 10.7%에는 포함하지 않습니다. 결제 비용 절감은 해외 매체에만 해당하며, 국내 매체는 대행사 캐시백으로 안내하고 TikTok은 기존 광고계정과 결제수단을 유지한 채 캐시백만 받는 방식도 가능합니다. Meta 리워드(캐시백)는 전체 광고비 절감 효과 중 한 항목이며, 각 수치는 보장되지 않고 실제 적용은 결제·계정·실적·프로모션·계약 조건에 따라 달라집니다.';
   const questions = [
     'Meta 리워드 금액은 얼마인가요?',
     '메타 리워드 비율이 어떻게 되나요?',
@@ -388,13 +388,13 @@ test('TikTok and domestic media benefit questions keep payment savings and cashb
   assert.equal(state.aiCalls, callsBefore);
 });
 
-test('card fee questions explain every overseas payment cost component and the 5%+ mechanism', async () => {
+test('card fee questions explain every overseas payment cost component and the 5.4~8.0% mechanism', async () => {
   state.aiMode = 'normal';
   state.aiText = null;
-  const approvedAnswer = '해외 매체 광고비를 신용카드로 결제하면 Visa·Mastercard·American Express·UnionPay 등 국제 카드 브랜드 수수료, 카드사의 해외 결제 이용 수수료, 환전 비용이 겹칠 수 있습니다. 원화 결제는 통상 두 차례, USD 결제는 통상 한 차례 환전 과정에서 비용이 발생할 수 있고, 원화 결제에 DCC가 적용되면 약 5~8%의 처리 마진이 추가될 수 있습니다. APPSILON의 파트너 인보이스 구조는 이런 카드 브랜드·해외 이용·환전·DCC 비용을 피하거나 줄여 결제 비용 기준 총 5% 이상 절감 효과를 기대하는 방식입니다. 실제 절감액은 카드 브랜드·발급사·결제 통화·DCC 적용 여부와 계약 조건에 따라 달라지며 동일한 비율을 보장하지 않습니다.';
+  const approvedAnswer = '해외 매체 광고비를 신용카드로 결제하면 Visa·Mastercard·American Express·UnionPay 등 국제 카드 브랜드 수수료, 카드사의 해외 결제 이용 수수료, 환전 비용이 겹칠 수 있습니다. 원화 결제는 통상 두 차례, USD 결제는 통상 한 차례 환전 과정에서 비용이 발생할 수 있고, 카드·DCC 적용 여부에 따라 이 비용은 광고비의 약 5.4~8.0%에 이를 수 있습니다. APPSILON의 파트너 인보이스 구조는 이런 카드 브랜드·해외 이용·환전·DCC 비용을 피하거나 줄여 결제 비용 기준 5.4~8.0%, 최소 5.4% 이상 절감 효과를 기대하는 방식입니다. 실제 절감액은 카드 브랜드·발급사·결제 통화·DCC 적용 여부와 계약 조건에 따라 달라지며 동일한 비율을 보장하지 않습니다.';
   const questions = [
     '카드 수수료가 어떻게 낮아지나요?',
-    '해외 매체 결제 비용을 왜 5% 이상 아낄 수 있나요?',
+    '해외 매체 결제 비용을 왜 5.4% 이상 아낄 수 있나요?',
     '원화 결제 DCC 수수료는 어떻게 절감하나요?',
     'Meta 광고비 카드 결제 수수료가 왜 줄어요?',
   ];
@@ -408,8 +408,9 @@ test('card fee questions explain every overseas payment cost component and the 5
     assert.match(result.body.answer, /Visa·Mastercard·American Express·UnionPay/);
     assert.match(result.body.answer, /해외 결제 이용 수수료/);
     assert.match(result.body.answer, /원화 결제는 통상 두 차례, USD 결제는 통상 한 차례/);
-    assert.match(result.body.answer, /DCC가 적용되면 약 5~8%/);
-    assert.match(result.body.answer, /총 5% 이상 절감 효과/);
+    assert.match(result.body.answer, /카드·DCC 적용 여부에 따라 이 비용은 광고비의 약 5\.4~8\.0%/);
+    assert.match(result.body.answer, /5\.4~8\.0%, 최소 5\.4% 이상 절감 효과/);
+    assert.doesNotMatch(result.body.answer, /약 5~8%|총 5% 이상/);
   }
 
   assert.equal(state.aiCalls, callsBefore);
@@ -492,7 +493,10 @@ test('Meta reward answers never expose the 0.5% floor even if the model generate
   assert.doesNotMatch(result.body.answer, /0[.,]5\s*%/);
   assert.match(result.body.answer, /최대 8%/);
   assert.match(result.body.answer, /최대 2\.7%/);
-  assert.match(result.body.answer, /5% 이상 절감/);
+  assert.match(result.body.answer, /최소 5\.4% 이상 절감/);
+  assert.match(result.body.answer, /Meta 리워드가 최대 2\.7% 추가/);
+  assert.match(result.body.answer, /최대 10\.7%입니다\(이용료 별도\)/);
+  assert.doesNotMatch(result.body.answer, /구간|0[.,]5\s*%/);
 
   const floorVariants = [
     ['매체별 리워드 범위를 알려주세요.', 'Meta 계약상 리워드는 0.5 퍼센트부터 적용됩니다.'],
@@ -515,6 +519,10 @@ test('Meta reward answers never expose the 0.5% floor even if the model generate
     ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5 이상 2.7% 이하입니다.'],
     ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 최저 0.5, 최대 2.7%입니다.'],
     ['매체별 리워드 구간은?', 'Meta 계약상 리워드는 0.5퍼부터 적용됩니다.'],
+    ['Meta 리워드 구간은?', 'Meta 리워드는 실적에 따라 1.5%~2.7% 범위로 적용됩니다.'],
+    ['Meta 리워드 구간은?', 'Meta 리워드는 분기 실적이 USD 25만 이하이면 1.5%가 적용됩니다.'],
+    ['Meta 리워드 구간은?', 'Meta 캐시백은 USD 100만이면 2.5%, 초과 시 2.7%입니다.'],
+    ['Meta 리워드 구간은?', 'Meta 리워드는 구간별 요율로 2.0%까지 적용됩니다.'],
   ];
   for (const [question, aiText] of floorVariants) {
     state.usage = { out_allowed: true, out_question_count: 1, out_remaining: 7, out_session_status: 'active' };
