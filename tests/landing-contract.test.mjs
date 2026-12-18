@@ -27,8 +27,12 @@ test('media comparison cards keep the expected ordered contract', () => {
   assert.equal((html.match(/class="m-price-compare"/g) || []).length, 9);
   assert.equal((html.match(/class="m-price-row is-partner"/g) || []).length, 9);
   const section = html.match(/<section id="supported-media"[\s\S]*?<\/section>/)?.[0] || '';
-  assert.match(section, /조건부 더블\+\+ 리워드 · 상세 리워드율과 적용 조건은 상담 시 안내합니다\./);
-  assert.equal((section.match(/조건부 더블\+\+ 리워드/g) || []).length, 10);
+  assert.match(section, /Meta 리워드 \+최대 2\.7% 추가 · 그 외 매체의 조건부 캐시백 \+ 리워드 보너스 상세 리워드율과 적용 조건은 상담 시 안내합니다\./);
+  assert.match(section, /<div class="m-benefit">\+ Meta 리워드 \+최대 2\.7% 추가<\/div>/);
+  assert.equal((section.match(/조건부 캐시백 \+ 리워드 보너스/g) || []).length, 9);
+  assert.doesNotMatch(html, /더블\+\+|0\.5\s*[~～\-–]\s*2\.7/);
+  assert.doesNotMatch(section, /class="m-price-val">약 (?:7|4\.8|4)%/);
+  assert.equal((section.match(/<strong class="m-price-val">5\.4~8\.0%<\/strong>/g) || []).length, 5);
   assert.doesNotMatch(section, /보너스 크레딧 약 [\d.~]+%|매체별 보너스 약 [\d.~]+%|예상 보너스[\s\S]*?약 14%|보너스·할인[\s\S]*?최대 14%/);
 });
 
@@ -331,7 +335,11 @@ test('both landing and API keep monthly budget as an exact integer in 만원 uni
 });
 
 test('homepage uses one qualified payment-cost model without unsupported partner causation', () => {
-  assert.match(html, /결제 비용 절감액만 계산하고, 조건부 리워드의 상세 요율과 적용 조건은 상담에서 안내합니다/);
+  assert.match(html, /계산기는 카드결제 비용 절감률 하한 5\.4%만 반영합니다\. Meta 리워드\(분기 유효실적 기준 최대 2\.7%, 비누진\)는 표시 금액에 포함하지 않으며/);
+  assert.match(html, /<div class="hero-mega-label">카드결제 비용 5\.4~8\.0% 절감 \+ Meta 리워드 \+최대 2\.7% 추가<\/div>/);
+  assert.match(html, /<span class="hero-mega-reward">최대<\/span> <span data-count-target="10\.7" data-count-decimals="1">10\.7<\/span>/);
+  assert.match(html, /const feeSave = part \* 0\.054;/);
+  assert.doesNotMatch(html, /part \* 0\.05;|수수료 4\.8~7\.8%|cmp-bad">4 ~ 7%|약 <b>4 ~ 9%/);
   assert.match(html, /카드 최종 청구 금액/);
   assert.match(html, /data-count-target="105693800"/);
   assert.match(html, /data-count-target="5693800"/);
@@ -342,12 +350,12 @@ test('homepage uses one qualified payment-cost model without unsupported partner
   assert.doesNotMatch(html, /Meta Badged Marketing Partner/);
   assert.match(html, /Meta Partner Directory 등재 이력/);
   assert.doesNotMatch(html, /const bonus\s+= part \* 0\.027|const minBonus = part \* 0\.10|const maxBonus = part \* 0\.17/);
-  assert.match(html, /표시 금액은 결제 비용 5% 절감만 계산한 예시입니다\. 리워드 요율은 상담에서 확인합니다/);
+  assert.match(html, /표시 금액은 카드결제 비용 절감률 하한 5\.4%만 계산한 예시입니다\(실제 5\.4~8\.0%\)\. Meta 리워드 최대 2\.7% 추가분은 표시 금액에 포함하지 않으며, 이용료는 별도입니다/);
   assert.match(html, /가정 연간 결제비용 절감액/);
   assert.match(html, /<span>상세 리워드율<\/span>[\s\S]*?<span class="num">상담 시 안내<\/span>/);
   assert.doesNotMatch(html, /data-count-target="2\.7"|Meta 최상위 구간 가정 예시|국내 매체 리워드 범위 예시/);
   assert.match(html, /\.hero-mega-label\{[^}]*word-break:keep-all/);
-  assert.match(html, /결제 비용 절감과 조건부 더블\+\+ 리워드를 따로 확인하세요/);
+  assert.match(html, /카드결제 비용 절감에 Meta 리워드가 추가됩니다\. 이용료 별도\./);
   assert.match(html, /const hideInputs = mode === 'domestic'/);
   assert.match(html, /\.calc-range-wrap'\)\.classList\.toggle\('hidden', hideInputs\)/);
   assert.doesNotMatch(html, /function fmtRange\(/);
