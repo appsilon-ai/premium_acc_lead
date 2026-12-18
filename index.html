@@ -2726,7 +2726,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- NAV -->
 <nav class="top">
   <div class="container nav-inner">
-    <a href="#" class="logo" aria-label="APPSILON">
+    <a href="https://www.appsilon.co.kr" class="logo" target="_blank" rel="noopener" aria-label="APPSILON 공식 홈페이지" data-appsilon-home="header_logo">
       <img class="logo-img" src="logos/appsilon.png" alt="APPSILON" width="345" height="60" />
     </a>
     <div class="nav-cta">
@@ -3879,7 +3879,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="container">
     <div class="footer-grid">
       <div>
-        <a class="footer-brand" href="https://www.appsilon.co.kr" target="_blank" rel="noopener noreferrer">
+        <a class="footer-brand" href="https://www.appsilon.co.kr" target="_blank" rel="noopener" aria-label="APPSILON 공식 홈페이지" data-appsilon-home="footer_logo">
           <img src="logos/appsilon.png" alt="APPSILON" width="345" height="60"> <span>공식 운영사</span>
         </a>
         <div class="footer-proof-grid" aria-label="운영 신뢰 정보">
@@ -3894,6 +3894,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p><b>회사명</b> 앱실론코퍼레이션(주) <span aria-hidden="true">·</span> <b>대표</b> 온재현</p>
         <p><b>소재지</b> 서울 강남구 역삼로 136길, 6층 (신명빌딩)</p>
         <p><b>통신판매신고번호</b> 2021-서울강남-04074</p>
+        <p><b>공식 홈페이지</b> <a class="footer-home-link" href="https://www.appsilon.co.kr" target="_blank" rel="noopener" data-appsilon-home="footer_business">appsilon.co.kr</a></p>
         <p><b>사업자등록번호</b> 810-81-01685 <span aria-hidden="true">·</span> <a href="https://www.ftc.go.kr/info/bizinfo/communicationViewPopup.jsp?wrkr_no=8108101685" target="_blank" rel="noopener noreferrer">사업자 정보 확인</a></p>
       </div>
     </div>
@@ -3911,7 +3912,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="footer-links"><a href="https://www.appsilon.co.kr/개인정보처리방침" target="_blank" rel="noopener noreferrer">전체 개인정보처리방침 보기</a>
         <a href="#privacy-policy">개인정보처리방침</a>
         <a href="#service-guide">서비스 이용 안내</a>
-        <a href="https://www.appsilon.co.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a>
       </div>
     </div>
   </div>
@@ -3973,6 +3973,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // 2) 디버깅 로그
     if (window.console && console.log) console.log('[Track]', eventName, enriched);
   }
+
+  // APPSILON 공식 홈페이지 이동(헤더·푸터 로고, 푸터 링크) — 외부 이동 클릭 기록용, 전환 이벤트 아님
+  document.addEventListener('click', function(e){
+    var link = e.target && e.target.closest ? e.target.closest('[data-appsilon-home]') : null;
+    if (link) track('appsilon_home_click', { link_location: link.getAttribute('data-appsilon-home'), link_url: link.href });
+  });
 
   // ========== 상수 선언 (TDZ 방지 위해 최상단 배치) ==========
   const LEAD_ENDPOINT = "/api/lead";   // Vercel Serverless Function 경로

@@ -154,7 +154,7 @@ test('trust footer exposes verified operator and working policy destinations', (
   assert.match(html, /general_privacy_form/);
   assert.match(html, /<p class="agree-note">신청 시 입력하신 정보는 앱실론코퍼레이션\(주\) <a class="consent-detail" href="\/#privacy-policy" target="_blank" rel="noopener">개인정보 수집·이용 안내<\/a>에 따라 광고비 진단과 연락에만 활용됩니다\.<\/p>/);
   assert.doesNotMatch(html, /class="agree"|수집·이용에 동의합니다|\(목적: 광고비 진단·연락 \/ 보유·이용 기간: 2년\)/);
-  assert.match(html, /href="https:\/\/www\.appsilon\.co\.kr"[^>]*>운영사 홈페이지<\/a>/);
+  assert.match(html, /<p><b>공식 홈페이지<\/b> <a class="footer-home-link" href="https:\/\/www\.appsilon\.co\.kr" target="_blank" rel="noopener" data-appsilon-home="footer_business">appsilon\.co\.kr<\/a><\/p>/);
   assert.doesNotMatch(html, /영동대로128길|보관: 12개월|보유 기간: 12개월/);
 });
 
@@ -361,4 +361,21 @@ test('homepage uses one qualified payment-cost model without unsupported partner
   assert.doesNotMatch(html, /function fmtRange\(/);
   assert.match(html, /const decimals = parseInt\(el\.dataset\.countDecimals \|\| '0', 10\)/);
   assert.match(html, /return decimals > 0 \? rounded\.toFixed\(decimals\) : String\(rounded\)/);
+});
+
+test('APPSILON logos link to the official homepage in a new tab without breaking the lead form', () => {
+  const nav = html.slice(html.indexOf('<nav class="top">'), html.indexOf('</nav>'));
+  assert.match(nav, /<a href="https:\/\/www\.appsilon\.co\.kr" class="logo" target="_blank" rel="noopener" aria-label="APPSILON 공식 홈페이지" data-appsilon-home="header_logo">\s*<img class="logo-img" src="logos\/appsilon\.png"/);
+  assert.doesNotMatch(nav, /<a href="#" class="logo"/);
+  const footer = html.slice(html.indexOf('<footer id="trust-footer">'), html.indexOf('</footer>'));
+  assert.match(footer, /class="footer-brand" href="https:\/\/www\.appsilon\.co\.kr" target="_blank" rel="noopener" aria-label="APPSILON 공식 홈페이지" data-appsilon-home="footer_logo"/);
+  assert.match(footer, />appsilon\.co\.kr<\/a>/);
+  for (const match of html.matchAll(/<a [^>]*data-appsilon-home="[^"]+"[^>]*>/g)) {
+    assert.match(match[0], /href="https:\/\/www\.appsilon\.co\.kr"/);
+    assert.match(match[0], /target="_blank"/);
+    assert.match(match[0], /rel="noopener"/);
+  }
+  assert.match(html, /track\('appsilon_home_click', \{ link_location: link\.getAttribute\('data-appsilon-home'\), link_url: link\.href \}\)/);
+  const catchAll = gtmConfig.containerVersion.trigger.find((trigger) => trigger.name === 'CE - All Custom Events (catch-all)');
+  assert.ok(catchAll, 'appsilon_home_click reaches GTM through the existing catch-all custom-event trigger');
 });
