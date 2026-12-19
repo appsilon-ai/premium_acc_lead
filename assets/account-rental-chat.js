@@ -56,7 +56,7 @@
   dockKakao.append(kakaoDockLabel);
   const syncDock=()=>{
     const docked=Boolean(dockQuery&&dockQuery.matches);
-    // Meta landings (.sticky-cta): 문의하기 → AI채팅문의 → 카카오문의, three equal buttons.
+    // Meta landings (.sticky-cta): 카카오문의 → AI채팅문의 → 문의하기, three equal buttons.
     const ctaRow=docked&&dockHost.classList.contains('sticky-cta');
     if(ctaRow&&dockHost.lastElementChild!==launchers)dockHost.append(launchers);
     else if(docked&&!ctaRow&&launchers.parentElement!==dockHost)dockHost.prepend(launchers);
