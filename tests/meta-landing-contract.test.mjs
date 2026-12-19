@@ -289,7 +289,7 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
   assert.match(html, /해외매체 광고비 절감/);
   assert.match(html, /<span role="button" tabindex="0" data-media-jump="domestic">국내 매체 보너스<\/span>/);
   assert.match(html, /id="budget-range"[^>]*min="10000000"[^>]*max="500000000"/);
-  assert.match(html, /<p class="hero-savings-rate-main"><span>최대 절감률<\/span><strong>10\.7%<\/strong><\/p>/);
+  assert.match(html, /<p class="hero-savings-rate-main"><span>광고비 기준 최대 절감액 <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치<\/small><\/span><strong>10\.7%<\/strong><\/p>/);
   assert.doesNotMatch(html, /id="bonus-result"|id="fee-result"|해외 결제 수수료 절감 \(연\)/);
   assert.doesNotMatch(html, /hero-savings-inquiry|리테인 보너스 N%|Meta 리워드 프로그램 3~10%/);
   assert.match(experimentJs, /카드로 내면 얼마나 더 나가나요\? ›/);
@@ -827,9 +827,10 @@ test('Meta landing leads with the 5.4~8.0% savings rate and publishes the capped
   }
   for (const page of [html, bonusHtml]) {
     assert.match(page, /const annualMax=Math\.round\(budget\*12\*\.107\)/);
-    assert.match(page, /<p class="hero-savings-rate-kicker">광고비 기준 최대 절감액 <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치<\/small><\/p>/);
-    assert.match(page, /<p class="hero-savings-rate-main"><span>최대 절감률<\/span><strong>10\.7%<\/strong><\/p>/);
-    assert.match(page, /<p class="hero-savings-rate-annual"><span>연간 최대 절감액<\/span><strong>\+₩<span id="annual-max-result">64,200,000<\/span><\/strong><\/p>/);
+    assert.doesNotMatch(page, /<p class="hero-savings-rate-kicker">/);
+    assert.match(page, /<p class="hero-savings-rate-main"><span>광고비 기준 최대 절감액 <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치<\/small><\/span><strong>10\.7%<\/strong><\/p>/);
+    assert.match(page, /<p class="hero-savings-rate-annual"><span>연간 최대 절감액<\/span><strong>₩<span id="annual-max-result">64,200,000<\/span><\/strong><\/p>/);
+    assert.match(page, /\.hero-savings-rate-annual strong\{color:#0a9b63/);
     assert.doesNotMatch(page, /id="annual-result"|<p class="hero-savings-rate-upper">|연간 <em>최소 5\.4% 기준<\/em>|8\.0% 기준 연/);
     assert.match(page, /표시 금액은 카드결제 비용 절감률 최대 8\.0%와 Meta 리워드 최대 2\.7%를 합산한 최대 10\.7% 기준 예상치입니다\. 실제 절감률은 카드·DCC 적용 여부에 따라 5\.4~8\.0%이며, Meta 리워드는 분기 유효실적 기준 최대 2\.7%로 조건 충족 시 적용됩니다\(비누진 방식\)\. 매체 보너스 크레딧은 Meta 리워드 프로그램 참여 고객사 한정으로 별도 지급됩니다\. 이용료\(일반형 USD 150 또는 1%, 관리형 5%\), 세팅비, VAT, 환율 스프레드는 별도입니다\./);
   }
