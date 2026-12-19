@@ -17,7 +17,7 @@ const MEDIA_LOGOS=Object.freeze({
 function mediaTileMarkup(media){
   const hasLogo=Boolean(MEDIA_LOGOS[media]);
   const visual=hasLogo
-    ?`<img class="requested-media-logo" src="${MEDIA_LOGOS[media]}" alt="" loading="eager" decoding="async">`
+    ?`<img class="requested-media-logo" data-media="${media}" src="${MEDIA_LOGOS[media]}" alt="" loading="eager" decoding="async">`
     :'<span class="requested-media-other" aria-hidden="true">+</span>';
   const nameClass=`requested-media-name${hasLogo?' requested-media-name--sr':''}`;
   return `<label class="requested-media-option"><input type="checkbox" name="requestedMedia" value="${media}"><span class="requested-media-tile">${visual}<span class="${nameClass}">${media}</span><span class="requested-media-check" aria-hidden="true">✓</span></span></label>`;
