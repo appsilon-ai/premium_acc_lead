@@ -61,18 +61,30 @@
     if(heroPretitle)heroPretitle.remove();
     const heroTitle=document.querySelector('.hero h1');
     if(heroTitle){
-      heroTitle.textContent=isBonus
-        ?'해외매체 광고비에 숨겨진 해외결제 비용, 5.4~8.0% 더 내고 쓰실건가요?'
-        :'Meta, Google 해외매체 카드결제 수수료로 최소 5.4%가 낭비됩니다.';
+      heroTitle.innerHTML='Meta 해외매체 카드결제<span class="hero-loss">5.4% 아끼고 보너스도 받으세요</span>';
       const subtitle=heroTitle.nextElementSibling?.classList.contains('hero-subtitle')
         ? heroTitle.nextElementSibling
         : document.createElement('p');
       if(!subtitle.classList.contains('hero-subtitle'))subtitle.className='hero-subtitle';
-      subtitle.textContent=isBonus
-        ?'못 챙긴 보너스도 신청하세요'
-        :'인보이스 계정으로 바꾸면 해외 결제 비용을 줄이고, 매체별 리워드도 받을 수 있어요.';
-      subtitle.classList.toggle('hero-subtitle-underline',isBonus);
+      subtitle.textContent='광고비를 카드 대신 계좌결제로 바꾸면 해외 결제 비용을 줄이고, 매체별 리워드도 받을 수 있어요.';
+      subtitle.classList.remove('hero-subtitle-underline');
       if(!subtitle.isConnected)heroTitle.after(subtitle);
+    }
+    const domesticBonusTrigger=document.querySelector('.hero-calculator-tabs [data-media-jump="domestic"]');
+    if(domesticBonusTrigger){
+      const jumpToDomesticBonus=()=>{
+        const domesticTab=document.querySelector('.media-catalog-tab[data-media-tab="domestic"]');
+        if(domesticTab)domesticTab.click();
+        const target=document.getElementById('media-benefits');
+        if(target)target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+      };
+      domesticBonusTrigger.addEventListener('click',jumpToDomesticBonus);
+      domesticBonusTrigger.addEventListener('keydown',event=>{
+        if(event.key==='Enter'||event.key===' '){
+          event.preventDefault();
+          jumpToDomesticBonus();
+        }
+      });
     }
     const heroCalculatorButton=document.getElementById('cta-hero-calculator');
     if(heroCalculatorButton)heroCalculatorButton.remove();

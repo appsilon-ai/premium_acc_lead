@@ -107,8 +107,10 @@ test('CEO-supplied 포커스미디어 and GS MEDIAMEET replace the old artwork o
     assert.equal(html.split('/logos/media-cutout-v2/mediameet.png').length - 1, 2, file);
     assert.doesNotMatch(html, /media-cutout-v1\/(?:focus-media|mediameet)\.png/);
   }
-  const bonusHero = heroOf(read('lp/metabonus/index.html'));
-  assert.match(bonusHero, /<div class="hero-partner-lockup"[^>]*><img data-mono-logo="meta" src="\/logos\/mono-v1\/meta\.png" alt="Meta">/);
+  for (const file of ['lp/meta/index.html', 'lp/metabonus/index.html']) {
+    const hero = heroOf(read(file));
+    assert.match(hero, /<div class="hero-partner-lockup" aria-label="해외 광고비 결제 비용 절감 상담"><span>해외 광고비 결제 비용 절감 상담<\/span><\/div>/);
+  }
 });
 
 test('short /meta and /metabonus redirects still point at the landing pages', () => {
