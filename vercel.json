@@ -3,24 +3,121 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/preview", "destination": "/", "permanent": false },
-    { "source": "/preview.html", "destination": "/", "permanent": false },
-    { "source": "/preview-v1.1.0", "destination": "/", "permanent": false },
-    { "source": "/preview-v1.1.0.html", "destination": "/", "permanent": false },
-    { "source": "/meta", "destination": "/lp/meta", "permanent": false },
-    { "source": "/metabonus", "destination": "/lp/metabonus", "permanent": false }
+    {
+      "source": "/preview",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/preview.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/preview-v1.1.0",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/preview-v1.1.0.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/meta",
+      "destination": "/lp/meta",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "host",
+          "value": "ads.appsilon.co.kr"
+        }
+      ]
+    },
+    {
+      "source": "/metabonus",
+      "destination": "/lp/metabonus",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "host",
+          "value": "ads.appsilon.co.kr"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "ads.appsilon.co.kr"
+        }
+      ],
+      "destination": "/meta",
+      "permanent": false
+    },
+    {
+      "source": "/lp/meta",
+      "has": [
+        {
+          "type": "host",
+          "value": "ads.appsilon.co.kr"
+        }
+      ],
+      "destination": "/meta",
+      "permanent": true
+    },
+    {
+      "source": "/lp/metabonus",
+      "has": [
+        {
+          "type": "host",
+          "value": "ads.appsilon.co.kr"
+        }
+      ],
+      "destination": "/metabonus",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/meta",
+      "has": [
+        {
+          "type": "host",
+          "value": "ads.appsilon.co.kr"
+        }
+      ],
+      "destination": "/lp/meta"
+    },
+    {
+      "source": "/metabonus",
+      "has": [
+        {
+          "type": "host",
+          "value": "ads.appsilon.co.kr"
+        }
+      ],
+      "destination": "/lp/metabonus"
+    }
   ],
   "headers": [
     {
       "source": "/logos/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/(.*).html",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
