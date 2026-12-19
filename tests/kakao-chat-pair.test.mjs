@@ -40,7 +40,7 @@ test('mobile docks AI and Kakao inside the existing fixed lead CTA bar on every 
   assert.match(css,/html\.ar-bottom-dock body:not\(\.has-media-selection\)\{padding-bottom:calc\(72px \+ env\(safe-area-inset-bottom,0px\)\)!important\}/);
   assert.match(css,/html\.ar-bottom-dock \.ar-chat\{[^}]*bottom:calc\(70px \+ env\(safe-area-inset-bottom,0px\)\)/);
 });
-test('meta landings order the docked bar as 문의하기, AI채팅문의, 카카오문의 with equal button tracks',async()=>{
+test('meta landings order the docked bar as 카카오문의, AI채팅문의, 문의하기 with equal button tracks',async()=>{
   assert.match(js,/const ctaRow=docked&&dockHost\.classList\.contains\('sticky-cta'\)/);
   assert.match(js,/if\(ctaRow&&dockHost\.lastElementChild!==launchers\)dockHost\.append\(launchers\)/);
   assert.match(js,/<span class="ar-chat-toggle__dock-label">AI채팅문의<\/span>/);
@@ -48,7 +48,11 @@ test('meta landings order the docked bar as 문의하기, AI채팅문의, 카카
   assert.match(js,/'AI채팅문의, 계정 상담 도우미 열기'/);
   assert.match(js,/'카카오문의, 카카오톡 채널 채팅 \(새 창\)'/);
   assert.match(css,/\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row\{display:contents\}/);
-  assert.match(css,/\.sticky-cta\.has-ar-dock>\.btn,\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row \.ar-chat-toggle,\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row \.ar-kakao-chat\{flex:1 1 0;[^}]*height:48px;[^}]*border-radius:12px/);
+  assert.match(css,/\.sticky-cta\.has-ar-dock>\.btn,\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row \.ar-chat-toggle,\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row \.ar-kakao-chat\{flex:1 1 0;[^}]*height:42px;[^}]*border-radius:12px/);
+  assert.match(css,/\.sticky-cta\.has-ar-dock>\.btn\{order:3\}/);
+  assert.match(css,/\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row \.ar-kakao-chat\{order:1\}/);
+  assert.match(css,/\.sticky-cta\.has-ar-dock \.ar-contact-launchers\.is-cta-row \.ar-chat-toggle\{order:2\}/);
+  assert.match(css,/\.ar-contact-launchers\.is-cta-row \.ar-ai-orb--launcher\{width:16px;height:16px\}/);
   assert.match(css,/is-cta-row \.ar-kakao-chat\{[^}]*background:#fee500/);
   assert.match(css,/\.ar-contact-launchers\.is-cta-row \.ar-chat-toggle__label\{display:none\}/);
   for(const path of ['../lp/meta/index.html','../lp/metabonus/index.html']){

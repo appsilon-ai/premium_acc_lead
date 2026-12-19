@@ -289,7 +289,7 @@ test('Meta landing uses the reference-aligned pitch and a working savings calcul
   assert.match(html, /해외매체 광고비 절감/);
   assert.match(html, /<span role="button" tabindex="0" data-media-jump="domestic">국내 매체 보너스<\/span>/);
   assert.match(html, /id="budget-range"[^>]*min="10000000"[^>]*max="500000000"/);
-  assert.match(html, /<p class="hero-savings-rate-main"><span>광고비 기준 최대 절감액 <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치<\/small><\/span><strong>10\.7%<\/strong><\/p>/);
+  assert.match(html, /<p class="hero-savings-rate-main"><span>예상 최대 절감액<\/span><strong>10\.7%<\/strong><\/p>/);
   assert.doesNotMatch(html, /id="bonus-result"|id="fee-result"|해외 결제 수수료 절감 \(연\)/);
   assert.doesNotMatch(html, /hero-savings-inquiry|리테인 보너스 N%|Meta 리워드 프로그램 3~10%/);
   assert.match(experimentJs, /카드로 내면 얼마나 더 나가나요\? ›/);
@@ -828,7 +828,7 @@ test('Meta landing leads with the 5.4~8.0% savings rate and publishes the capped
   for (const page of [html, bonusHtml]) {
     assert.match(page, /const annualMax=Math\.round\(budget\*12\*\.107\)/);
     assert.doesNotMatch(page, /<p class="hero-savings-rate-kicker">/);
-    assert.match(page, /<p class="hero-savings-rate-main"><span>광고비 기준 최대 절감액 <small class="estimate-badge" aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치<\/small><\/span><strong>10\.7%<\/strong><\/p>/);
+    assert.match(page, /<p class="hero-savings-rate-main"><span>예상 최대 절감액<\/span><strong>10\.7%<\/strong><\/p>/);
     assert.match(page, /<p class="hero-savings-rate-annual"><span>연간 최대 절감액<\/span><strong>₩<span id="annual-max-result">64,200,000<\/span><\/strong><\/p>/);
     assert.match(page, /\.hero-savings-rate-annual strong\{color:#0a9b63/);
     assert.doesNotMatch(page, /id="annual-result"|<p class="hero-savings-rate-upper">|연간 <em>최소 5\.4% 기준<\/em>|8\.0% 기준 연/);
@@ -845,7 +845,7 @@ test('Meta landing leads with the 5.4~8.0% savings rate and publishes the capped
   assert.match(experimentJs, /<summary>조건 자세히<\/summary>/);
   assert.match(html, /\.hero-partner-note \.bonus-good\{color:#0a9b63\}/);
   assert.match(html, /aria-label="예시 금액이며 실제 혜택을 보장하지 않습니다">예시</);
-  assert.match(html, /aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치</);
+  assert.doesNotMatch(html, /aria-label="예상치이며 실제 혜택을 보장하지 않습니다">예상치</);
   assert.doesNotMatch(html, /월 ₩100,000,000 집행을 가정한 카드 명세 예시/);
   assert.doesNotMatch(html, /시뮬레이션 예시이며 수수료 절감액은 보수적 5% 기준/);
   assert.match(html, /html\{scroll-snap-type:none/);
