@@ -896,7 +896,7 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
     assert.match(page, /<div class="money-rain" id="money-rain-receipt" aria-hidden="true"><\/div>/);
     assert.match(page, /해외매체 카드결제 = <em>5\.4~8\.0% 손실<\/em>/);
     assert.doesNotMatch(page, /data-receipt-dcc|DCC 원화결제 비용 시뮬레이션|DCC 적용 가정 8%/);
-    assert.match(page, /카드계정 vs 대행사인보이스/);
+    assert.match(page, /<h2>카드결제 vs 인보이스\(임대\)<\/h2>/);
     assert.match(page, /<div class="bad">5\.4~8\.0% 발생<\/div>/);
     assert.doesNotMatch(page, /4~7%대 발생/);
     assert.match(page, /광고비 보너스와 절감액을 확인하세요/);
