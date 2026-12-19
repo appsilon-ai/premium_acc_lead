@@ -57,6 +57,14 @@ test('Meta experiment redirects both new arms once and fails open when cookies a
   const blockedBonusEntry = runExperimentEntry({ path: '/lp/metabonus', persistCookie: false, randomValue: 1 });
   assert.equal(blockedBonusEntry.replaced, '');
   assert.equal(blockedBonusEntry.experiment.variant, 'none');
+
+  const cleanBonusFirst = runExperimentEntry({ path: '/meta', randomValue: 1 });
+  assert.equal(cleanBonusFirst.replaced, '/metabonus?experiment=meta_bonus_v1&utm_source=qa#apply');
+  const cleanBonusSettled = runExperimentEntry({ path: '/metabonus', cookie: cleanBonusFirst.storedCookie, randomValue: 1 });
+  assert.equal(cleanBonusSettled.replaced, '');
+  assert.equal(cleanBonusSettled.experiment.variant, 'bonus');
+  const cleanControlSettled = runExperimentEntry({ path: '/meta', cookie: cleanBonusFirst.storedCookie, randomValue: 1 });
+  assert.equal(cleanControlSettled.replaced, '/metabonus?experiment=meta_bonus_v1&utm_source=qa#apply');
 });
 
 test('Meta landing keeps one clear proposition and one semantic H1', () => {
@@ -175,7 +183,7 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /name="description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
   assert.match(html, /property="og:title" content="Meta 광고비 카드 결제 비용·매체 리워드 무료 진단 \| APPSILON"/);
   assert.match(html, /property="og:description" content="Meta·Google 해외매체 카드결제 수수료로 최소 5\.4%가 낭비되는 구조와 매체별 리워드 적용 가능성을 확인하세요\."/);
-  assert.match(html, /property="og:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-meta-partner-20261218\.jpg\?v=20261218"/);
+  assert.match(html, /property="og:image" content="https:\/\/ads\.appsilon\.co\.kr\/lp\/meta\/assets\/social\/og-meta-partner-20261218\.jpg\?v=20261218"/);
   assert.match(html, /property="og:image:width" content="800"/);
   assert.match(html, /property="og:image:height" content="418"/);
   assert.match(html, /property="og:image:alt" content="APPSILON Meta Business Partner · Meta Tech Partner"/);
@@ -185,7 +193,7 @@ test('Meta landing publishes complete Open Graph, Twitter, and app-icon metadata
   assert.match(html, /<h1>Meta 해외매체 카드결제<span class="hero-loss">5\.4% 아끼고 보너스도 받으세요<\/span><\/h1>/);
   assert.doesNotMatch(html, /<p class="hero-proof-note">/);
   assert.doesNotMatch(html, /최대 8% 절감·보너스리워드 최대 10%는 별도 프로모션의 조건 충족 시 적용 가능 범위이며, 계약상 Meta 리워드 0\.5%~2\.7%와 별개입니다\. 실제 적용은 매체·계정·실적 구간과 계약 조건을 확인합니다\./);
-  assert.match(html, /name="twitter:image" content="https:\/\/partneragency\.net\/lp\/meta\/assets\/social\/og-meta-partner-20261218\.jpg\?v=20261218"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/ads\.appsilon\.co\.kr\/lp\/meta\/assets\/social\/og-meta-partner-20261218\.jpg\?v=20261218"/);
   assert.match(html, /rel="manifest" href="\/lp\/meta\/assets\/site\.webmanifest"/);
 
   const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -823,7 +831,7 @@ test('Meta landing leads with the 5.4~8.0% savings rate and publishes the capped
     assert.doesNotMatch(page, /최대 [0-9.]+% 혜택/);
     assert.match(page, /\.hero-savings-rate-main strong\{color:#0a9b63;font-size:40px/);
     assert.match(page, /\.hero-perks li\{display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);
-    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261219-1/);
+    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261219-2/);
   }
   for (const page of [html, bonusHtml]) {
     assert.match(page, /const annualMax=Math\.round\(budget\*12\*\.107\)/);
@@ -870,8 +878,8 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
     assert.equal((page.match(/>선택<\/button>/g) || []).length, 21);
   }
 
-  assert.match(html, /\/assets\/meta-experiment\.js\?v=20261219-1/);
-  assert.match(bonusHtml, /\/assets\/meta-experiment\.js\?v=20261219-1/);
+  assert.match(html, /\/assets\/meta-experiment\.js\?v=20261219-2/);
+  assert.match(bonusHtml, /\/assets\/meta-experiment\.js\?v=20261219-2/);
 
   assert.match(html, /Meta 해외매체 카드결제<span class=\"hero-loss\">5\.4% 아끼고 보너스도 받으세요<\/span>/);
   assert.match(bonusHtml, /<h1>Meta 해외매체 카드결제<span class="hero-loss">5\.4% 아끼고 보너스도 받으세요<\/span><\/h1>/);
@@ -923,7 +931,7 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   }
 
   assert.match(bonusHtml, /name="robots" content="noindex,follow"/);
-  assert.match(bonusHtml, /rel="canonical" href="https:\/\/partneragency\.net\/lp\/meta"/);
+  assert.match(bonusHtml, /rel="canonical" href="https:\/\/ads\.appsilon\.co\.kr\/meta"/);
   assert.match(bonusHtml, /Meta 실험 랜딩 \/lp\/metabonus 유입/);
   assert.deepEqual([...bonusHtml.matchAll(/data-flow-step="([1-5])"/g)].map(match => Number(match[1])), [1, 2, 3, 4, 5]);
   assert.match(bonusHtml, /data-section="core-proposition" data-flow-step="1"/);
@@ -956,7 +964,7 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   assert.match(experimentJs, /newlyAssigned=true/);
   assert.match(experimentJs, /readCookie\(cookieName\)===assigned/);
   assert.match(experimentJs, /else\{assigned='';enrolled=false\}/);
-  assert.match(experimentJs, /if\(newlyAssigned\|\|location\.pathname/);
+  assert.match(experimentJs, /if\(newlyAssigned\|\|cleanPath!==target\)/);
   assert.match(experimentJs, /location\.replace/);
   assert.match(experimentJs, /\['popular','domestic','overseas'\]/);
   assert.match(experimentJs, /push\('lp_experiment_assignment'/);

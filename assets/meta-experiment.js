@@ -1,7 +1,11 @@
 (()=>{
   const experimentId='meta_bonus_v1';
   const cookieName='meta_lp_variant_v1';
-  const isBonus=location.pathname.replace(/\/+$/,'')==='/lp/metabonus';
+  const cleanPath=location.pathname.replace(/\/+$/,'');
+  const isCleanRoute=cleanPath==='/meta'||cleanPath==='/metabonus';
+  const isBonus=cleanPath==='/lp/metabonus'||cleanPath==='/metabonus';
+  const metaTarget=isCleanRoute?'/meta':'/lp/meta';
+  const bonusTarget=isCleanRoute?'/metabonus':'/lp/metabonus';
   const currentVariant=isBonus?'bonus':'control';
   const params=new URLSearchParams(location.search);
   const experimentActive=params.get('experiment')===experimentId;
@@ -23,8 +27,8 @@
       else{assigned='';enrolled=false}
     }
     if(enrolled){
-      const target=assigned==='bonus'?'/lp/metabonus':'/lp/meta';
-      if(newlyAssigned||location.pathname.replace(/\/+$/,'')!==target){
+      const target=assigned==='bonus'?bonusTarget:metaTarget;
+      if(newlyAssigned||cleanPath!==target){
         location.replace(target+location.search+location.hash);
         return;
       }

@@ -253,7 +253,7 @@ function redactSensitive(value) {
 function pageUrl(value) {
   try {
     const url = new URL(String(value || 'https://partneragency.net/'));
-    if (url.protocol !== 'https:' || !['partneragency.net', 'www.partneragency.net'].includes(url.hostname)) {
+    if (url.protocol !== 'https:' || !['partneragency.net', 'www.partneragency.net', 'ads.appsilon.co.kr'].includes(url.hostname)) {
       return 'https://partneragency.net/';
     }
     url.search = '';

@@ -13,7 +13,7 @@ function isFirstPartyRequest(req) {
   if (!origin) return true;
   try {
     const host = new URL(origin).hostname;
-    return host === 'partneragency.net' || host === 'www.partneragency.net' || host.endsWith('.vercel.app');
+    return host === 'partneragency.net' || host === 'www.partneragency.net' || host === 'ads.appsilon.co.kr' || host.endsWith('.vercel.app');
   } catch {
     return false;
   }
