@@ -51,12 +51,12 @@ test('seven supplied full artworks retain approved bytes and RGBA dimensions', a
 });
 for (const route of routes) test(route + ' uses full supplied lockups without duplicate words or width shrink', async () => {
   const html = await readFile(new URL('../' + route, import.meta.url), 'utf8');
-  for (const key of Object.keys(artwork)) assert.ok(html.includes('/logos/supplied-v8/' + key + '.png'), key);
+  for (const key of Object.keys(artwork).filter((k) => k !== 'twitter-ads')) assert.ok(html.includes('/logos/supplied-v8/' + key + '.png'), key);
   const imgs = [...html.matchAll(/<img [^>]*>/g)].map(m => m[0]);
   for (const img of imgs) {
     const src = img.match(/src=["']([^"']+)["']/)?.[1] || '';
     const file = src.split(/[?#]/)[0].split('/').at(-1);
-    if (/^(toss(?:-ads|-user-cutout-v1|-tight-v2)?|youtube(?:-tight-v2)?|linkedin(?:-tight-v2)?|reddit|snapchat|x)[.](png|svg|webp|jpe?g)$/.test(file)) assert.ok(src.startsWith('/logos/supplied-v8/') || src.startsWith('/logos/mono-v1/') || (route === 'lp/metabonus/index.html' && src.startsWith('/lp/metabonus/assets/media-gray-v1/')), src);
+    if (/^(toss(?:-ads|-user-cutout-v1|-tight-v2)?|youtube(?:-tight-v2)?|linkedin(?:-tight-v2)?|reddit|snapchat|x)[.](png|svg|webp|jpe?g)$/.test(file)) assert.ok(src.startsWith('/logos/supplied-v8/') || src.startsWith('/logos/mono-v1/') || ((route === 'lp/metabonus/index.html' && src.startsWith('/lp/metabonus/assets/media-gray-v1/')) || (route === 'lp/meta/index.html' && src.startsWith('/lp/meta/assets/media-gray-v1/'))), src);
   }
   assert.ok(html.includes('width:auto!important;height:24px!important;max-width:none!important;max-height:none!important'));
   assert.ok(html.includes('.media-marquee-cell img[data-supplied-logo]{height:18px!important}'));
@@ -91,6 +91,6 @@ for (const route of routes) test(route + ' uses full supplied lockups without du
   assert.equal(hiddenImages, route === 'index.html' ? 0 : 6); // hero duplicate loops now carry data-mono-logo artwork (tests/mono-media-slider.test.mjs)
   const pairs = html.split('class="supplied-x-pair"').length - 1;
   assert.equal(pairs, 2, 'one X/Twitter group in each existing X slot');
-  assert.equal(html.split('data-supplied-logo="twitter-ads"').length - 1, pairs);
+  assert.equal(html.split('data-supplied-logo="twitter-ads"').length - 1, 0, 'twitter ads logo removed (overlapped with X Ads)');
   if (route !== 'index.html') assert.equal(html.split('class="media-request-button"').length - 1, 21, 'no extra platform');
 });
