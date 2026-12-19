@@ -15,4 +15,17 @@
 .requested-media-option input[aria-invalid="true"]+.requested-media-tile{border-color:#dc2626}
 .requested-media-error{min-height:16px;margin:0;color:#b91c1c;font-size:11px;font-weight:750}
 .bonus-field-sublabel{margin-top:2px;color:#475569;font-size:11px;font-weight:800}
-@media(max-width:640px){.requested-media-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.requested-media-tile{min-height:62px;flex-direction:column;gap:4px;border-radius:10px;padding:8px 5px 7px;font-size:11px;line-height:1.1;text-align:center}.requested-media-logo{height:24px;max-width:min(88px,100%)}.requested-media-other{width:23px;height:23px;font-size:20px}.requested-media-check{top:2px;right:2px;width:15px;height:15px;font-size:9px}.requested-media-error{font-size:11px}.bonus-field-sublabel{font-size:11px}}
+@media(max-width:640px){.requested-media-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.requested-media-tile{min-height:62px;flex-direction:column;gap:4px;border-radius:10px;padding:8px 5px 7px;font-size:11px;line-height:1.1;text-align:center}.requested-media-logo{height:24px;max-width:min(100px,100%)}.requested-media-other{width:23px;height:23px;font-size:20px}.requested-media-check{top:2px;right:2px;width:15px;height:15px;font-size:9px}.requested-media-error{font-size:11px}.bonus-field-sublabel{font-size:11px}}
+
+/* Cap-height alignment: each wordmark first letter renders near 11px */
+.requested-media-logo[data-media="Meta"]{height:11.57px}
+.requested-media-logo[data-media="Google"]{height:14.47px}
+.requested-media-logo[data-media="NAVER"]{height:11.00px}
+.requested-media-logo[data-media="Kakao"]{height:11.21px}
+.requested-media-logo[data-media="TikTok"]{height:20.92px}
+.requested-media-logo[data-media="YouTube"]{height:12.85px}
+.requested-media-logo[data-media="당근"]{height:18.80px}
+.requested-media-logo[data-media="Toss"]{height:16.02px}
+.requested-media-logo[data-media="X"]{height:13.07px}
+.requested-media-logo[data-media="LinkedIn"]{height:16.35px}
+.requested-media-logo[data-media="Apple Search Ads"]{height:22.56px}
