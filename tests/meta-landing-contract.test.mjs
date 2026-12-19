@@ -334,7 +334,7 @@ test('Meta landing keeps a visual credit-card receipt example', () => {
   assert.doesNotMatch(html, /data-receipt-dcc|DCC 원화결제 비용 시뮬레이션|DCC 적용 가정 8%|₩108,000,000/);
   assert.match(html, /card-statement-wrap/);
   assert.match(html, /해외매체 광고비 <span>100만 원<\/span> 카드 청구내역서/);
-  assert.match(html, /최종 청구 금액/);
+  assert.match(html, /실제 카드사 청구 금액/);
   assert.match(html, /해외 광고비 카드 이용 명세/);
   assert.doesNotMatch(html, /MONTHLY CARD STATEMENT/);
   assert.doesNotMatch(html, /청구 기준일/);

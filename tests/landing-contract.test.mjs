@@ -339,7 +339,7 @@ test('homepage uses one qualified payment-cost model without unsupported partner
   assert.match(html, /<span class="hero-mega-reward">최대<\/span> <span data-count-target="10\.7" data-count-decimals="1">10\.7<\/span>/);
   assert.match(html, /const feeSave = part \* 0\.054;/);
   assert.doesNotMatch(html, /part \* 0\.05;|수수료 4\.8~7\.8%|cmp-bad">4 ~ 7%|약 <b>4 ~ 9%/);
-  assert.match(html, /카드 최종 청구 금액/);
+  assert.match(html, /실제 카드사 청구 금액/);
   assert.match(html, /data-count-target="105693800"/);
   assert.match(html, /data-count-target="5693800"/);
   assert.match(html, /data-count-target="68325600"/);
