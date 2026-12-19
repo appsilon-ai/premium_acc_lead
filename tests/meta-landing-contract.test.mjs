@@ -578,7 +578,8 @@ test('Meta media sliders retain unaffected alpha-tight artwork and marquee struc
   ]);
   for (const [brand, [expectedWidth, expectedHeight]] of expected) {
     const asset = `${brand}-tight-v2.png`;
-    assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${asset}`, 'g')) || []).length, 4, `light-section slider loops must use ${brand}`);
+    assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${asset}`, 'g')) || []).length, 2, `legacy light-section slider loops must use ${brand}`);
+    assert.equal((html.match(new RegExp(`/lp/meta/assets/media-gray-v1/${brand}\.png`, 'g')) || []).length, 2, `media-benefits marquee loops must use gray ${brand}`);
     const file = await readFile(new URL(`../lp/meta/assets/media-slider-v2/${asset}`, import.meta.url));
     assert.equal(file[25], 6, `${brand} slider logo must be RGBA`);
     const { width, height, pixels, stride } = decodeRgbaPng(file);
@@ -596,7 +597,8 @@ test('Meta media sliders retain unaffected alpha-tight artwork and marquee struc
     assert.equal(maxAlpha, 255, `${brand} slider logo needs opaque artwork`);
   }
   const kakaoAsset = 'kakao-tight-v2.svg';
-  assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${kakaoAsset}`, 'g')) || []).length, 4);
+  assert.equal((html.match(new RegExp(`/lp/meta/assets/media-slider-v2/${kakaoAsset}`, 'g')) || []).length, 2);
+  assert.equal((html.match(new RegExp('/lp/meta/assets/media-gray-v1/kakao\\.svg', 'g')) || []).length, 2);
   const kakaoSvg = await readFile(new URL(`../lp/meta/assets/media-slider-v2/${kakaoAsset}`, import.meta.url), 'utf8');
   assert.match(kakaoSvg, /viewBox="0\.3092028 0\.2218 23\.6083902 7\.2201999"/);
   assert.match(kakaoSvg, /<path/);
@@ -622,6 +624,7 @@ test('Meta media sliders retain unaffected alpha-tight artwork and marquee struc
   for (const [brand, extension] of [['meta', 'png'], ['google', 'png'], ['tiktok', 'png'], ['naver', 'png'], ['kakao', 'svg']]) {
     assert.equal((bonusHtml.match(new RegExp(`/lp/metabonus/assets/media-gray-v1/${brand}[.]${extension}`, 'g')) || []).length, 4, `the two remaining metabonus marquee loops must use tight gray ${brand} artwork`);
   }
+  assert.match(html, /\.media-marquee-transparent \.media-marquee \.media-marquee-cell img\{filter:brightness\(\.52\)!important\}/);
   assert.match(html, /@media\(max-width:640px\)\{[\s\S]*?\.media-marquee-loop\{gap:28px;padding-right:28px\}/);
   assert.doesNotMatch(rootHtml, /media-slider-v2/);
 });
