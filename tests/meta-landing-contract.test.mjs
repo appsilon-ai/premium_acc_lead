@@ -881,7 +881,7 @@ test('Meta landing leads with the 5.7~8.0% savings rate and publishes the capped
   assert.match(html, /@media\(max-width:640px\)\{\.hero-savings-lower\{[^}]*display:grid[^}]*grid-template-columns:minmax\([^}]+minmax\(0,[^}]+\}/);
   assert.match(html, /\.hero-savings-lower \.quick-budgets\{[^}]*grid-template-columns:1fr[^}]*margin-top:0/);
   assert.match(html, /\.hero-savings-lower \.hero-savings-result\{[^}]*margin-top:0/);
-  assert.match(html, /\.hero-savings-lower \.chip\{min-height:44px/);
+  assert.match(html, /\.hero-savings-lower \.chip\{min-height:36px/);
 });
 
 test('Meta A/B pages share approved claims while metabonus is a true five-flow variant', () => {
