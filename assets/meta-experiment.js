@@ -65,7 +65,7 @@
     if(heroPretitle)heroPretitle.remove();
     const heroTitle=document.querySelector('.hero h1');
     if(heroTitle){
-      heroTitle.innerHTML='Meta 해외매체 카드결제<span class="hero-loss">5.4% 아끼고 보너스도 받으세요</span>';
+      heroTitle.innerHTML='Meta 해외매체 카드결제<span class="hero-loss">5.7% 아끼고 보너스도 받으세요</span>';
       const subtitle=heroTitle.nextElementSibling?.classList.contains('hero-subtitle')
         ? heroTitle.nextElementSibling
         : document.createElement('p');
@@ -115,7 +115,7 @@
     }
 
     const receiptTitle=document.querySelector('.receipt-stage-head h2');
-    if(receiptTitle)receiptTitle.innerHTML='해외매체 카드결제 = <em>5.4~8.0% 손실</em>';
+    if(receiptTitle)receiptTitle.innerHTML='해외매체 카드결제 = <em>5.7~8.0% 손실</em>';
 
     const mediaTabs=document.querySelector('.media-catalog-tabs');
     if(mediaTabs){

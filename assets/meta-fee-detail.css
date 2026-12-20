@@ -1,0 +1,104 @@
+/* Meta landing — fee detail button + modal */
+.receipt-stage .receipt-stage-body .receipt-row.loss span b{margin-left:4px;color:inherit;font-weight:800}
+.receipt-detail-action{display:flex;flex-direction:column;align-items:center;gap:7px;margin:18px auto 0;text-align:center}
+.receipt-detail-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border:1px solid rgba(255,255,255,.24);border-radius:11px;background:linear-gradient(135deg,#2574eb,#1a5ed0);color:#fff;font:inherit;font-size:14px;font-weight:900;letter-spacing:-.02em;cursor:pointer;box-shadow:0 12px 26px rgba(0,0,0,.24);transition:transform .18s cubic-bezier(.16,1,.3,1),background .18s}
+.receipt-detail-button:hover{transform:translateY(-1px);background:linear-gradient(135deg,#3182f5,#1f67dc)}
+.receipt-detail-button:focus-visible{outline:3px solid rgba(147,197,253,.75);outline-offset:2px}
+.receipt-detail-button span{font-size:18px;line-height:1;font-weight:700}
+.receipt-detail-caption{color:#aebdd2;font-size:10.5px;line-height:1.45}
+.receipt-source-note{max-width:860px;margin:13px auto 0;color:#aebdd2;font-size:10.5px;line-height:1.6;text-align:center;word-break:keep-all}
+.receipt-source-note a{color:#cfe2ff;text-decoration:underline;text-underline-offset:2px}
+.receipt-source-note a:hover{color:#fff}
+/* dialog */
+.fee-detail-dialog{width:min(1100px,calc(100% - 32px));max-height:min(90vh,920px);margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:#0b1220;box-shadow:0 34px 90px rgba(4,10,22,.48);overflow:hidden}
+.fee-detail-dialog::backdrop{background:rgba(4,10,22,.72);backdrop-filter:blur(3px)}
+.fee-detail-shell{display:flex;flex-direction:column;max-height:inherit;min-height:0}
+.fee-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 26px 18px;border-bottom:1px solid #e2e8f0;background:#fff;flex:0 0 auto}
+.fee-detail-head h2{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.04em;font-weight:900;color:#07152f;word-break:keep-all}
+.fee-detail-head h2 em{font-style:normal;color:#dc2626}
+.fee-detail-head p{margin:6px 0 0;color:#667286;font-size:12.5px;line-height:1.5;word-break:keep-all}
+.fee-detail-pill{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:999px;background:#eef5ff;color:#1652a5;font-size:10.5px;font-weight:800;vertical-align:1px;white-space:nowrap}
+.fee-detail-close{flex:none;width:38px;height:38px;border:1px solid #dce4ef;border-radius:10px;background:#f8fafd;color:#475569;font-size:22px;line-height:1;cursor:pointer}
+.fee-detail-close:hover{background:#eef3fa;color:#0b1220}
+.fee-detail-close:focus-visible{outline:3px solid rgba(37,116,235,.28);outline-offset:2px}
+.fee-detail-body{overflow-y:auto;padding:20px 26px 26px;background:#f4f7fb;-webkit-overflow-scrolling:touch}
+.fee-detail-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fee-detail-step{position:relative;background:#fff;border:1px solid #dce4ef;border-radius:14px;padding:15px 14px;display:flex;gap:10px;align-items:flex-start}
+.fee-detail-num{flex:none;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#eaf1fb;color:#1652a5;font-size:11px;font-weight:900}
+.fee-detail-step h3{margin:0;font-size:14px;line-height:1.35;font-weight:900;color:#07152f;letter-spacing:-.025em}
+.fee-detail-step .rate{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:6px;background:#eef5ff;color:#1652a5;font-size:10px;font-weight:800;white-space:nowrap}
+.fee-detail-step p{margin:6px 0 0;color:#5c6678;font-size:11px;line-height:1.5}
+.fee-detail-step small{display:block;margin-top:4px;color:#7b8799;font-size:9.5px;line-height:1.45}
+.fee-detail-table-card{margin-top:14px;background:#fff;border:1px solid #dce4ef;border-radius:16px;padding:16px 16px 12px}
+.fee-detail-table-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13.5px;font-weight:900;color:#07152f;flex-wrap:wrap}
+.fee-detail-table-title span{font-size:10.5px;color:#7b8799;font-weight:700}
+.fee-detail-table-wrap{overflow-x:auto;border:1px solid #e9eef5;border-radius:11px}
+.fee-detail-table-wrap table{width:100%;min-width:720px;border-collapse:collapse}
+.fee-detail-table-wrap th,.fee-detail-table-wrap td{padding:11px 13px;border-bottom:1px solid #edf1f6;text-align:right;font-size:12px;white-space:nowrap}
+.fee-detail-table-wrap th:first-child,.fee-detail-table-wrap td:first-child{text-align:left;font-weight:700;color:#475569;background:#fff}
+.fee-detail-table-wrap th{background:#f8fafd;color:#6b7789;font-size:10.5px;font-weight:700;vertical-align:bottom;line-height:1.4}
+.fee-detail-table-wrap th b{display:block;color:#07152f;font-size:11.5px;font-weight:900;margin-bottom:2px}
+.fee-detail-table-wrap th span{display:block;color:#8b96a7;font-weight:500;font-size:9.5px}
+.fee-detail-table-wrap tbody tr:last-child td{border-bottom:0}
+.fee-detail-table-wrap td.amount{font-weight:800;font-size:14px;color:#07152f;letter-spacing:-.02em}
+.fee-detail-table-wrap td.add{font-weight:800;color:#dc2626}
+.fee-detail-table-wrap td.col-invoice,.fee-detail-table-wrap th.col-invoice{background:#ecfdf5}
+.fee-detail-table-wrap th.col-invoice b,.fee-detail-table-wrap td.col-invoice{color:#047857}
+.fee-detail-mobile-table-wrap{display:none}
+.fee-detail-note{display:flex;justify-content:space-between;gap:12px;padding:10px 2px 0;color:#7b8798;font-size:10px;line-height:1.5;flex-wrap:wrap}
+.fee-detail-basis{margin-top:8px;border-top:1px solid #edf1f6}
+.fee-detail-basis summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:2px 0;color:#667389;font-size:11px;font-weight:700}
+.fee-detail-basis summary::-webkit-details-marker{display:none}
+.fee-detail-basis summary::after{content:"+";font-size:16px;color:#8b96a8}
+.fee-detail-basis[open] summary::after{content:"−"}
+.fee-detail-basis-body{padding:0 0 4px}
+.fee-detail-basis-body p,.fee-detail-basis-body li{font-size:10.5px;line-height:1.65;color:#697587}
+.fee-detail-basis-body ul{margin:6px 0 4px;padding-left:16px}
+.fee-detail-sources{margin-top:12px;background:#fff;border:1px solid #dce4ef;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.fee-detail-sources strong{flex:none;font-size:10.5px;color:#07152f;white-space:nowrap;margin-top:1px}
+.fee-detail-sources ul{margin:0;padding-left:14px;display:grid;gap:3px}
+.fee-detail-sources li{font-size:10px;line-height:1.5;color:#667389}
+.fee-detail-sources a{color:#1652a5;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:860px){
+  .fee-detail-head{padding:17px 16px 14px}
+  .fee-detail-head h2{font-size:20px}
+  .fee-detail-head p{font-size:11px}
+  .fee-detail-pill{margin:4px 0 0;display:table}
+  .fee-detail-close{width:34px;height:34px;font-size:19px}
+  .fee-detail-body{padding:13px 12px 20px}
+  .fee-detail-steps{grid-template-columns:1fr;gap:8px}
+  .fee-detail-step{padding:13px 14px;gap:10px}
+  .fee-detail-step h3{display:inline;font-size:13.5px}
+  .fee-detail-step .rate{margin:0 0 0 6px;font-size:10px;vertical-align:1px}
+  .fee-detail-step p{font-size:11.5px;margin-top:5px}
+  .fee-detail-step small{font-size:10.5px;margin-top:3px}
+  .fee-detail-table-card{padding:12px 10px 10px;border-radius:14px}
+  .fee-detail-table-title{font-size:12px;margin-bottom:8px}
+  .fee-detail-table-title span{font-size:10px;margin-left:0}
+  .fee-detail-table-wrap{display:none}
+  .fee-detail-mobile-table-wrap{display:block;border:1px solid #e9eef5;border-radius:11px;overflow:hidden}
+  .fee-detail-mobile-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .fee-detail-mobile-table th,.fee-detail-mobile-table td{padding:10px 6px;border-bottom:1px solid #eef2f7;text-align:right;font-size:10.5px;vertical-align:middle}
+  .fee-detail-mobile-table th{background:#f8fafd;color:#6b7789;font-size:10px;font-weight:700;line-height:1.35}
+  .fee-detail-mobile-table td:first-child,.fee-detail-mobile-table th:first-child{text-align:left}
+  .fee-detail-mobile-table td:first-child{font-weight:800;color:#07152f}
+  .fee-detail-mobile-table td:first-child small{display:block;font-size:9.5px;font-weight:500;color:#8995a7;margin-top:2px}
+  .fee-detail-mobile-table td small{display:block;font-size:9px;font-weight:600;color:#8995a7;margin-top:2px}
+  .fee-detail-mobile-table td.add{color:#dc2626;font-weight:800}
+  .fee-detail-mobile-table td.amount{color:#07152f;font-weight:900;font-size:11.5px}
+  .fee-detail-mobile-table tr.recommended td{background:#ecfdf5;color:#047857}
+  .fee-detail-mobile-table tr:last-child td{border-bottom:0}
+  .fee-detail-sources{flex-direction:column;gap:5px;padding:10px 11px;border-radius:10px}
+  .fee-detail-sources strong{font-size:10px}
+  .fee-detail-sources li{font-size:9.5px;line-height:1.5}
+  .fee-detail-note{display:block;font-size:9.5px;line-height:1.55}
+  .fee-detail-note span{display:block}
+}
+@media(max-width:640px){
+  .fee-detail-dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0}
+  .fee-detail-shell{height:100dvh}
+  .receipt-detail-action{margin-top:14px}
+  .receipt-detail-button{width:100%;max-width:360px}
+  .receipt-source-note{font-size:9.5px;text-align:left;padding-inline:2px}
+}
+body.fee-detail-open{overflow:hidden}

@@ -14,7 +14,8 @@ for (const page of ['meta', 'metabonus']) {
     assert.ok(html.includes('<img src="../../logos/media-cutout-v1/line.png" alt="LINE Ads Platform"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>계정 사용료 약 5%</span>'));
     assert.ok(!html.includes('인보이스 정산·광고 리워드, 대행사 보너스 제외'));
     assert.ok(!html.includes('카드 결제 비용 약 5.7% 절감 예시 + 매체별 리워드'));
-    assert.ok(!html.includes('5.7~8.0%'));
+    assert.ok(!html.includes('5.4~8.0%'));
+    assert.ok(html.includes('5.7~8.0%'));
     assert.ok(!/(?<![\d.])5~8%/.test(html));
   });
 }
