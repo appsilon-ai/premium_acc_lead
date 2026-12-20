@@ -405,7 +405,7 @@ test('Meta landing opens a detailed fee breakdown from the receipt screen', () =
     assert.match(page, /인보이스 결제/);
     assert.match(page, /사용료 0원/);
     assert.match(page, /금융감독원 금융상품 한눈에/);
-    assert.match(page, /\/assets\/meta-fee-detail\.css\?v=20261220-1/);
+    assert.match(page, /\/assets\/meta-fee-detail\.css\?v=20261220-2/);
     assert.match(page, /\/assets\/meta-fee-detail\.js\?v=20261220-1/);
   }
 });

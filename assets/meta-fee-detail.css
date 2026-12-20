@@ -102,3 +102,11 @@
   .receipt-source-note{font-size:9.5px;text-align:left;padding-inline:2px}
 }
 body.fee-detail-open{overflow:hidden}
+
+@media(max-width:640px){
+  .receipt-stage .receipt-stage-body .receipt-row.loss{gap:10px;align-items:flex-start}
+  .receipt-stage .receipt-stage-body .receipt-row.loss>span{display:block;flex:1;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.45}
+  .receipt-stage .receipt-stage-body .receipt-row.loss>span::after{display:none}
+  .receipt-stage .receipt-stage-body .receipt-row.loss>span b{display:block;margin:1px 0 0;line-height:1.4}
+  .receipt-stage .receipt-stage-body .receipt-row.loss>strong{flex:none;padding-top:1px}
+}
