@@ -34,6 +34,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/lp/meta/assets/apple-touch-icon.png">
   <link rel="manifest" href="/lp/meta/assets/site.webmanifest">
   <link rel="stylesheet" href="/assets/meta-experiment.css?v=20261219-1">
+  <link rel="stylesheet" href="/assets/meta-fee-detail.css?v=20261220-1">
+  <script src="/assets/meta-fee-detail.js?v=20261220-1" defer></script>
   <style>
     :root{--nav-h:0px;--navy:#07152f;--navy-2:#0d2c5e;--blue:#1652a5;--blue-2:#2574eb;--red:#dc2626;--red-soft:#fff1f2;--green:#047857;--ink:#0b1220;--muted:#556174;--line:#dce4ef;--soft:#f4f7fb;--white:#fff;--shadow:0 18px 48px rgba(9,31,68,.12);--radius:20px;--max:1120px}
     *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-snap-type:y mandatory;scroll-padding-top:var(--nav-h);scrollbar-width:none}html::-webkit-scrollbar{width:0;height:0}body{margin:0;color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.55;background:#fff;overflow-x:hidden}img{display:block;max-width:100%}button,input,select{font:inherit}a{color:inherit}
@@ -428,7 +430,7 @@
     .card-statement-meta{font-size:12px;opacity:.85;margin-top:3px;letter-spacing:.02em}
     .card-statement-badge{background:rgba(255,255,255,.15);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;flex-shrink:0}
     .card-statement-body{font-variant-numeric:tabular-nums}
-    .card-statement-row{display:grid;grid-template-columns:96px 1fr 56px 150px;gap:14px;padding:11px 24px;font-size:13px;color:#3f4b5f;border-bottom:1px solid #f0f1f5;align-items:center}
+    .card-statement-row{display:grid;grid-template-columns:96px 1fr 112px 150px;gap:12px;padding:11px 22px;font-size:12.5px;color:#3f4b5f;border-bottom:1px solid #f0f1f5;align-items:center}
     .card-statement-row:last-child{border-bottom:0}
     .card-statement-row.head{background:#fafbff;font-weight:700;color:#556174;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:10px 24px}
     .card-statement-row .merchant{letter-spacing:.02em;color:#0b1220;font-weight:600}
@@ -442,8 +444,7 @@
     @media(max-width:640px){
       .receipt-stage .receipt-stage-body{grid-template-columns:1fr}
       .card-statement-title{text-align:left;margin-bottom:16px}
-      .card-statement-row{grid-template-columns:70px 1fr 100px;font-size:11.5px;padding:8px 10px;gap:6px}
-      .card-statement-row>div:nth-child(3){display:none}
+      .card-statement-row{grid-template-columns:58px minmax(0,1fr) 84px 88px;font-size:10.5px;padding:8px 9px;gap:4px}
       .card-statement-row.head{padding:8px 10px;font-size:10px}
       .card-statement-head{padding:12px;gap:10px}
       .card-statement-brand{font-size:14px}
@@ -507,7 +508,7 @@
           <div class="media-marquee-loop" aria-hidden="true"><div class="media-marquee-cell" data-brand="meta"><img data-mono-logo="meta" src="/logos/mono-v1/meta.png" alt="" width="99" height="20" decoding="async"></div><div class="media-marquee-cell" data-brand="google"><img data-mono-logo="google" src="/logos/mono-v1/google.png" alt="" width="60" height="20" decoding="async"></div><div class="media-marquee-cell" data-brand="tiktok"><img data-mono-logo="tiktok" src="/logos/mono-v1/tiktok.png" alt="" width="82" height="20" decoding="async"></div><div class="media-marquee-cell" data-brand="naver"><img data-mono-logo="naver" src="/logos/mono-v1/naver.png" alt="" width="104" height="20" decoding="async"></div><div class="media-marquee-cell" data-brand="kakao"><img data-mono-logo="kakao" src="/logos/mono-v1/kakao.png" alt="" width="74" height="20" decoding="async"></div><div class="media-marquee-cell" data-brand="toss"><img data-mono-logo="toss-ads" src="/logos/mono-v1/toss-ads.png" alt="" width="107" height="20" decoding="async"></div><div class="media-marquee-cell" data-brand="youtube"><img data-mono-logo="youtube" src="/logos/mono-v1/youtube.png" alt="" width="89" height="20" decoding="async"></div><div class="media-marquee-cell" data-brand="linkedin"><img data-mono-logo="linkedin" src="/logos/mono-v1/linkedin.png" alt="" width="79" height="20" decoding="async"></div></div>
         </div></div>
         <div class="hero-partner-lockup" aria-label="해외 광고비 결제 비용 절감 상담"><span>해외 광고비 결제 비용 절감 상담</span></div>
-        <h1>Meta 해외매체 카드결제<span class="hero-loss">5.4% 아끼고 보너스도 받으세요</span></h1>
+        <h1>Meta 해외매체 카드결제<span class="hero-loss">5.7% 아끼고 보너스도 받으세요</span></h1>
         <p class="hero-subtitle">광고비를 카드 대신 계좌결제로 바꾸면 해외 결제 비용을 줄이고, 매체별 리워드도 받을 수 있어요.</p>
         <div class="hero-cta-row"><a class="btn" id="cta-hero-structure" data-cta-position="hero" href="https://ads.appsilon.co.kr/metabonus#apply">무료 광고비 절감 진단</a></div>
       </div>
@@ -518,8 +519,8 @@
         <div class="range-meta"><span>₩10,000,000</span><span>₩500,000,000</span></div>
         <div class="quick-budgets" aria-label="빠른 광고비 선택"><button class="chip" type="button" data-budget="30000000">3,000만 원</button><button class="chip is-active" type="button" data-budget="50000000">5,000만 원</button><button class="chip" type="button" data-budget="100000000">1억 원</button><button class="chip" type="button" data-budget="300000000">3억 원</button></div>
         <div class="hero-savings-result hero-savings-rate-result" aria-live="polite"><p class="hero-savings-rate-main"><span>예상 최대 절감액</span><strong>10.7%</strong></p><p class="hero-savings-rate-annual"><span>연간 최대 절감액</span><strong>₩<span id="annual-max-result">64,200,000</span></strong></p></div>
-        <p class="hero-perks-title">어떻게 절감되는지?</p><ul class="hero-perks" aria-label="절감·리워드 혜택"><li><span class="hero-perk-icon" aria-hidden="true">💳</span><span class="hero-perk-copy"><b>카드 수수료 절감</b><small>5.4~8.0%</small></span><strong>최대 8.0%</strong></li><li><span class="hero-perk-icon" aria-hidden="true">🪙</span><span class="hero-perk-copy"><b>대행사 리워드</b><small>카드 절감에 추가 적용</small></span><strong>+최대 2.7% 추가</strong></li><li><span class="hero-perk-icon" aria-hidden="true">🎁</span><span class="hero-perk-copy"><b>매체 보너스 크레딧</b><small>참여 고객사 한정</small></span><strong>2~10%</strong></li></ul>
-        <p class="result-disclaimer">표시 금액은 카드결제 비용 절감률 최대 8.0%와 Meta 리워드 최대 2.7%를 합산한 최대 10.7% 기준 예상치입니다. 실제 절감률은 카드·DCC 적용 여부에 따라 5.4~8.0%이며, Meta 리워드는 분기 유효실적 기준 최대 2.7%로 조건 충족 시 적용됩니다(비누진 방식). 매체 보너스 크레딧은 Meta 리워드 프로그램 참여 고객사 한정으로 별도 지급됩니다. 이용료(일반형 USD 150 또는 1%, 관리형 5%), 세팅비, VAT, 환율 스프레드는 별도입니다.</p>
+        <p class="hero-perks-title">어떻게 절감되는지?</p><ul class="hero-perks" aria-label="절감·리워드 혜택"><li><span class="hero-perk-icon" aria-hidden="true">💳</span><span class="hero-perk-copy"><b>카드 수수료 절감</b><small>5.7~8.0%</small></span><strong>최대 8.0%</strong></li><li><span class="hero-perk-icon" aria-hidden="true">🪙</span><span class="hero-perk-copy"><b>대행사 리워드</b><small>카드 절감에 추가 적용</small></span><strong>+최대 2.7% 추가</strong></li><li><span class="hero-perk-icon" aria-hidden="true">🎁</span><span class="hero-perk-copy"><b>매체 보너스 크레딧</b><small>참여 고객사 한정</small></span><strong>2~10%</strong></li></ul>
+        <p class="result-disclaimer">표시 금액은 카드결제 비용 절감률 최대 8.0%와 Meta 리워드 최대 2.7%를 합산한 최대 10.7% 기준 예상치입니다. 실제 절감률은 카드·DCC 적용 여부에 따라 5.7~8.0%이며, Meta 리워드는 분기 유효실적 기준 최대 2.7%로 조건 충족 시 적용됩니다(비누진 방식). 매체 보너스 크레딧은 Meta 리워드 프로그램 참여 고객사 한정으로 별도 지급됩니다. 이용료(일반형 USD 150 또는 1%, 관리형 5%), 세팅비, VAT, 환율 스프레드는 별도입니다.</p>
         <div class="hero-partner-note"><span>파트너 인보이스</span><span>해외 결제 카드 수수료 <b>미발생</b></span><span>Meta 리워드 <strong class="bonus-good">계약 확인 (금액별 상이)</strong></span></div>
         <a class="hero-card-cta" id="cta-hero-card" data-cta-position="hero" href="#apply">무료 광고비 절감 진단 <span aria-hidden="true">→</span></a>
       </aside>
@@ -530,7 +531,7 @@
     <section class="snap-section receipt-stage" id="payment-cost-example" data-section="payment-cost-diagnosis" data-flow-step="2" data-section-label="광고비 결제내역">
       <div class="money-rain" id="money-rain-receipt" aria-hidden="true"></div>
       <div class="wrap">
-        <div class="receipt-stage-head"><h2>해외매체 카드결제 = <em>5.4~8.0% 손실</em></h2><p>카드/신용카드 광고비 해외결제 비용 구성 예시</p></div>
+        <div class="receipt-stage-head"><h2>해외매체 카드결제 = <em>5.7~8.0% 손실</em></h2><p>카드/신용카드 광고비 해외결제 비용 구성 예시</p></div>
         <div class="card-statement-wrap">
           <div class="card-statement-title">
             <span class="card-statement-pill">Meta 광고비 카드결제내역</span>
@@ -545,12 +546,12 @@
               <div class="card-statement-badge">총 12 건</div>
             </div>
             <div class="card-statement-body">
-              <div class="card-statement-row head"><div>결제일</div><div>가맹점</div><div>국가</div><div class="amount">결제금액 (KRW)</div></div>
-              <div class="card-statement-row"><div>2023.07.07</div><div class="merchant">FACEBK *AYSY670</div><div>IE</div><div class="amount">₩ 1,054,438</div></div>
-              <div class="card-statement-row hi"><div>2023.08.04</div><div class="merchant">FACEBK *KMLO48</div><div>IE</div><div class="amount">↑ ₩ 1,059,976</div></div>
-              <div class="card-statement-row"><div>2023.08.14</div><div class="merchant">FACEBK *7Q5XDN</div><div>IE</div><div class="amount">₩ 1,051,451</div></div>
-              <div class="card-statement-row lo"><div>2023.08.28</div><div class="merchant">FACEBK *X9Y6H1</div><div>IE</div><div class="amount">↓ ₩ 1,050,487</div></div>
-              <div class="card-statement-row"><div>2023.09.04</div><div class="merchant">FACEBK *4X4CD1</div><div>IE</div><div class="amount">₩ 1,052,374</div></div>
+              <div class="card-statement-row head"><div>결제일</div><div>가맹점</div><div>구분</div><div class="amount">결제금액 (KRW)</div></div>
+              <div class="card-statement-row"><div>2023.07.07</div><div class="merchant">FACEBK *AYSY670</div><div>해외결제(KRW)</div><div class="amount">₩ 1,054,438</div></div>
+              <div class="card-statement-row hi"><div>2023.08.04</div><div class="merchant">FACEBK *KMLO48</div><div>해외결제(KRW)</div><div class="amount">↑ ₩ 1,059,976</div></div>
+              <div class="card-statement-row"><div>2023.08.14</div><div class="merchant">FACEBK *7Q5XDN</div><div>해외결제(KRW)</div><div class="amount">₩ 1,051,451</div></div>
+              <div class="card-statement-row lo"><div>2023.08.28</div><div class="merchant">FACEBK *X9Y6H1</div><div>해외결제(KRW)</div><div class="amount">↓ ₩ 1,050,487</div></div>
+              <div class="card-statement-row"><div>2023.09.04</div><div class="merchant">FACEBK *4X4CD1</div><div>해외결제(KRW)</div><div class="amount">₩ 1,052,374</div></div>
             </div>
           </div>
         </div>
@@ -560,15 +561,20 @@
             <div class="receipt-network-row"><div class="receipt-network-copy"><b>해외 광고비 카드 이용 명세</b></div><div class="receipt-network-logos" aria-label="지원 카드 결제 네트워크"><img src="../../logos/visa.svg" alt="Visa"><img src="../../logos/mastercard.svg" alt="Mastercard"><img src="../../logos/unionpay.svg" alt="UnionPay"><img src="../../logos/amex.svg" alt="American Express"></div></div>
             <div class="receipt-columns"><span>이용 내역</span><span>청구 금액</span></div>
             <div class="receipt-row"><span>Meta 광고비 승인 금액</span><strong>₩1,000,000</strong></div>
-            <div class="receipt-row loss"><span>매체비 결제시 KRW → USD 환전 수수료 1.75%</span><strong data-countup="17500" data-prefix="+₩">+₩17,500</strong></div>
-            <div class="receipt-row loss"><span>카드사 청구시 USD → KRW 환전 수수료 1.75%</span><strong data-countup="17500" data-prefix="+₩">+₩17,500</strong></div>
-            <div class="receipt-row loss"><span>해외결제 이용 수수료 0.4~0.7%</span><strong data-countup="7000" data-prefix="+₩">+₩7,000</strong></div>
-            <div class="receipt-row loss"><span>카드 브랜드(VISA, Master, AMEX 등) 해외결제 수수료 1.2%</span><strong data-countup="12000" data-prefix="+₩">+₩12,000</strong></div>
-            <div class="receipt-row total"><span>실제 카드사 청구 금액</span><strong data-countup="1054000" data-prefix="₩">₩1,054,000</strong></div>
-            <div class="receipt-partner-gap"><span>100만 원 결제 시 추가 비용</span><span class="gap-circle-wrap"><strong>₩54,000</strong><svg class="gap-circle" viewBox="0 0 240 86" aria-hidden="true" focusable="false"><path d="M186 10C224 20 236 50 198 67 152 86 54 85 24 61 -4 38 28 13 94 8 150 4 204 11 218 32 228 48 212 66 178 74" pathLength="100"/><path d="M216 -11L223.1 10.7 204.6 -2.7 227.4 -2.7 208.9 10.7Z" pathLength="100"/><path d="M240 6.5L244.4 20.1 232.9 11.7 247.1 11.7 235.6 20.1Z" pathLength="100"/></svg></span></div>
+            <div class="receipt-row loss"><span>매체비 결제 시 KRW → USD <b>DCC 수수료 3% (최저)</b></span><strong data-countup="30000" data-prefix="+₩">+₩30,000</strong></div>
+            <div class="receipt-row loss"><span>카드사 청구 시 USD → KRW 환전 수수료 <b>1.1% (최저)</b></span><strong data-countup="11000" data-prefix="+₩">+₩11,000</strong></div>
+            <div class="receipt-row loss"><span>국내 카드사 수수료 <b>0.2~0.5% (0.5% 적용)</b></span><strong data-countup="5000" data-prefix="+₩">+₩5,000</strong></div>
+            <div class="receipt-row loss"><span>카드 브랜드 수수료 <b>VISA 1.1% (최저)</b></span><strong data-countup="11000" data-prefix="+₩">+₩11,000</strong></div>
+            <div class="receipt-row total"><span>실제 카드사 청구 금액</span><strong data-countup="1057000" data-prefix="₩">₩1,057,000</strong></div>
+            <div class="receipt-partner-gap"><span>100만 원 결제 시 추가 비용</span><span class="gap-circle-wrap"><strong>₩57,000</strong><svg class="gap-circle" viewBox="0 0 240 86" aria-hidden="true" focusable="false"><path d="M186 10C224 20 236 50 198 67 152 86 54 85 24 61 -4 38 28 13 94 8 150 4 204 11 218 32 228 48 212 66 178 74" pathLength="100"/><path d="M216 -11L223.1 10.7 204.6 -2.7 227.4 -2.7 208.9 10.7Z" pathLength="100"/><path d="M240 6.5L244.4 20.1 232.9 11.7 247.1 11.7 235.6 20.1Z" pathLength="100"/></svg></span></div>
           </article>
-          <div class="receipt-stage-summary" aria-label="광고비 카드결제내역 예시 안내"><span>100만 원 결제 기준 예시이며, 실제 카드 청구 금액은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라질 수 있습니다.</span></div>
+          <div class="receipt-stage-summary" aria-label="광고비 카드결제내역 예시 안내"><span>100만 원 결제 기준 최저 수수료 가정 예시(삼성카드 VISA 일반·DCC 3%·환율 스프레드 1.1%·국내 카드사 0.5%)이며, 실제 카드 청구 금액은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라질 수 있습니다.</span></div>
         </div>
+        <div class="receipt-detail-action">
+          <button class="receipt-detail-button" id="receipt-detail-open" type="button" aria-haspopup="dialog" aria-controls="fee-detail-dialog">자세히 보기 <span aria-hidden="true">+</span></button>
+          <p class="receipt-detail-caption">수수료 4단계와 결제방식별 비교표를 확인할 수 있어요</p>
+        </div>
+        <p class="receipt-source-note">근거 자료: <a href="https://fine.fss.or.kr/main/prc/cd/sub/cd015.jsp?menuNo=900369" target="_blank" rel="noopener">금융감독원 해외원화결제(DCC) 안내</a> · <a href="https://www.fss.or.kr/fss/main/contents.do?menuNo=200499" target="_blank" rel="noopener">금융감독원 신용카드가이드</a> · <a href="https://bill.samsungcard.com/personal/statement/card/UBLDRP0201P4.jsp" target="_blank" rel="noopener">삼성카드 이용대금 명세서 안내</a> · <a href="https://www.samsungcard.com/corporation/card/biz-card/UHPCCA0230M0.jsp?fncPdC=AA17377" target="_blank" rel="noopener">삼성카드 카드상세 안내</a></p>
       </div>
     </section>
     <section class="snap-section" id="media" data-section-label="매체별 혜택"><div class="wrap"><div class="section-head"><h2>지원 매체별 보너스·리워드 혜택을 한눈에 확인하세요.</h2><p>매체, 업종, 국가, 예산과 기존 광고 운영 형태에 따라 적용 가능한 혜택이 달라집니다.</p></div><div class="media-marquee-shell"><div class="media-marquee-label"><span>지원 매체</span><b>APPSILON 취급 광고 매체</b></div><div class="media-marquee" aria-label="APPSILON 취급 광고 매체"><div class="media-marquee-track"><div class="media-marquee-loop"><div class="media-marquee-cell" data-brand="meta"><img src="/lp/metabonus/assets/media-gray-v1/meta.png" alt="Meta"></div><div class="media-marquee-cell" data-brand="google"><img src="/lp/metabonus/assets/media-gray-v1/google.png" alt="Google Ads"></div><div class="media-marquee-cell" data-brand="tiktok"><img src="/lp/metabonus/assets/media-gray-v1/tiktok.png" alt="TikTok"></div><div class="media-marquee-cell" data-brand="naver"><img src="/lp/metabonus/assets/media-gray-v1/naver.png" alt="NAVER"></div><div class="media-marquee-cell" data-brand="kakao"><img src="/lp/metabonus/assets/media-gray-v1/kakao.svg" alt="Kakao"></div><div class="media-marquee-cell" data-brand="toss"><img data-supplied-logo="toss-ads" src="/lp/metabonus/assets/media-gray-v1/toss.png" alt="Toss Ads"></div><div class="media-marquee-cell" data-brand="youtube"><span class="media-marquee-lockup"><img data-supplied-logo="youtube" src="/lp/metabonus/assets/media-gray-v1/youtube.png" alt="YouTube"></span></div><div class="media-marquee-cell" data-brand="linkedin"><span class="media-marquee-lockup"><img data-supplied-logo="linkedin" src="/lp/metabonus/assets/media-gray-v1/linkedin.png" alt="LinkedIn Ads"></span></div></div><div class="media-marquee-loop" aria-hidden="true"><div class="media-marquee-cell" data-brand="meta"><img src="/lp/metabonus/assets/media-gray-v1/meta.png" alt=""></div><div class="media-marquee-cell" data-brand="google"><img src="/lp/metabonus/assets/media-gray-v1/google.png" alt=""></div><div class="media-marquee-cell" data-brand="tiktok"><img src="/lp/metabonus/assets/media-gray-v1/tiktok.png" alt=""></div><div class="media-marquee-cell" data-brand="naver"><img src="/lp/metabonus/assets/media-gray-v1/naver.png" alt=""></div><div class="media-marquee-cell" data-brand="kakao"><img src="/lp/metabonus/assets/media-gray-v1/kakao.svg" alt=""></div><div class="media-marquee-cell" data-brand="toss"><img data-supplied-logo="toss-ads" src="/lp/metabonus/assets/media-gray-v1/toss.png" alt=""></div><div class="media-marquee-cell" data-brand="youtube"><span class="media-marquee-lockup"><img data-supplied-logo="youtube" src="/lp/metabonus/assets/media-gray-v1/youtube.png" alt=""></span></div><div class="media-marquee-cell" data-brand="linkedin"><span class="media-marquee-lockup"><img data-supplied-logo="linkedin" src="/lp/metabonus/assets/media-gray-v1/linkedin.png" alt=""></span></div></div></div></div></div><div class="media-logo-grid" aria-label="전체 지원 매체별 혜택"><div class="media-logo"><img src="../../logos/media-cutout-v1/meta.png" alt="Meta"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/google.png" alt="Google Ads"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/tiktok.png" alt="TikTok For Business"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/naver.png" alt="NAVER"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/kakao.png" alt="Kakao"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img data-supplied-logo="toss-ads" src="/logos/supplied-v8/toss-ads.png" alt="Toss Ads"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/danggeun.png" alt="당근"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><span class="supplied-x-pair" role="img" aria-label="X Ads"><img data-supplied-logo="x-ads" src="/logos/supplied-v8/x-ads.png" alt=""></span><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo has-wordmark"><span class="media-brand-lockup" aria-label="LinkedIn Ads"><img data-supplied-logo="linkedin" src="/logos/supplied-v8/linkedin.png" alt="LinkedIn Ads"></span><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/pinterest.png" alt="Pinterest"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo has-wordmark"><span class="media-brand-lockup" aria-label="Snapchat Ads"><img data-supplied-logo="snapchat" src="/logos/supplied-v8/snapchat.png" alt="Snapchat Ads"></span><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img data-supplied-logo="youtube" src="/logos/supplied-v8/youtube.png" alt="YouTube"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/line.png" alt="LINE Ads Platform"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/amazon.png" alt="Amazon Ads"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo has-wordmark"><span class="media-brand-lockup" aria-label="Reddit Ads"><img data-supplied-logo="reddit" src="/logos/supplied-v8/reddit.png" alt="Reddit Ads"></span><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo has-wordmark"><span class="media-brand-lockup is-wide" aria-label="Apple Search Ads"><img src="../../logos/apple.svg" alt=""><span>Apple Search Ads</span></span><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/yahoo.png" alt="Yahoo DSP"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/kt-townboard.png" alt="KT TOWNBOARD"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="/logos/media-cutout-v2/focus-media.png" alt="포커스미디어"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="../../logos/media-cutout-v1/unity-ads.png" alt="Unity Ads"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div><div class="media-logo"><img src="/logos/media-cutout-v2/mediameet.png" alt="MEDIAMEET"><span class="media-benefit">매체별 적용 가능 여부 상담</span></div></div><div class="media-restriction"><b>제한·추가 심사 업종</b><p>성인·도박·금융·의료·정치·종교·건기식·데이팅 등 일부 업종은 계정 신청이 제한되거나 추가 심사가 필요합니다. 업종·소재·집행 국가를 확인한 뒤 적용 가능 여부를 안내합니다.</p></div><p class="media-benefit-note">* 적용 매체와 리워드는 계약 별표 2·3, 유효 광고 실적, 정산기간 기준으로 확인하며 특정 비율을 보장하지 않습니다.</p></div></section>
@@ -583,26 +589,26 @@
         </div>
         <div class="media-catalog-tabs" role="tablist" aria-label="매체 유형"><button class="media-catalog-tab" type="button" role="tab" aria-selected="true" data-media-tab="popular">인기</button><button class="media-catalog-tab" type="button" role="tab" aria-selected="false" data-media-tab="domestic">국내매체</button><button class="media-catalog-tab" type="button" role="tab" aria-selected="false" data-media-tab="overseas">해외매체</button></div>
         <div class="media-catalog-viewport" id="media-catalog-viewport" role="tabpanel" aria-label="인기 매체"><div class="media-connection-grid media-catalog-track" id="media-catalog-track" aria-label="지원 매체 연결 가능 목록">
-          <article class="media-connection-card" data-region="overseas" data-popular="1"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/meta.png" alt="Meta"></div><div class="media-connection-copy"><strong>인보이스 계정 발급</strong><span>5.4% 이상 절감 · 리워드 +최대 2.7% 추가</span></div><button type="button" class="media-request-button" data-media="Meta">선택</button></article>
-          <article class="media-connection-card" data-region="overseas" data-popular="1"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/google.png" alt="Google Ads"></div><div class="media-connection-copy"><strong>인보이스로 변경 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Google Ads">선택</button></article>
-          <article class="media-connection-card" data-region="overseas" data-popular="1"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/tiktok.png" alt="TikTok For Business"></div><div class="media-connection-copy"><strong>인보이스로 변경 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="TikTok">선택</button></article>
+          <article class="media-connection-card" data-region="overseas" data-popular="1"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/meta.png" alt="Meta"></div><div class="media-connection-copy"><strong>인보이스 계정 발급</strong><span>5.7% 이상 절감 · 리워드 +최대 2.7% 추가</span></div><button type="button" class="media-request-button" data-media="Meta">선택</button></article>
+          <article class="media-connection-card" data-region="overseas" data-popular="1"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/google.png" alt="Google Ads"></div><div class="media-connection-copy"><strong>인보이스로 변경 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Google Ads">선택</button></article>
+          <article class="media-connection-card" data-region="overseas" data-popular="1"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/tiktok.png" alt="TikTok For Business"></div><div class="media-connection-copy"><strong>인보이스로 변경 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="TikTok">선택</button></article>
           <article class="media-connection-card" data-region="domestic" data-popular="1"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/naver.png" alt="NAVER"></div><div class="media-connection-copy"><strong>간단 승인으로 이용 가능</strong><span>조건부 캐시백 + 리워드 보너스 · 상담 시 안내</span></div><button type="button" class="media-request-button" data-media="NAVER">선택</button></article>
           <article class="media-connection-card" data-region="domestic" data-popular="1"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/kakao.png" alt="Kakao"></div><div class="media-connection-copy"><strong>간단 승인으로 이용 가능</strong><span>조건부 캐시백 + 리워드 보너스 · 상담 시 안내</span></div><button type="button" class="media-request-button" data-media="Kakao">선택</button></article>
           <article class="media-connection-card" data-region="domestic" data-popular="1"><div class="media-connection-logo"><img data-supplied-logo="toss-ads" src="/logos/supplied-v8/toss-ads.png" alt="Toss Ads"></div><div class="media-connection-copy"><strong>간단 승인으로 이용 가능</strong><span>조건부 캐시백 + 리워드 보너스 · 상담 시 안내</span></div><button type="button" class="media-request-button" data-media="Toss Ads">선택</button></article>
           <article class="media-connection-card" data-region="domestic" data-popular="1"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/danggeun.png" alt="당근"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>조건부 캐시백 + 리워드 보너스 · 상담 시 안내</span></div><button type="button" class="media-request-button" data-media="당근">선택</button></article>
-          <article class="media-connection-card" data-region="overseas" data-popular="1"><div class="media-connection-logo"><span class="supplied-x-pair" role="img" aria-label="X Ads"><img data-supplied-logo="x-ads" src="/logos/supplied-v8/x-ads.png" alt=""></span></div><div class="media-connection-copy"><strong>신규계정 발급</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="X (구 Twitter)">선택</button></article>
-          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img data-supplied-logo="linkedin" src="/logos/supplied-v8/linkedin.png" alt="LinkedIn Ads"></div><div class="media-connection-copy"><strong>신규계정 발급</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="LinkedIn Ads">선택</button></article>
-          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/pinterest.png" alt="Pinterest"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Pinterest">선택</button></article>
-          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img data-supplied-logo="snapchat" src="/logos/supplied-v8/snapchat.png" alt="Snapchat Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Snapchat Ads">선택</button></article>
-          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img data-supplied-logo="youtube" src="/logos/supplied-v8/youtube.png" alt="YouTube"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="YouTube">선택</button></article>
+          <article class="media-connection-card" data-region="overseas" data-popular="1"><div class="media-connection-logo"><span class="supplied-x-pair" role="img" aria-label="X Ads"><img data-supplied-logo="x-ads" src="/logos/supplied-v8/x-ads.png" alt=""></span></div><div class="media-connection-copy"><strong>신규계정 발급</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="X (구 Twitter)">선택</button></article>
+          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img data-supplied-logo="linkedin" src="/logos/supplied-v8/linkedin.png" alt="LinkedIn Ads"></div><div class="media-connection-copy"><strong>신규계정 발급</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="LinkedIn Ads">선택</button></article>
+          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/pinterest.png" alt="Pinterest"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Pinterest">선택</button></article>
+          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img data-supplied-logo="snapchat" src="/logos/supplied-v8/snapchat.png" alt="Snapchat Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Snapchat Ads">선택</button></article>
+          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img data-supplied-logo="youtube" src="/logos/supplied-v8/youtube.png" alt="YouTube"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="YouTube">선택</button></article>
           <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/line.png" alt="LINE Ads Platform"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>계정 사용료 약 5%</span></div><button type="button" class="media-request-button" data-media="LINE Ads">선택</button></article>
-          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/amazon.png" alt="Amazon Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Amazon Ads">선택</button></article>
-          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img data-supplied-logo="reddit" src="/logos/supplied-v8/reddit.png" alt="Reddit Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Reddit Ads">선택</button></article>
-          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/apple.png" alt="Apple Search Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Apple Search Ads">선택</button></article>
-          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/yahoo.png" alt="Yahoo DSP"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Yahoo DSP">선택</button></article>
+          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/amazon.png" alt="Amazon Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Amazon Ads">선택</button></article>
+          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img data-supplied-logo="reddit" src="/logos/supplied-v8/reddit.png" alt="Reddit Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Reddit Ads">선택</button></article>
+          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/apple.png" alt="Apple Search Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Apple Search Ads">선택</button></article>
+          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/yahoo.png" alt="Yahoo DSP"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Yahoo DSP">선택</button></article>
           <article class="media-connection-card" data-region="domestic"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/kt-townboard.png" alt="KT TOWNBOARD"></div><div class="media-connection-copy"><strong>KT타운보드 아파트 엘리베이터 디스플레이 광고</strong><span>조건부 캐시백 + 리워드 보너스 · 상담 시 안내</span></div><button type="button" class="media-request-button" data-media="KT TOWNBOARD">선택</button></article>
           <article class="media-connection-card" data-region="domestic"><div class="media-connection-logo"><img src="/logos/media-cutout-v2/focus-media.png" alt="포커스미디어"></div><div class="media-connection-copy"><strong>아파트 엘리베이터 디스플레이 광고</strong><span>조건부 캐시백 + 리워드 보너스 · 상담 시 안내</span></div><button type="button" class="media-request-button" data-media="포커스미디어">선택</button></article>
-          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/unity-ads.png" alt="Unity Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.4% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Unity Ads">선택</button></article>
+          <article class="media-connection-card" data-region="overseas"><div class="media-connection-logo"><img src="../../logos/media-cutout-v1/unity-ads.png" alt="Unity Ads"></div><div class="media-connection-copy"><strong>연결 가능</strong><span>5.7% 이상 절감 · 조건부 캐시백 + 리워드 보너스</span></div><button type="button" class="media-request-button" data-media="Unity Ads">선택</button></article>
           <article class="media-connection-card" data-region="domestic"><div class="media-connection-logo"><img src="/logos/media-cutout-v2/mediameet.png" alt="MEDIAMEET"></div><div class="media-connection-copy"><strong>아파트 엘리베이터 디스플레이 광고</strong><span>조건부 캐시백 + 리워드 보너스 · 상담 시 안내</span></div><button type="button" class="media-request-button" data-media="MEDIAMEET">선택</button></article>
         </div></div>
         <div class="media-catalog-controls" aria-label="매체 목록 페이지"><button class="media-catalog-arrow media-catalog-prev" type="button" aria-label="이전 5개">‹</button><span class="media-catalog-status" aria-live="polite">1 / 2</span><button class="media-catalog-arrow media-catalog-next" type="button" aria-label="다음 5개">›</button></div>
@@ -612,15 +618,15 @@
     <section class="snap-section" id="structure" data-section-label="결제 구조">
       <div class="wrap">
         <div class="section-head"><h2>카드결제 vs 인보이스(임대)</h2><p>카드결제와 인보이스(임대)의 비용과 운영 조건을 한 표에서 비교하세요.</p></div>
-        <div class="comparison" role="table" aria-label="결제 방식 비교"><div class="comparison-head" role="row"><div role="columnheader">항목</div><div role="columnheader">카드결제</div><div role="columnheader">인보이스(임대)</div></div><div class="comparison-row" role="row"><span role="rowheader">해외 결제 비용</span><div class="bad">5.4~8.0% 발생</div><div class="good">해외 결제 수수료 없음</div></div><div class="comparison-row" role="row"><span role="rowheader">결제 안정성</span><div class="bad">한도 초과·결제 거절 위험</div><div class="good">충전식, 조건부 후불</div></div><div class="comparison-row" role="row"><span role="rowheader">매체 보너스</span><div class="bad">보너스 지원 어려움</div><div class="good">조건 충족 시 가능</div></div><div class="comparison-row" role="row"><span role="rowheader">회계 처리</span><div class="bad">카드 명세</div><div class="good">계약·정산 기준 확인</div></div></div>
+        <div class="comparison" role="table" aria-label="결제 방식 비교"><div class="comparison-head" role="row"><div role="columnheader">항목</div><div role="columnheader">카드결제</div><div role="columnheader">인보이스(임대)</div></div><div class="comparison-row" role="row"><span role="rowheader">해외 결제 비용</span><div class="bad">5.7~8.0% 발생</div><div class="good">해외 결제 수수료 없음</div></div><div class="comparison-row" role="row"><span role="rowheader">결제 안정성</span><div class="bad">한도 초과·결제 거절 위험</div><div class="good">충전식, 조건부 후불</div></div><div class="comparison-row" role="row"><span role="rowheader">매체 보너스</span><div class="bad">보너스 지원 어려움</div><div class="good">조건 충족 시 가능</div></div><div class="comparison-row" role="row"><span role="rowheader">회계 처리</span><div class="bad">카드 명세</div><div class="good">계약·정산 기준 확인</div></div></div>
       </div>
     </section>
     </div>
     <div class="flow-group flow-customer" data-section="customer-evidence" data-flow-step="4">
     <section class="snap-section testimonial-section" id="testimonials" data-section-label="고객사 사용기">
       <div class="wrap">
-        <div class="section-head"><h2>고객사 사용기</h2><p class="testimonial-intro">3년 이상 인보이스 계정을 이용한 대행·임대 고객사에서 직접 전해주신 후기입니다.</p></div>
-        <div class="testimonial-grid" role="list" aria-label="고객사 사용기">
+        <div class="section-head"><h2>3년 이상 고객사 사용기</h2></div>
+        <div class="testimonial-grid" role="list" aria-label="3년 이상 고객사 사용기">
           <figure class="testimonial-card" role="listitem"><div class="testimonial-benefit"><div class="testimonial-benefit-copy"><h3>결제 비용 절감</h3><div class="testimonial-badges"><span>대행</span><span>인보이스</span></div></div><span class="testimonial-metric">월 약 6% 절감</span></div><blockquote>“해외카드로만 광고비를 결제할 때는 매달 빠져나가는 수수료가 부담이었어요. 인보이스로 바꾼 뒤 결제 부대비용이 월 약 6% 줄어서, 같은 고민이 있는 지인들에게도 추천하고 있습니다.”</blockquote><figcaption><img class="testimonial-avatar" src="/lp/meta/assets/testimonial-avatar-webtoon-v2.png" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="testimonial-company">L웹툰 회사</span><span>J 마케팅팀장</span></figcaption></figure>
           <figure class="testimonial-card" role="listitem"><div class="testimonial-benefit"><div class="testimonial-benefit-copy"><h3>광고비용 개선</h3><div class="testimonial-badges"><span>인보이스</span><span>최적화</span></div></div><span class="testimonial-metric">월 1,500만 원+ 절감</span></div><blockquote>“매월 광고비를 3억 원 이상 집행하는데, 인보이스로 바꾼 뒤 해외카드 결제로 나가던 비용을 매달 1,500만 원 이상 아끼고 있어요. 운영 구조도 함께 정비하면서 CPM이 이전 카드 계정 대비 약 12% 낮아졌습니다.”</blockquote><figcaption><img class="testimonial-avatar" src="/lp/meta/assets/testimonial-avatar-entertainment-v2.png" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="testimonial-company">P엔터테인먼트 회사</span><span>M 대표</span></figcaption></figure>
           <figure class="testimonial-card" role="listitem"><div class="testimonial-benefit"><div class="testimonial-benefit-copy"><h3>장기 보너스 전문 지원</h3><div class="testimonial-badges"><span>인보이스</span><span>리워드</span></div></div><span class="testimonial-metric">3년째 이용</span></div><blockquote>“3년째 이용하면서 가장 만족한 점은 필요할 때 Meta 운영 경험이 있는 담당자에게 도움을 받을 수 있다는 거예요. 조건에 맞는 리워드까지 함께 챙길 수 있어 저희 고객사에도 계속 권하고 있습니다.”</blockquote><figcaption><img class="testimonial-avatar" src="/lp/meta/assets/testimonial-avatar-agency-v2.png" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="testimonial-company">이커머스 전문 S대행사</span><span>J 대표</span></figcaption></figure>
@@ -758,5 +764,83 @@
       catalogTabs.forEach((tab,index)=>{tab.addEventListener('click',()=>{activeCatalog=tab.dataset.mediaTab;activeCatalogPage=0;renderCatalog();track('media_catalog_tab',{tab:activeCatalog})});tab.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const next=(index+(event.key==='ArrowRight'?1:-1)+catalogTabs.length)%catalogTabs.length;catalogTabs[next].focus();catalogTabs[next].click()})});catalogPrev.addEventListener('click',()=>moveCatalogPage(-1));catalogNext.addEventListener('click',()=>moveCatalogPage(1));catalogViewport.addEventListener('touchstart',event=>{swipeStartX=event.changedTouches[0].clientX},{passive:true});catalogViewport.addEventListener('touchend',event=>{const distance=event.changedTouches[0].clientX-swipeStartX;if(Math.abs(distance)>45)moveCatalogPage(distance<0?1:-1)},{passive:true});let wasMobile=matchMedia('(max-width:760px)').matches;addEventListener('resize',()=>{const mobile=matchMedia('(max-width:760px)').matches;if(mobile!==wasMobile){wasMobile=mobile;activeCatalogPage=0;renderCatalog()}},{passive:true});renderCatalog();
     })();
   </script>
+<dialog class="fee-detail-dialog" id="fee-detail-dialog" aria-labelledby="fee-detail-title">
+  <div class="fee-detail-shell">
+    <div class="fee-detail-head">
+      <div>
+        <h2 id="fee-detail-title">해외 광고플랫폼, 100만원 결제 시 <em>5~10만원</em> 추가 수수료 발생</h2>
+        <p>Meta, Google에 광고비 100만 원 결제 시 수수료 발생 예시 <span class="fee-detail-pill">삼성카드 VISA 일반 기준</span></p>
+      </div>
+      <button type="button" class="fee-detail-close" aria-label="닫기">×</button>
+    </div>
+    <div class="fee-detail-body">
+      <ol class="fee-detail-steps">
+        <li class="fee-detail-step"><span class="fee-detail-num">1</span><div><h3>DCC 수수료</h3><span class="rate">3~8%</span><p>Meta에 원화(KRW)로 결제할 때 해외 PG·DCC가 원화를 달러로 바꾸며 부과합니다.</p></div></li>
+        <li class="fee-detail-step"><span class="fee-detail-num">2</span><div><h3>브랜드 수수료</h3><span class="rate">1.1~1.4%</span><p>DCC 적용 후 달러 금액 기준</p><small>VISA·Master 1.1~1.2% · AMEX 1.4%</small></div></li>
+        <li class="fee-detail-step"><span class="fee-detail-num">3</span><div><h3>국내 카드사 수수료</h3><span class="rate">0.2~0.5%</span><p>삼성·롯데·우리 등 0.2%</p><small>체크카드 건당 $0.5</small></div></li>
+        <li class="fee-detail-step"><span class="fee-detail-num">4</span><div><h3>최종 원화 청구</h3><span class="rate">스프레드 1~1.75% 포함</span><p>1~3번 합산 달러 금액을 전표접수일 전신환매도율로 원화 환산합니다.</p></div></li>
+      </ol>
+      <div class="fee-detail-table-card">
+        <div class="fee-detail-table-title">결제방식별 최종 청구액 <span>(최소 수수료 가정 · 1,000,000원 기준)</span></div>
+        <div class="fee-detail-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th><b>원화 결제</b>DCC 3% (최소)</th>
+                <th><b>원화 결제</b>DCC 8% (최대)</th>
+                <th><b>달러(USD) 계정</b>DCC 없음</th>
+                <th class="col-invoice"><b>인보이스 결제</b>사용료 0원</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Meta 결제액</td><td class="amount">1,000,000원</td><td class="amount">1,000,000원</td><td class="amount">1,000,000원</td><td class="col-invoice">1,000,000원</td></tr>
+              <tr><td>추가 부담</td><td class="add">+57,000원 <small>+5.70%</small></td><td class="add">+107,000원 <small>+10.70%</small></td><td class="add">+27,000원 <small>+2.70%</small></td><td class="col-invoice">0원 <small>0%</small></td></tr>
+              <tr><td>최종 청구액</td><td class="amount">1,057,000원</td><td class="amount">1,107,000원</td><td class="amount">1,027,000원</td><td class="col-invoice">1,000,000원<small>사용료 0원</small></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fee-detail-mobile-table-wrap">
+          <table class="fee-detail-mobile-table">
+            <thead><tr><th>결제방식</th><th>추가 부담</th><th>최종 청구액</th></tr></thead>
+            <tbody>
+              <tr><td>원화 결제<small>DCC 3% (최소)</small></td><td class="add">+57,000원<small>+5.70%</small></td><td class="amount">1,057,000원</td></tr>
+              <tr><td>원화 결제<small>DCC 8% (최대)</small></td><td class="add">+107,000원<small>+10.70%</small></td><td class="amount">1,107,000원</td></tr>
+              <tr><td>달러(USD) 계정<small>DCC 없음</small></td><td class="add">+27,000원<small>+2.70%</small></td><td class="amount">1,027,000원</td></tr>
+              <tr class="recommended"><td>인보이스 결제<small>사용료 0원</small></td><td>0원<small>0%</small></td><td class="amount">1,000,000원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fee-detail-note">
+          <span>VISA 1.1% + 국내 카드사 0.5% + 환율 스프레드 1.1% 기준</span>
+          <span>DCC 8%는 DCC만 최대치로 바꾼 참고 시나리오입니다.</span>
+        </div>
+        <details class="fee-detail-basis">
+          <summary>계산 기준 보기</summary>
+          <div class="fee-detail-basis-body">
+            <p>삼성카드 VISA 일반 상품, 100만 원 결제 기준 예시입니다.</p>
+            <ul>
+              <li>최소 수수료 가정: DCC 3% + USD→KRW 환전 수수료 1.1% + 국내 카드사 수수료 0.5% + 카드 브랜드 수수료(VISA 1.1%) = 5.7% (57,000원)</li>
+              <li>DCC 8% 참고 시나리오: 8% + 1.1% + 0.5% + 1.1% = 10.7% (107,000원)</li>
+              <li>달러(USD) 계정 결제: DCC 없이 1.1% + 0.5% + 1.1% = 2.7% (27,000원)</li>
+              <li>인보이스 결제는 사용료 0원으로 결제 원금 1,000,000원이 그대로 청구됩니다.</li>
+              <li>환율 스프레드 1.1%는 카드사 고시 전신환매도율과 기준환율의 차이를 예시화한 가정치입니다. 실제 청구액은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라질 수 있습니다.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+      <div class="fee-detail-sources" aria-label="근거 자료">
+        <strong>근거 자료</strong>
+        <ul>
+          <li><a href="https://fine.fss.or.kr/main/prc/cd/sub/cd015.jsp?menuNo=900369" target="_blank" rel="noopener">금융감독원 금융상품 한눈에 — 해외원화결제(DCC) 사전차단 서비스(수수료 약 3~8%)</a></li>
+          <li><a href="https://www.fss.or.kr/fss/main/contents.do?menuNo=200499" target="_blank" rel="noopener">금융감독원 신용카드가이드 — 해외 결제 시 국제브랜드수수료·해외서비스수수료 부과 구조</a></li>
+          <li><a href="https://bill.samsungcard.com/personal/statement/card/UBLDRP0201P4.jsp" target="_blank" rel="noopener">삼성카드 이용대금 명세서 안내 — 접수일 우리은행 최초 고시 전신환매도율, 해외이용수수료 0.2%, 브랜드사 수수료</a></li>
+          <li><a href="https://www.samsungcard.com/corporation/card/biz-card/UHPCCA0230M0.jsp?fncPdC=AA17377" target="_blank" rel="noopener">삼성카드 카드상세 안내 — 브랜드사수수료율(VISA 1.1%, AMEX 1.4% 등)</a></li>
+          <li>환율 스프레드 1.1%는 카드사 고시 전신환매도율과 기준환율의 차이를 예시화한 가정치입니다. 인보이스 결제 사용료 0원은 APPSILON 운영 기준입니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>
