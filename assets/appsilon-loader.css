@@ -1,0 +1,14 @@
+/* APPSILON logo intro — mirrors appsilon.co.kr apx-prepaint v4 (logo spin + APPSILON wordmark unfold). */
+html{--ldH:78px;--ldM:calc(var(--ldH)*.97);--ldG:calc(var(--ldH)*.0965);--ldW:calc(var(--ldH)*4.53);--ldT:calc(var(--ldM) + var(--ldG) + var(--ldW));--ldDx:calc(var(--ldT)/-2 + var(--ldM)/2);--ldS:.6305}
+@media (max-width:600px){html{--ldH:44px;--ldS:.3557}}
+html::before{content:"";position:fixed;inset:0;z-index:2147483645;background:#0a0a0b;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s;animation:apxLdStop .35s ease 8s forwards}
+html::after{content:"";position:fixed;left:50%;top:50%;width:120px;height:122px;margin:-61px 0 0 -60px;z-index:2147483647;pointer-events:none;background:url(/assets/appsilon-loader/loader-mark.webp) center/contain no-repeat;transform-origin:50% 50%;transition:opacity .35s ease,visibility 0s linear .35s;animation:apxLdMark 1650ms both,apxLdStop .35s ease 8s forwards}
+body::after{content:"";position:fixed;left:50%;top:50%;width:var(--ldW);height:calc(var(--ldW)*.2207);margin:calc(var(--ldW)*-.11) 0 0 calc(var(--ldT)/-2 + var(--ldM) + var(--ldG));z-index:2147483646;pointer-events:none;background:url(/assets/appsilon-loader/loader-wordmark.webp) center/contain no-repeat;transition:opacity .35s ease,visibility 0s linear .35s;animation:apxLdWord 1650ms both,apxLdStop .35s ease 8s forwards}
+@keyframes apxLdMark{0%{transform:translateX(0) rotate(-360deg) scale(calc(var(--ldS)*.6));animation-timing-function:cubic-bezier(.165,.84,.44,1)}54.5%{transform:translateX(0) rotate(0) scale(var(--ldS))}60.6%{transform:translateX(0) rotate(0) scale(var(--ldS));animation-timing-function:cubic-bezier(.65,0,.35,1)}97%,100%{transform:translateX(var(--ldDx)) rotate(0) scale(var(--ldS))}}
+@keyframes apxLdWord{0%,63.6%{opacity:0;transform:translateX(-60%);clip-path:inset(0 0 0 60%);filter:blur(6px);animation-timing-function:cubic-bezier(.22,.9,.3,1)}66%{opacity:1}100%{opacity:1;transform:translateX(0);clip-path:inset(0 0 0 0);filter:blur(0)}}
+@keyframes apxLdStop{to{opacity:0;visibility:hidden}}
+@keyframes apxLdOut{to{opacity:0;visibility:hidden}}
+html.apx-ld-done::before{animation:apxLdOut .35s ease forwards}
+html.apx-ld-done::after{animation:apxLdOut .35s ease forwards;transform:translateX(var(--ldDx)) scale(var(--ldS))}
+html.apx-ld-done body::after{animation:apxLdOut .35s ease forwards}
+@media (prefers-reduced-motion:reduce){html::before,html::after,body::after{animation:apxLdStop .35s ease .1s forwards}html::after{transform:translateX(var(--ldDx)) scale(var(--ldS))}body::after{opacity:1}html.apx-ld-done::before,html.apx-ld-done::after,html.apx-ld-done body::after{opacity:0!important;visibility:hidden!important}}
