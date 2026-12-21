@@ -849,7 +849,7 @@ test('Meta landing leads with the 5.7~8.0% savings rate and publishes the capped
     assert.doesNotMatch(page, /최대 [0-9.]+% 혜택/);
     assert.match(page, /\.hero-savings-rate-main strong\{color:#0a9b63;font-size:40px/);
     assert.match(page, /\.hero-perks li\{display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);
-    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261220-1/);
+    assert.match(page, /\/assets\/meta-experiment\.js\?v=20261222-1/);
   }
   for (const page of [html, bonusHtml]) {
     assert.match(page, /const annualMax=Math\.round\(budget\*12\*\.107\)/);
@@ -896,8 +896,10 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
     assert.equal((page.match(/>선택<\/button>/g) || []).length, 21);
   }
 
-  assert.match(html, /\/assets\/meta-experiment\.js\?v=20261220-1/);
-  assert.match(bonusHtml, /\/assets\/meta-experiment\.js\?v=20261220-1/);
+  assert.match(html, /\/assets\/meta-experiment\.js\?v=20261222-1/);
+  assert.match(bonusHtml, /\/assets\/meta-experiment\.js\?v=20261222-1/);
+  assert.match(experimentJs, /const subtitle=document\.querySelector\('\.hero \.hero-subtitle'\)\s*\|\|\s*document\.createElement\('p'\)/);
+  assert.doesNotMatch(experimentJs, /heroTitle\.nextElementSibling/);
 
   assert.match(html, /Meta 해외매체 카드결제<span class=\"hero-loss\">5\.7% 아끼고 보너스도 받으세요<\/span>/);
   assert.match(bonusHtml, /<h1>Meta 해외매체 카드결제<span class="hero-loss">5\.7% 아끼고 보너스도 받으세요<\/span><\/h1>/);
