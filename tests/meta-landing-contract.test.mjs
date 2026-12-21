@@ -352,7 +352,7 @@ test('Meta landing keeps a visual credit-card receipt example', () => {
     assert.ok(html.includes(`../../logos/${network}`), `missing card network ${network}`);
   }
   assert.match(html, /\.receipt-stage \.receipt\{[^}]*-webkit-mask:radial-gradient/);
-  assert.match(html, /100만 원 결제당 최저/);
+  assert.match(html, /100만 원 결제 시 최저 수수료/);
   assert.match(html, /100만 원 결제 기준 최저 수수료 가정 예시\(삼성카드 VISA 일반·DCC 3%·환율 스프레드 1.1%·국내 카드사 0.2%\)이며, 실제 카드 청구 금액은 카드사·결제 통화·환율 및 DCC 적용 여부에 따라 달라질 수 있습니다\./);
   assert.doesNotMatch(html, /카드 결제 추가 비용<\/span><strong>월 ₩5,400,000/);
   assert.doesNotMatch(html, /월 ₩5,400,000|연간 ₩64,800,000/);
@@ -389,7 +389,7 @@ test('Meta receipt rows reconcile to their disclosed totals on both A/B pages', 
     const totalAmount = Number(receipt.match(/class="receipt-row total"[\s\S]*?data-countup="([0-9]+)"/)?.[1]);
     assert.equal(approvedAmount + 54000, totalAmount);
     assert.equal(totalAmount, 1054000);
-    assert.match(receipt, /100만 원 결제당 최저/);
+    assert.match(receipt, /100만 원 결제 시 최저 수수료/);
     assert.doesNotMatch(page, /<article class="receipt receipt-dcc" data-receipt-dcc|DCC 원화결제 비용 시뮬레이션|DCC 적용 가정 8%|₩108,000,000/);
     assert.ok(page.includes(disclosure));
   }
