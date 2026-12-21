@@ -904,7 +904,7 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   assert.match(bonusHtml, /<p class="hero-subtitle">광고비를 카드 대신 계좌결제로 바꾸면 해외 결제 비용을 줄이고, 매체별 리워드도 받을 수 있어요\.<\/p>/);
   assert.match(bonusHtml, /주로 사용하는 광고 매체를 선택해주세요\./);
   assert.match(bonusHtml, /선택한 매체의 한 달 평균 광고비는 얼마인가요\?/);
-  assert.match(bonusHtml, /소개서와 혜택 안내를 받아볼 회사 이메일 주소를 적어주세요\./);
+  assert.match(bonusHtml, /리워드 지급알림 이메일 주소를 적어주세요\./);
   assert.match(bonusHtml, /fields:\['primaryMedia','budget','industry'\]/);
   assert.match(bonusHtml, /const primaryMedia=String\(fd\.get\('primaryMedia'\)\|\|'Meta'\)\.trim\(\)/);
   assert.match(bonusHtml, /landingForm:'two_step_media_v2',services,serviceType/);
@@ -1017,7 +1017,7 @@ test('Meta control and bonus share the two-step lead-form contract', () => {
   for (const page of [html, bonusHtml]) {
     assert.match(page, /주로 사용하는 광고 매체를 선택해주세요\./);
     assert.match(page, /선택한 매체의 한 달 평균 광고비는 얼마인가요\?/);
-    assert.match(page, /소개서와 혜택 안내를 받아볼 회사 이메일 주소를 적어주세요\./);
+    assert.match(page, /리워드 지급알림 이메일 주소를 적어주세요\./);
     assert.match(page, /fields:\['primaryMedia','budget','industry'\]/);
     assert.match(page, /fields:\['company','url','name','email','phone'\]/);
     assert.match(page, /form-step bonus-form-step/);
@@ -1052,14 +1052,14 @@ test('Meta control and bonus share the two-step lead-form contract', () => {
 test('two-step forms use accessible horizontal-logo touch tiles for requested media and reject generic URLs', () => {
   for (const page of [html, bonusHtml]) {
     assert.match(page, /two-step-lead-controls\.css\?v=20261214-10/);
-    assert.match(page, /type="module" src="\/assets\/two-step-lead-controls\.js\?v=20261214-9/);
+    assert.match(page, /type="module" src="\/assets\/two-step-lead-controls\.js\?v=20261221-1/);
     assert.match(page, /landingForm:'two_step_media_v2'/);
     assert.match(page, /const requestedServices=requestedMedia\.length\?requestedMedia:\[primaryMedia\]/);
   }
   for (const media of ['Meta','Google','NAVER','Kakao','TikTok','YouTube','당근','Toss','X','LinkedIn','Apple Search Ads','기타']) {
     assert.match(leadInputPolicyJs, new RegExp(`['"]${media}['"]`));
   }
-  assert.match(leadControlsJs, /import \{ MEDIA_ALIASES, REQUESTED_MEDIA, normalizeAdvertiserUrl \}/);
+  assert.match(leadControlsJs, /import \{ MEDIA_ALIASES, REQUESTED_MEDIA, normalizeAdvertiserUrl, consumerEmailDomain, isConsumerEmail \}/);
   assert.match(leadControlsJs, /name="requestedMedia"/);
   assert.match(leadControlsJs, /selectControl\.hidden=true/);
   assert.match(leadControlsJs, /전체의 한 달 평균 광고비/);
