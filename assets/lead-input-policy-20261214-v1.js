@@ -148,3 +148,43 @@ export function normalizeAdvertiserUrl(input) {
   parsed.hash = '';
   return { ok: true, value: parsed.toString() };
 }
+
+
+export const CONSUMER_EMAIL_DOMAINS = Object.freeze([
+  'naver.com',
+  'gmail.com',
+  'yahoo.com',
+  'yahoo.co.kr',
+  'daum.net',
+  'kakao.com',
+  'hanmail.net',
+  'nate.com',
+  'hotmail.com',
+  'hotmail.co.kr',
+  'outlook.com',
+  'live.com',
+  'msn.com',
+  'icloud.com',
+  'me.com',
+  'mac.com',
+  'dreamwiz.com',
+  'korea.com',
+  'chol.com',
+  'hanmir.com',
+  'empal.com',
+  'freechal.com',
+  'paran.com',
+]);
+
+const CONSUMER_EMAIL_DOMAIN_SET = new Set(CONSUMER_EMAIL_DOMAINS);
+
+export function consumerEmailDomain(value) {
+  const email = String(value ?? '').trim().toLowerCase();
+  const at = email.lastIndexOf('@');
+  if (at < 1 || at === email.length - 1) return '';
+  return email.slice(at + 1).replace(/\.$/, '');
+}
+
+export function isConsumerEmail(value) {
+  return CONSUMER_EMAIL_DOMAIN_SET.has(consumerEmailDomain(value));
+}

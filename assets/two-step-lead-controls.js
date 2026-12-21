@@ -1,4 +1,4 @@
-import { MEDIA_ALIASES, REQUESTED_MEDIA, normalizeAdvertiserUrl } from './lead-input-policy-20261214-v1.js';
+import { MEDIA_ALIASES, REQUESTED_MEDIA, normalizeAdvertiserUrl, consumerEmailDomain, isConsumerEmail } from './lead-input-policy-20261214-v1.js';
 
 const MEDIA_LOGOS=Object.freeze({
   Meta:'/lp/meta/assets/media-slider-v2/meta-tight-v2.png',
@@ -27,6 +27,7 @@ function mediaTileMarkup(media){
   const form=document.getElementById('meta-lead-form');
   const primary=document.getElementById('primary-media');
   const urlInput=document.getElementById('url');
+  const emailInput=document.getElementById('email');
   if(!form||!primary||!urlInput)return;
 
   const mediaField=primary.closest('.bonus-form-field');
@@ -130,6 +131,30 @@ function mediaTileMarkup(media){
     if(!invalid)return;
     event.preventDefault();event.stopImmediatePropagation();showCustomInvalid(step,invalid);
   },true);
+  function confirmConsumerEmail(){
+    if(!emailInput)return true;
+    const value=String(emailInput.value||'').trim().toLowerCase();
+    if(!value||!isConsumerEmail(value)||emailInput.dataset.warnedEmail===value)return true;
+    const domain=consumerEmailDomain(value);
+    const ok=window.confirm(`회사 이메일이 아닌 상용 이메일(${domain})을 입력하셨습니다.\n소개서나 리워드 지급 안내가 누락될 수 있습니다.\n이 이메일 주소로 계속 진행할까요?`);
+    if(ok)emailInput.dataset.warnedEmail=value;
+    else emailInput.focus({preventScroll:true});
+    return ok;
+  }
+  if(emailInput){
+    emailInput.addEventListener('change',()=>{
+      if(emailInput.checkValidity())confirmConsumerEmail();
+    });
+    emailInput.addEventListener('input',()=>{
+      const value=String(emailInput.value||'').trim().toLowerCase();
+      if(emailInput.dataset.warnedEmail!==value)delete emailInput.dataset.warnedEmail;
+    });
+    form.addEventListener('submit',event=>{
+      if(!emailInput.value||!emailInput.checkValidity())return;
+      if(confirmConsumerEmail())return;
+      event.preventDefault();event.stopImmediatePropagation();
+    },true);
+  }
   const normalizeMediaName=value=>MEDIA_ALIASES.get(value)||value;
-  window.twoStepLeadControls={requestedMedia:selected,normalizeMediaName,normalizeUrl:normalizeAdvertiserUrl,customInvalid,selectMedia,reset};
+  window.twoStepLeadControls={requestedMedia:selected,normalizeMediaName,normalizeUrl:normalizeAdvertiserUrl,customInvalid,selectMedia,reset,isConsumerEmail,consumerEmailDomain};
 }catch(error){window.twoStepLeadControlsInitError={name:error?.name||'Error',message:error?.message||String(error)};console.error('[two-step-lead-controls] init failed',error)}})();
