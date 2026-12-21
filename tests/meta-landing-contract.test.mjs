@@ -958,7 +958,7 @@ test('Meta A/B pages share approved claims while metabonus is a true five-flow v
   assert.match(bonusHtml, /data-section="customer-evidence" data-flow-step="4"/);
   assert.match(bonusHtml, /data-section="consultation-and-faq" data-flow-step="5"/);
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /<div class="hero-partner-lockup" aria-label="해외 광고비 결제 비용 절감 상담"><span>해외 광고비 결제 비용 절감 상담<\/span><\/div>/);
+    assert.doesNotMatch(page, /hero-partner-lockup/);
   }
   assert.match(bonusHtml, /\.metabonus-five-flow \.hero-cta-row \.btn,\.metabonus-five-flow \.hero-card-cta,\.metabonus-five-flow \.sticky-cta \.btn\{min-height:52px\}/);
   assert.match(bonusHtml.match(/<header class="snap-section hero"[\s\S]*?<\/header>/)?.[0] || '', /class="hero-media-marquee media-marquee" data-mono-slider/);

@@ -38,7 +38,7 @@ for (const [route, file] of Object.entries(routes)) {
     const html = read(file);
     const hero = heroOf(html);
     assert.ok(hero, 'hero found');
-    const slider = hero.match(/<div class="hero-media-marquee[^"]*" data-mono-slider[\s\S]*?(?=<div class="hero-mega">|<div class="hero-partner-lockup"|<h1>)/)?.[0] || '';
+    const slider = hero.match(/<div class="hero-media-marquee[^"]*" data-mono-slider[\s\S]*?(?=<div class="hero-mega">|<h1>)/)?.[0] || '';
     assert.ok(slider, 'hero slider uses data-mono-slider');
     assert.equal((hero.match(/data-mono-slider/g) || []).length, 1);
     assert.equal((slider.match(/class="(?:hero-media-loop|media-marquee-loop)">/g) || []).length, 1);
@@ -109,7 +109,7 @@ test('CEO-supplied 포커스미디어 and GS MEDIAMEET replace the old artwork o
   }
   for (const file of ['lp/meta/index.html', 'lp/metabonus/index.html']) {
     const hero = heroOf(read(file));
-    assert.match(hero, /<div class="hero-partner-lockup" aria-label="해외 광고비 결제 비용 절감 상담"><span>해외 광고비 결제 비용 절감 상담<\/span><\/div>/);
+    assert.doesNotMatch(hero, /hero-partner-lockup/);
   }
 });
 
