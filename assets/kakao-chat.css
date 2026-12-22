@@ -1,0 +1,30 @@
+.ar-contact-launchers{position:fixed;right:20px;bottom:20px;z-index:1100;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.ar-kakao-chat{display:inline-flex;flex:0 0 auto;width:104px;height:48px;border-radius:6px;text-decoration:none}
+.ar-kakao-chat img{display:block;width:104px;height:48px;max-width:none}
+.ar-kakao-chat:focus-visible{outline:3px solid #155eef;outline-offset:3px}
+.ar-kakao-chat__dock{display:none}
+@media(max-width:700px){.ar-contact-launchers{right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));flex-direction:row;align-items:center;gap:8px}}
+body.has-media-selection .ar-contact-launchers:not(.is-docked){bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.ar-contact-launchers.is-docked{position:static;z-index:auto;flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:6px}
+.ar-contact-launchers.is-docked .ar-kakao-chat{width:auto;height:48px;align-items:center;border-radius:6px}
+.ar-contact-launchers.is-docked .ar-kakao-chat img{width:auto;height:44px}
+.sticky-mobile.has-ar-dock,.sticky-cta.has-ar-dock{display:flex;align-items:center;gap:6px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));transform:none}
+.sticky-cta.has-ar-dock{background:rgba(255,255,255,.94);border-top:1px solid #dce4ef;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 -8px 24px rgba(7,21,47,.12)}
+.sticky-mobile.has-ar-dock>.btn,.sticky-cta.has-ar-dock>.btn{flex:1 1 auto;width:auto;min-width:0;min-height:48px;white-space:nowrap}
+.sticky-cta.has-ar-dock>.btn{box-shadow:0 6px 16px rgba(7,21,47,.22)}
+@media(max-width:380px){.sticky-mobile.has-ar-dock .hero-cta-primary{padding:11px 8px!important;font-size:14px!important}.sticky-mobile.has-ar-dock .phone-ic{display:none}.sticky-cta.has-ar-dock>.btn{padding-inline:8px;font-size:13px;letter-spacing:-.02em}.ar-contact-launchers.is-docked .ar-kakao-chat img{height:40px}}
+.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row{display:contents}
+.sticky-cta.has-ar-dock>.btn,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{flex:1 1 0;width:auto;min-width:0;height:42px;min-height:42px;margin:0;padding:0 6px;border-radius:12px;font:850 14px/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.03em;white-space:nowrap;box-shadow:0 6px 16px rgba(7,21,47,.22)}
+.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{display:inline-flex;align-items:center;justify-content:center;background:#fee500;color:rgba(0,0,0,.88);text-decoration:none}
+.ar-contact-launchers.is-cta-row .ar-kakao-chat img{display:none}
+.ar-contact-launchers.is-cta-row .ar-kakao-chat__dock{display:inline-flex;align-items:center;gap:5px}
+.ar-contact-launchers.is-cta-row .ar-kakao-chat__dock svg{flex:0 0 auto}
+@media(max-width:380px){.sticky-cta.has-ar-dock>.btn,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{padding:0 4px;font-size:13px}.ar-contact-launchers.is-cta-row .ar-kakao-chat__dock svg{width:16px;height:16px}}
+@media(max-width:340px){.sticky-cta.has-ar-dock{gap:4px;padding-inline:6px}.sticky-cta.has-ar-dock>.btn,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{font-size:12px}}
+/* 3D dock buttons: Kakao first, existing lead CTA second */
+.sticky-cta.has-ar-dock>.btn{order:2}
+.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{order:1}
+.sticky-cta.has-ar-dock>.btn,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{transform:translateY(-1px);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+.sticky-cta.has-ar-dock>.btn{border:1px solid #0b3f8e;background:linear-gradient(180deg,#4f93ff 0%,#1f6ed0 48%,#1559b4 100%);box-shadow:0 4px 0 #0b3f8e,0 9px 16px rgba(7,21,47,.28),inset 0 1px 0 rgba(255,255,255,.4);color:#fff}
+.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat{border:1px solid #d0bb00;background:linear-gradient(180deg,#fff36b 0%,#fee500 58%,#e7cf00 100%);box-shadow:0 4px 0 #b7a200,0 8px 14px rgba(7,21,47,.2),inset 0 1px 0 rgba(255,255,255,.7);color:rgba(0,0,0,.88)}
+.sticky-cta.has-ar-dock>.btn:active,.sticky-cta.has-ar-dock .ar-contact-launchers.is-cta-row .ar-kakao-chat:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(7,21,47,.45),0 3px 7px rgba(7,21,47,.22),inset 0 1px 0 rgba(255,255,255,.25)}
