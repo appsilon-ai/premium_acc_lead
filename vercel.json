@@ -29,17 +29,6 @@
       "permanent": false
     },
     {
-      "source": "/meta",
-      "destination": "/lp/meta",
-      "permanent": false,
-      "missing": [
-        {
-          "type": "host",
-          "value": "ads.appsilon.co.kr"
-        }
-      ]
-    },
-    {
       "source": "/metabonus",
       "destination": "/lp/metabonus",
       "permanent": false,
@@ -52,12 +41,6 @@
     },
     {
       "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "ads.appsilon.co.kr"
-        }
-      ],
       "destination": "/meta",
       "permanent": false
     },
@@ -87,13 +70,15 @@
   "rewrites": [
     {
       "source": "/meta",
-      "has": [
-        {
-          "type": "host",
-          "value": "ads.appsilon.co.kr"
-        }
-      ],
       "destination": "/lp/meta"
+    },
+    {
+      "source": "/bonus",
+      "destination": "/"
+    },
+    {
+      "source": "/lp/bonus",
+      "destination": "/"
     },
     {
       "source": "/metabonus",

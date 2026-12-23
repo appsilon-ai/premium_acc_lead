@@ -113,9 +113,12 @@ test('CEO-supplied 포커스미디어 and GS MEDIAMEET replace the old artwork o
   }
 });
 
-test('short /meta and /metabonus redirects still point at the landing pages', () => {
+test('short /meta and /metabonus URLs still reach the landing pages', () => {
   const vercel = JSON.parse(read('vercel.json'));
-  for (const [source, destination] of [['/meta', '/lp/meta'], ['/metabonus', '/lp/metabonus']]) {
+  const metaRewrite = vercel.rewrites.find(r => r.source === '/meta' && !r.has);
+  assert.ok(metaRewrite, 'missing /meta rewrite');
+  assert.equal(metaRewrite.destination, '/lp/meta');
+  for (const [source, destination] of [['/metabonus', '/lp/metabonus']]) {
     const rule = vercel.redirects.find(r => r.source === source && r.missing?.some(m => m.type === 'host' && m.value === 'ads.appsilon.co.kr'));
     assert.ok(rule, `missing legacy redirect for ${source}`);
     assert.equal(rule.destination, destination);
