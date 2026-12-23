@@ -364,7 +364,7 @@ test('homepage uses one qualified payment-cost model without unsupported partner
 
 test('APPSILON logos link to the official homepage in a new tab without breaking the lead form', () => {
   const nav = html.slice(html.indexOf('<nav class="top">'), html.indexOf('</nav>'));
-  assert.match(nav, /<a href="https:\/\/www\.appsilon\.co\.kr" class="logo" target="_blank" rel="noopener" aria-label="APPSILON 공식 홈페이지" data-appsilon-home="header_logo">\s*<img class="logo-img" src="logos\/appsilon\.png"/);
+  assert.match(nav, /<a href="https:\/\/www\.appsilon\.co\.kr" class="logo" target="_blank" rel="noopener" aria-label="APPSILON 공식 홈페이지" data-appsilon-home="header_logo">\s*<img class="logo-img" src="\/logos\/appsilon\.png"/);
   assert.doesNotMatch(nav, /<a href="#" class="logo"/);
   const footer = html.slice(html.indexOf('<footer id="trust-footer">'), html.indexOf('</footer>'));
   assert.match(footer, /class="footer-brand" href="https:\/\/www\.appsilon\.co\.kr" target="_blank" rel="noopener" aria-label="APPSILON 공식 홈페이지" data-appsilon-home="footer_logo"/);
