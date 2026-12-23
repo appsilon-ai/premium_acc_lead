@@ -33,6 +33,7 @@
 .testimonial-company{min-width:0;color:#263449;font-size:13px;font-weight:600;line-height:1.4;word-break:keep-all}
 .testimonial-card figcaption span::before{content:"·";margin-right:8px;color:#9aa8ba}
 .testimonial-card figcaption .testimonial-company::before{content:none}
+.testimonial-card[data-tone="navy"]{border-color:#0d2c5e;background:linear-gradient(155deg,#0d2c5e 0%,#07152f 100%);box-shadow:0 22px 44px -30px rgba(7,21,47,.9)}.testimonial-card[data-tone="navy"] .testimonial-benefit{border-bottom-color:rgba(255,255,255,.16)}.testimonial-card[data-tone="navy"] .testimonial-benefit h3{color:#fff}.testimonial-card[data-tone="navy"] .testimonial-badges span{border-color:rgba(125,211,252,.4);background:rgba(125,211,252,.12);color:#bae6fd}.testimonial-card[data-tone="navy"] .testimonial-metric{color:#7dd3fc}.testimonial-card[data-tone="navy"] blockquote{color:#e2e8f0}.testimonial-card[data-tone="navy"] figcaption{color:#cbd5e1}.testimonial-card[data-tone="navy"] .testimonial-company{color:#fff}.testimonial-card[data-tone="navy"] figcaption span::before{color:#64748b}.testimonial-card[data-tone="navy"] .testimonial-avatar{border-color:rgba(255,255,255,.35)}
 .testimonial-proof{max-width:760px;margin:18px auto 0;color:#64748b;font-size:12px;font-weight:450;line-height:1.7;text-align:center;letter-spacing:-.01em;word-break:keep-all}
 html.meta-bonus .media-benefit-summary{margin-top:18px}
 html.meta-bonus .bonus-form-step{min-height:0;justify-content:flex-start}
