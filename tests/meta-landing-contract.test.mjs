@@ -414,7 +414,7 @@ test('Meta A/B pages preserve the same customer evidence inside their route-spec
   const testimonialSections = [html, bonusHtml].map(page => page.match(/<section class="snap-section testimonial-section" id="testimonials"[\s\S]*?<\/section>/)?.[0] || '');
   const contentOnly = section => section.replace(/^<section[^>]+>/, '');
   assert.equal(contentOnly(testimonialSections[0]), contentOnly(testimonialSections[1]));
-  for (const page of [html, bonusHtml]) assert.match(page, /\/assets\/meta-experiment\.css\?v=20261223-1/);
+  for (const page of [html, bonusHtml]) assert.match(page, /\/assets\/meta-experiment\.css\?v=20261223-2/);
   for (const page of [rootHtml, html, bonusHtml]) assert.doesNotMatch(page, />S광고대행사</);
   for (const section of testimonialSections) {
     assert.equal((section.match(/class="testimonial-card"/g) || []).length, 3);
@@ -888,7 +888,7 @@ test('Meta landing leads with the 5.4~8.0% savings rate and publishes the capped
 
 test('Meta A/B pages share approved claims while metabonus is a true five-flow variant', () => {
   for (const page of [html, bonusHtml]) {
-    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261223-1/);
+    assert.match(page, /\/assets\/meta-experiment\.css\?v=20261223-2/);
     assert.doesNotMatch(page, /\/assets\/meta-experiment\.css\?v=20261213-[12]/);
     assert.doesNotMatch(page, /meta-experiment\.(?:js|css)\?v=20261210-4/);
     assert.match(page, /조건부 캐시백 \+ 리워드 보너스/);
